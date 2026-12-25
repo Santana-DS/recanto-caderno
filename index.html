@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Escolha as suas favoritas</title>
+<style>
+*{box-sizing:border-box}body{max-width:860px;margin:auto;padding:24px 5% 120px;background:#fbf8f1;color:#39242a;font:16px/1.45 system-ui}h1,h2{font:normal 36px/1.1 Georgia;margin:14px 0}h2{font-size:25px}a,small{color:#772438}small{letter-spacing:.16em}select,button,textarea{font:inherit;color:inherit;background:#fffdfa;border:1px solid #cdbcb3;border-radius:12px;padding:12px;cursor:pointer}select,textarea{width:100%;margin:8px 0 18px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:18px}main button{padding:0;overflow:hidden}img{width:100%;display:block;aspect-ratio:1.5;object-fit:contain}button span{display:block;padding:12px}button[aria-pressed=true],footer button,#share{background:#70263c;color:white}footer{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#fbf8f1;border-top:1px solid #dfd3ca;padding:12px 0 max(12px,env(safe-area-inset-bottom))}footer button{width:min(90%,460px)}dialog{width:min(92%,480px);border:0;border-radius:16px;padding:24px;color:inherit;background:#fbf8f1}dialog::backdrop{background:#25161acc}dialog button{margin:4px 0}textarea{cursor:text}
+</style>
+<small>RECANTO　 /　 CADERNO DE MARCAS</small>
+<h1>Qual combina com a gente?</h1><p>Escolha a loja e toque nas marcas que mais gostou. Para desfazer, toque de novo. Você pode avaliar mais de uma loja.</p>
+<label for="shop">Estou avaliando</label><select id="shop"><option>Le’Rose Boutique</option><option>Estúdio Ísis</option><option>Linda &amp; Leve</option></select>
+<p><a href="caderno.html#paletas">Ver o caderno completo, cartões e vídeos →</a></p>
+<main></main><footer><button id="review">Rever escolhas</button></footer>
+<dialog><h2>Minha opinião</h2><p>Confira as escolhas e escreva o que mudaria. Nada é enviado automaticamente.</p><p id="choices" style="white-space:pre-line"></p><textarea placeholder="O que você achou?" aria-label="Minha mensagem" rows="6"></textarea>
+<button id="share">Compartilhar pelo WhatsApp</button> <button id="copy">Copiar texto</button> <button id="back">Voltar</button><p role="status"></p></dialog>
+<script>
+const el=q=>document.querySelector(q),shop=el('#shop'),picks=new Set(),modal=el('dialog'),msg=el('textarea')
+const names=Array.from(shop.options,o=>o.text)
+
+try{for(const code of JSON.parse(sessionStorage.getItem('escolhas')||'[]'))if(/^[A-OR-WZ][123]$/.test(code))picks.add(code)}catch{}
+function update(){
+ el('#review').textContent='Rever e enviar opinião'+(picks.size?' ('+picks.size+')':'')
+ try{sessionStorage.setItem('escolhas',JSON.stringify([...picks]))}catch{}
+}
+function render(){
+ el('main').replaceChildren()
+ for(const key of 'RABCDEFGHIJKLMNOVZUWST'){
+  const code=key+(shop.selectedIndex+1),btn=document.createElement('button')
+  btn.innerHTML='<img loading="lazy" alt="Proposta '+code+'" src="'+(key==='Z'?'classica':'svg')+'/'+code+'.svg"><span></span>'
+  function mark(){
+   btn.setAttribute('aria-pressed',String(picks.has(code)))
+   btn.lastChild.textContent=code+(picks.has(code)?'　♥ Escolhida':'　♡ Gostei')
+  }
+  btn.onclick=()=>{if(picks.has(code))picks.delete(code);else picks.add(code);mark();update()}
+  mark();el('main').append(btn)
+ }
+ update()
+}
+shop.onchange=render
+function message(){
+ return names.map((n,i)=>{const list=[...picks].filter(k=>+k[1]===i+1);return list.length?n+' — '+list.join(', '):''}).filter(Boolean).join('\n')||names[shop.selectedIndex]
+}
+el('#review').onclick=()=>{el('[role=status]').textContent='';el('#choices').textContent=message();modal.showModal()}
+el('#back').onclick=()=>modal.close()
+const text=()=>message()+'\n'+msg.value
+el('#share').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(text())}
+el('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());el('[role=status]').textContent='Copiado. Cole na conversa.'}catch{el('[role=status]').textContent='Use o botão do WhatsApp para compartilhar.'}}
+render()
+</script></html>
