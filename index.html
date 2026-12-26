@@ -204,11 +204,26 @@ body:has(#cinema[open]){overflow:hidden}
  #modelPreview+.printGrid h3{font-size:16px;margin-bottom:6px}
  #modelPreview+.printGrid .printFace button{margin:auto;max-width:max(205px,calc((100dvh - 171px)*1.8))}
 }
+#chapters>div:has(a[href="#sacolas"]){grid-template-columns:auto auto auto}
+.bagGrid article:focus{outline:2px solid var(--wine);outline-offset:6px}
+.bagGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,34px);margin:22px 0 44px}
+.bagGrid article{min-width:0;text-align:left}
+.bagGrid .bagArt{display:block;cursor:zoom-in;padding:0;border:0;border-radius:12px;overflow:hidden;width:100%}
+.bagArt img{display:block;width:100%;aspect-ratio:710/680}
+.bagGrid h3{font:clamp(24px,2.1vw,36px) Georgia,serif;margin:6px 0 12px}
+.bagLine{display:flex;align-items:center;justify-content:space-between;margin:14px 0 0;flex-wrap:wrap}
+.bagGrid summary{cursor:pointer;padding:12px 0}
+.bagGrid .links{justify-content:start}
+.bagGrid strong,.bagGrid small{font-size:14px;color:#783044}
+.bagGrid p{line-height:1.52;margin:0 0 14px}
+@media(max-width:850px){.bagGrid{grid-template-columns:minmax(0,540px);justify-content:center;gap:42px}.bagAngles{position:sticky;top:var(--bagOffset,60px);background:var(--paper);padding:6px 0;z-index:2;gap:4px}.bagAngles button{font-size:14px;padding-inline:9px}}
+@media(max-width:550px){.tools.bagAngles{display:grid;grid-template-columns:1fr 1fr}.bagAngles select{grid-column:1/-1;width:100%}.bagAngles button{white-space:normal}}
+@media(max-height:500px){.bagAngles{position:static}}
 </style></head><body><header><div><small>Recanto das Emas　 /　 Identidade visual</small><h1>Caderno <i>de marcas</i></h1></div><a class="zip" id="zip" download>Baixar pacote completo ↓</a></header>
 <nav class="nav" aria-label="Seções"><button class="compactNav" aria-controls="chapters" aria-expanded="false" id="navToggle">☰ Seções</button><div id="chapters">
 <div><small>Marca</small><a href="#identidade">Identidade visual</a></div>
 <div><small>Digital</small><a href="#filmes">Vinhetas</a><a href="#datas">Campanhas</a></div>
-<div><small>Impressos</small><a href="#cartoes">Cartões</a><a href="#etiquetas">Etiquetas</a></div>
+<div><small>Impressos</small><a href="#cartoes">Cartões</a><a href="#etiquetas">Etiquetas</a><a href="#sacolas">Sacolas</a></div>
 <div><small>Explorar</small><a href="#acervo">Acervo</a><a href="#favoritas" id="fav">♡ Favoritas</a></div>
 </div><select id="brand" aria-label="Filtrar marca"><option>Três marcas</option><option>Le’Rose Boutique</option><option>Estúdio Ísis</option><option>Linda &amp; Leve</option></select></nav>
 <main id="main"></main><footer class="foot"><span>66 propostas</span><a href="#top" id="top">Voltar ao início ↑</a></footer>
@@ -1319,7 +1334,7 @@ function labView(){
 }
 // A chave de cada seleção inclui a configuração no momento da escolha.
 const shelfKey='recanto.favoritas.v2'
-const sections={art:'Acervo',lab:'Paletas e camadas',film:'Vinhetas',sound:'Som',date:'Campanhas',card:'Cartões',tag:'Etiquetas'}
+const sections={art:'Acervo',lab:'Paletas e camadas',film:'Vinhetas',sound:'Som',date:'Campanhas',card:'Cartões',tag:'Etiquetas',bag:'Sacolas'}
 let savedBook=[],category='all',comparing=false,selectedBook=new Set(),soundPick=''
 const samePick=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const checkBook=ok=>{if(!ok)throw Error('Arquivo inválido ou incompatível com este caderno.')}
@@ -1338,6 +1353,7 @@ function validPrint(p,isTag){
 }
 function validatePick(a){
  checkBook(a&&Object.hasOwn(sections,a.type)&&[1,2,3].includes(a.i))
+ if(a.type==='bag')checkBook(a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle))
  if(a.type==='art')checkBook(typeof a.code==='string'&&db.ids.includes(a.code)&&digit(a.code)===a.i)
  if(a.type==='tag'||a.type==='card')validPrint(a.p,a.type==='tag')
  if(a.type==='lab'||a.type==='film')checkBook(isMix(a.mix)&&Object.keys(palette).includes(a.base))
@@ -1369,6 +1385,7 @@ function storeBook(next){
 }
 function capturePick(token){
  const [type,num,key,theme]=token.split(':'),i=+num
+ if(type==='bag')return {type,i:1,code:key,angle:bagAngle}
  if(type==='tag')return {type,i:1,p:cloneBook(tagData)}
  if(type==='card'){
   if(key){
@@ -1415,6 +1432,7 @@ function togglePick(token){
 }
 function shortName(a){
  const p=a.p,k='R'+a.i
+ if(a.type==='bag')return a.code+' · '+bags[a.code][0]+' · '+bagAngles[a.angle]
  if(a.type==='art')return label(a.code)+' · '+(groups[family(a.code)]||'Estudo')
  if(a.type==='lab')return palette[a.base]+' · '+kinds[a.part]+' · '+a.mix[a.i].join(' ')
  if(a.type==='film')return k+'-'+(a.j+1)+' · '+tales[a.i-1][a.j]
@@ -1430,6 +1448,7 @@ function soundPreload(){
 function pickPreview(a){
  const k='R'+a.i,p=a.p
  const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
+ if(a.type==='bag')return pic(bagSVG(a.code,a.angle))
  if(a.type==='art')return art(a.code,'original')
  if(a.type==='tag'){
   const proof=tagProof(p)
@@ -1456,6 +1475,7 @@ function recall(a){
  const k='R'+a.i
  $('brand').selectedIndex=a.i
  let route='cores'
+ if(a.type==='bag'){bagAngle=a.angle;bagRecall=a.code;route='sacolas'}
  if(a.type==='art'){
   arch='ativas';location.hash='acervo';render();return openArt(a.code,'original')
  }
@@ -1541,6 +1561,192 @@ function bindBook(view,editing){
    for(const btn of box.querySelectorAll('[data-som]'))btn.setAttribute('aria-pressed',String(btn===b))
   }
  }
+}
+
+// Estudos visuais em unidades de desenho, sem escala industrial.
+const bags={
+ D:["Selo da terra","O monograma vira um selo de borda rendada. O verde-musgo deixa a textura do kraft aparecer entre os traços.","Kraft natural · Verde-musgo","Provar o verde no próprio kraft. Comparar o miolo da rosa e as letras pequenas com a prova em papel branco."],
+ E:["Rosas de açafrão","Rosas em ocre e folhas de oliva compõem uma estampa de tecido. A cartela central abre um intervalo para o nome.","Papel areia · Ocre e oliva","Conferir a repetição nas emendas. A estampa pode cruzar os vincos, mas a cartela deve ficar na frente."],
+ F:["Rosa de viés","Uma rosa em escala ampliada conduz o olhar da haste até a assinatura deslocada para a direita.","Cinza-pérola · Coral e ameixa","Montar uma prova para avaliar a flor cortada na borda e a leitura do nome com a sacola em movimento."],
+ G:["Folha de mão","O recorte da alça acompanha as curvas de uma folha. A silhueta dispensa cordão e deixa o topo livre.","Papel sálvia · Alça vazada","Validar a faca, a largura da pega e o reforço interno. Testar conforto, resistência e a altura útil para a roupa."],
+ H:["Rosa sideral","O cobre ilumina a rosa sobre o azul-noite. Um céu de pequenos astros emoldura o monograma.","Azul-noite · Cobre metálico","Simulação de hot stamping. Cotar a matriz do símbolo em separado. Testar linhas e vazados, com os astros em tinta plana."],
+ I:["Laço de cetim","Uma fita de bordas contrastantes termina em laço lateral. As pregas da saia inspiram o barrado do papel.","Papel ameixa · Fita rosa antiga","Comparar fita chata e cetim. Conferir a fixação, o tempo de montagem e se o laço interfere na pega."],
+
+ A:['Moldura botânica','Um arco aberto acompanha a rosa do monograma. O papel livre nas laterais deixa a moldura em evidência.','Papel marfim · Uma tinta vinho','Testar a impressão frontal em uma sacola pronta. Conferir os traços finos na prova de papel.'],
+ B:['O forro da rosa','Como o forro de uma roupa, o jardim aparece quando a sanfona se abre. A assinatura ocupa a frente sozinha.','Papel marfim · Uma tinta vinho','As duas colunas de flores deixam livre o vinco central. Confirmar o encaixe da estampa com a gráfica.'],
+ C:['Fita de seda','A fita prolonga o arco pela lateral. O rosa da assinatura vem do próprio papel, como num recorte de tecido.','Papel rosa-chá · Uma tinta vinho','Testar os vazados da marca e o alinhamento da fita na dobra. Avaliar relevo seco numa segunda prova.']
+}
+let bagAngle='volume',bagRecall=''
+const bagAngles={volume:'Em perspectiva',front:'Frente',side:'Lateral aberta',back:'Verso'}
+function bagSVG(code,angle){
+ const a=code==='A',b=code==='B',c=code==='C'
+ const ink=c?'#ffdbc8':'#781934',paper=c?'#ffdbc8':'#fbefdc',rose=c?'#eaab9d':ink
+ const mark=(key,x,y,w)=>data['R1-'+key].replace(/width="\d+" height="\d+"/,'x="'+x+'" y="'+y+'" width="'+w+'" height="'+w*(key==='nome'?420/1195:612/876)+'"').replace(/#[a-f\d]{6}/gi,ink)
+ const mirror=s=>s+'<g transform="translate(440) scale(-1 1)">'+s+'</g>'
+ const arc=mirror(`<g fill="${ink}">
+ <path d="M173 48C68 57 19 165 76 244C34 158 79 76 173 48M82 265C-3 168 61 41 181 43C60 32 -15 163 82 265"/>
+ <path d="M41 158Q19 111 81 72Q39 114 41 158M83 88Q75 57 144 48Q104 60 83 88M59 140Q100 85 136 88Q92 91 59 140M59 140Q70 99 102 98Q84 122 59 140"/>
+ <path d="M43 159C44 133 23 133 23 152C23 181 49 189 42 212C65 180 27 176 29 152C30 143 41 142 39 157Z"/>
+ <path d="M78 266Q22 248 25 204Q39 244 78 266M72 253Q65 210 88 196Q75 220 72 253M30 231Q21 217 15 225T30 231"/>
+ <path d="M123 336Q158 361 207 345Q165 354 123 336M150 350Q179 353 165 361Q155 362 150 350M211 357Q173 331 159 344Q195 330 211 357M220 366Q213 350 204 347Q219 347 220 366"/>
+ <circle cx="185" cy="43" r="3"/><circle cx="37" cy="125" r="2.3"/><circle cx="48" cy="106" r="3.5"/></g>`)
+ const flower=`<g fill="${ink}">
+ <path d="M0 27C-31 4 -15 -24 3 -23C-7 -18 -11 -6 -3 3C-4 -7 5 -15 18 -14C4 -8 15 12 0 27M-4 25Q-29 17 -26 -12Q-16 -9 -18 3Q-17 16 -4 25M4 26Q13 17 14 2Q18 -6 26 -7Q26 16 4 26M-5 -3Q-8 -18 8 -19L13 -16Q1 -15 -5 -3"/>
+ <path d="M1 24Q-17 54 1 71Q-8 50 1 24M-6 59Q-4 29 23 30Q18 48 -6 59M-5 48Q-24 41 -23 22Q-5 28 -5 48"/></g>`
+ const garden=[34,106].map((x,i)=>[46,143,240].map((y,j)=>`<g transform="translate(${x} ${y}) scale(${(i+j)%2?-0.93:0.93} .93)">${flower}</g>`).join('')).join('')
+ const wine='#741632'
+ const panel=`<g fill="${wine}">
+ <path d="M220 28C246 68 394 34 394 205C394 293 349 345 269 349Q236 350 220 367Q204 350 171 349C91 345 46 293 46 205C46 34 194 68 220 28Z"/>
+ ${mirror('<path d="M210 32C-86 71 106 335 0 318V286C66 289 -34 74 210 32M147 55Q14 86 27 229Q8 98 147 55M38 258C49 328 102 360 182 363C88 350 64 312 38 258M0 325Q38 320 38 284Q40 323 0 328"/>')}
+ </g>`
+ const sash=`<path fill="${wine}" d="M0 286C95 294 24 78 140 72V104C47 108 121 326 0 318ZM0 325Q68 321 76 213Q72 328 0 328M140 65Q72 75 65 182Q65 69 140 62"/>`
+ const edition='DEFGHI'.includes(code)?bagEdition(code,mark,mirror,ink):null
+ const art=edition?edition.front:a?arc+mark('simbolo',120,78,200)+mark('nome',76,219,288):
+ b?mark('simbolo',106,66,228)+mark('nome',59,224,322):
+ panel+mark('simbolo',121,85,198)+mark('nome',84,223,272)
+ const back=edition?edition.back:c?'<g fill="'+wine+'"><path d="M0 72Q86 69 99 182Q65 95 0 104M440 72Q354 69 341 182Q375 95 440 104"/></g>'+mark('simbolo',127,121,186).replaceAll(ink,wine):mark('nome',105,158,230)
+ const sideArt=edition?edition.side:b?garden:c?sash:''
+ const handle=c?wine:'#cba679'
+ const cord=(rear)=>edition?bagStrap(code,edition.tie,rear):`<g fill="none" stroke-linecap="round">
+ <path id="cord${rear}" d="M134 18 C134 -159 306 -159 306 18" stroke="${c?'#421024':'#805334'}" stroke-width="12"/>
+ <use href="#cord${rear}" stroke="${handle}" stroke-width="10"/>
+ <use href="#cord${rear}" stroke="${c?'#ad5360':'#ffe4b4'}" stroke-width="8" stroke-dasharray="1.3 3" opacity=".65"/>
+ <use href="#cord${rear}" stroke="#fff" stroke-width="2" transform="translate(-2 -1)" opacity=".32"/></g>`
+ const bagFront=angle==='back'?back:art
+ const front=`<rect width="440" height="390" fill="${edition?.paper||paper}"/>${bagFront}
+ <rect width="440" height="390" fill="url(#light)"/>
+ <path d="M0 356H440M0 32H440" stroke="#713820" opacity=".08"/><path d="M0 357H440" stroke="white" opacity=".35"/>
+ <path d="M2 0V389H439" fill="none" stroke="#622b20" stroke-opacity=".16" stroke-width="3"/>
+ <g opacity="${code==='G'?0:1}" fill="#41231b"><circle cx="134" cy="18" r="8"/><circle cx="306" cy="18" r="8"/></g>${cord(0)}`
+ const side=`<rect width="140" height="390" fill="${edition?.paper||paper}"/>${sideArt}
+ <rect width="140" height="390" fill="url(#fold)" opacity="${angle==='side'?.42:1}"/>
+ <path d="M0 390L70 316L140 390" fill="#743119" opacity=".09"/>
+ <path d="M1 389L70 316L139 389M70 316V0" fill="none" stroke="#512212" opacity=".21"/>
+ <path d="M139 0V390M71 0V316" stroke="white" opacity=".42"/>`
+ const vol=angle==='volume',lat=angle==='side'
+ const drawing=vol?`<g transform="matrix(1 .085 0 1 198 140)">${cord(1)}</g>
+ <path d="M66 185L198 140L638 177.4L506 222.4Z" fill="${edition?.paper||paper}"/><path d="M66 185L198 140L638 177.4L506 222.4Z" fill="url(#inner)"/>
+ <path d="M198 140L66 185L198 196" fill="#532410" opacity=".27"/>
+ <g transform="matrix(.942857 -.32143 0 1 506 222.4)">${side}</g>
+ <g transform="matrix(1 .085 0 1 66 185)">${front}</g>`:
+ lat?'<g transform="translate(260 66) scale(1.35)">'+side+'</g>':'<g transform="translate(113 170) scale(1.1)">'+front+'</g>'
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 680" width="1420" height="1360">
+ <title>Le’Rose Boutique · ${bags[code][0]} · ${bagAngles[angle]}</title>
+ ${edition?.defs||''}<defs>
+ <linearGradient id="light" x2="1" y2=".3"><stop stop-color="#5f1e08" stop-opacity=".08"/><stop offset=".07" stop-color="white" stop-opacity=".12"/><stop offset=".52" stop-color="white" stop-opacity=".02"/><stop offset=".96" stop-color="#743d29" stop-opacity=".06"/><stop offset="1" stop-color="#823110" stop-opacity=".14"/></linearGradient>
+ <linearGradient id="inner" x2="0" y2="1"><stop stop-color="#4c2511" stop-opacity=".38"/><stop offset="1" stop-color="#36160a" stop-opacity=".92"/></linearGradient>
+ <linearGradient id="fold"><stop stop-color="#432213" stop-opacity=".23"/><stop offset=".49" stop-color="#44190a" stop-opacity=".42"/><stop offset=".52" stop-color="#532311" stop-opacity=".26"/><stop offset="1" stop-color="#331607" stop-opacity=".12"/></linearGradient>
+ <radialGradient id="shadow"><stop stop-color="#432416" stop-opacity=".35"/><stop offset="1" stop-color="#452413" stop-opacity="0"/></radialGradient>
+ <linearGradient id="wall" x2=".68" y2="1"><stop stop-color="#e7dcd1"/><stop offset=".59" stop-color="#f5ece3"/><stop offset="1" stop-color="#e2d3c4"/></linearGradient></defs>
+ <rect width="710" height="680" fill="url(#wall)"/>
+ <ellipse cx="375" cy="${vol?588:602}" rx="${lat?169:348}" ry="57" fill="url(#shadow)"/>${drawing}</svg>`
+}
+function bagView(){
+ const cards=Object.entries(bags).map(([k,[title,note,stock,test]])=>{
+ const url=seasonalUrl(bagSVG(k,bagAngle))
+ return `<article id="bag-${k}" tabindex="-1"><button class="bagArt" data-study="1"><img src="${url}" alt="Le’Rose · ${title} · ${bagAngles[bagAngle]}"></button>
+ <div class="bagLine"><small>LE’ROSE　/　${k}</small>${mark('bag:1:'+k)}</div>
+ <h3>${title}</h3><p class="meaning">${note}</p><strong>${stock}</strong>
+ <details><summary>Prova de produção</summary><p>${test}</p></details>
+ <div class="links seasonal"><a href="${url}" download="LeRose-${k}-${bagAngle}.svg">Baixar estudo SVG ↓</a></div></article>`
+ }).join('')
+ return head('Sacolas da Le’Rose','Nove interpretações da rosa em papel. Escolha uma vista para comparar os modelos ou toque na imagem para ampliar.')+
+ '<div class="tools bagAngles"><select aria-label="Ir para uma sacola" id="bagJump"><option value="">Ir para o modelo…</option>'+Object.entries(bags).map(([k,[n]])=>'<option value="'+k+'">'+k+' · '+n+'</option>').join('')+'</select>'+buttons(bagAngles,bagAngle,'bagangle')+'</div><div class="bagGrid">'+cards+'</div><p class="muted">Estudos sem escala. A versão impressa depende do gabarito da gráfica, das peças dobradas e do teste de carga. Em A e B, o verso é opcional. O brilho metálico e os materiais são simulações.</p>'
+}
+
+function bagRose(x,y,scale,turn,petal,shade,stem){
+ return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${scale})">
+ <g fill="${stem}">
+ <path d="M-3 26Q23 68 -3 109Q16 67 -8 27M3 70Q-44 79 -56 37Q-19 34 3 70M6 84Q11 39 53 42Q38 85 6 84M-22 30Q-57 19 -56 -12Q-45 17 -22 30"/>
+ <path d="M6 94Q32 70 61 77Q21 79 6 94M-45 26Q-76 32 -72 8Q-52 9 -45 26M32 36Q55 0 72 3Q50 10 32 36"/></g>
+ <g fill="${petal}" stroke="${shade}" stroke-width="2" stroke-linejoin="round">
+ <path d="M-42 1C-54 -32 -34 -39 -22 -36Q-5 -59 16 -39Q45 -43 42 -11Q58 6 31 24Q12 47 -6 36Q-34 39 -42 1Z"/>
+ <path d="M-40 -12Q-32 -26 -14 -20Q-1 -45 24 -22Q43 -14 26 5L0 28Q-27 12 -40 -12Z"/>
+ <path d="M-22 -6Q-20 -25 4 -19Q30 -19 20 4Q-3 34 -22 -6Z"/>
+ <path d="M-44 -13C-15 -5 -6 18 18 9Q-3 39 -29 23Q-49 17 -44 -13ZM-13 35C-6 15 22 11 41 -11Q52 28 -13 35Z"/>
+ <path d="M-14 -8Q3 -18 12 -5Q9 8 -5 5Q-8 -5 5 -4" fill="none" stroke-width="3"/></g></g>`
+}
+
+function bagEdition(code,mark,mirror,originalInk){
+ const [paper,ink,tie]={
+  D:['#c99965','#213e29','#a56a36'],E:['#ffefcd','#562f15','#974316'],
+  F:['#ebe8e4','#52203b','#50253d'],G:['#b7c6a9','#173e35','#173e35'],
+  H:['#102039','#ffd9b2','#192e4c'],I:['#541e3f','#ffdac6','#d78788']
+ }[code]
+ const symbol=(x,y,w,color=ink)=>mark('simbolo',x,y,w).replaceAll(originalInk,color)
+ const name=(x,y,w,color=ink)=>mark('nome',x,y,w).replaceAll(originalInk,color)
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const path=(d,color,extra='')=>`<path fill="${color}" d="${d}" ${extra}/>`
+ const line=(d,color,width=1)=>path(d,'none',`stroke="${color}" stroke-width="${width}"`)
+ const stars=(width,count)=>repeat(count,i=>`<path fill="#fbc095" transform="translate(${9+i*113%(width-18)} ${45+(i*71)%310}) scale(${.25+(i%4)*.12})" d="M0 -10Q1 -1 7 0Q1 1 0 10Q-1 1 -7 0Q-1 -1 0 -10"/>`)
+ const trim=width=>`<path d="M0 0H${width}V390H0Z"/>`
+ const foil='url(#copper)'
+ const defs=`<defs>
+  <clipPath id="faceCut">${trim(440)}</clipPath><clipPath id="pleatCut">${trim(140)}</clipPath>
+  <linearGradient id="copper" x2="1" y2=".4"><stop stop-color="#b95539"/><stop offset=".25" stop-color="#ffdeaa"/><stop offset=".44" stop-color="#cf7050"/><stop offset=".76" stop-color="#ffcc94"/><stop offset="1" stop-color="#c57047"/></linearGradient>
+  <linearGradient id="silk"><stop stop-color="#9f4458"/><stop offset=".24" stop-color="#eba1a0"/><stop offset=".54" stop-color="#ffccc0"/><stop offset=".88" stop-color="#b75a72"/><stop offset="1" stop-color="#702540"/></linearGradient>
+ </defs>`
+ let front='',back=symbol(139,138,162),side='',extra=''
+ if(code==='D'){
+  const fibers=repeat(300,i=>`M${i*97%440} ${i*i*13%389}l${i%5+1} ${i%3-1}`)
+  const seal=`<g transform="translate(220 151)" fill="none" stroke="${ink}">
+   ${repeat(36,i=>`<path transform="rotate(${10*i})" d="M-9 -91Q0 -113 9 -91M0 -89L0 -84" stroke-width="2"/>`)}
+   <circle r="92" stroke-width="2"/><circle r="84"/></g>`
+  front=seal+symbol(143,98,154)+name(101,258,238)
+  back=seal+symbol(143,98,154)
+  side=`<g fill="${ink}">${repeat(3,i=>`<path transform="translate(70 ${145+i*40})" d="M-24 -10Q-3 -13 0 10Q2 -13 24 -10Q20 5 0 10Q-20 5 -24 -10"/>`)}</g>`
+  extra=`<pattern id="fibers" width="440" height="390" patternUnits="userSpaceOnUse">${line(fibers,'#714421',.75)}${line('M0 0'+fibers,'#ffdfa6',.24)}</pattern>`
+  const grain='<rect width="440" height="390" opacity=".4" fill="url(#fibers)"/>'
+  front+=grain;back+=grain;side+='<rect width="140" height="390" opacity=".4" fill="url(#fibers)"/>'
+ }
+ if(code==='E'){
+  const tile=(x,y,turn)=>bagRose(x,y,.65,turn,'#d49539',paper,'#7d7430')
+  extra=`<pattern id="chintz" width="168" height="182" patternUnits="userSpaceOnUse">${tile(43,39,-18)}${tile(125,141,162)}${tile(43,221,-18)}${tile(125,-41,162)}
+  <g fill="#a25521"><circle cx="91" cy="52" r="4"/><circle cx="102" cy="42" r="2"/><circle cx="33" cy="126" r="4"/><circle cx="21" cy="135" r="2"/></g></pattern>`
+  const cloth=w=>`<rect width="${w}" height="390" fill="url(#chintz)"/>`
+  front=cloth(440)+path('M62 152Q101 152 101 121H339Q339 152 378 152V256Q339 256 339 287H101Q101 256 62 256Z',paper,'stroke="#945523" stroke-width="4"')+
+   '<rect x="79" y="132" width="282" height="144" rx="35" fill="none" stroke="#945523"/>'+name(93,159,254)
+  back=cloth(440);side=cloth(140)
+ }
+ if(code==='F'){
+  const bloom=bagRose(46,127,1.72,-23,'#d85150',paper,ink)
+  front=bloom+symbol(230,113,148)+name(185,221,236)+line('M2 336Q97 350 156 271Q188 230 170 171',ink,2)
+  back=bagRose(390,311,1.82,142,'#d85150',paper,ink)+name(40,95,211)
+  side=bagRose(70,207,1,9,'#d85150',paper,ink)
+ }
+ if(code==='G'){
+  const leaf=mirror(path('M0 390V217Q13 337 166 390M14 390Q35 320 4 253Q83 348 158 390M40 246Q56 326 143 367Q55 308 40 246',ink))
+  front=leaf+symbol(124,104,192)+name(92,236,256)
+  back=leaf+name(96,175,248)
+  side=path('M0 390Q56 358 70 216Q84 358 140 390Z',ink)
+ }
+ if(code==='H'){
+  const rays=repeat(56,i=>`<path transform="rotate(${i*360/56})" d="M0 -101V-${i%4===0?125:i%2===0?117:110}" stroke="#d08c60" stroke-width="${i%4===0?2.6:1.2}"/>`)
+  const sky=`<g transform="translate(220 150) scale(.91)">${rays}<circle r="97" fill="none" stroke="#eea874"/></g>`
+  front=sky+symbol(132,88,176,foil)+name(102,263,236)+`<g clip-path="url(#night)">${stars(440,59)}</g>`
+  extra='<clipPath id="night"><path d="M0 38H78V390H0ZM362 38H440V390H362Z"/></clipPath>'
+  side=stars(140,33);back=sky+symbol(132,88,176,foil)
+ }
+ if(code==='I'){
+  const skirt=w=>repeat(w/20,i=>path(`M${i*20} 390l10 -${45+22*Math.cos(i*.6)} 10 ${45+22*Math.cos(i*.6)}Z`,i%2?'#81334e':'#a24962'))
+  front=skirt(440)+symbol(129,92,182)+name(81,220,278)
+  back=skirt(440)+name(100,151,240);side=skirt(140)
+ }
+ return {paper,ink,tie,front:`<g clip-path="url(#faceCut)">${front}</g>`,back:`<g clip-path="url(#faceCut)">${back}</g>`,side:`<g clip-path="url(#pleatCut)">${side}</g>`,defs:defs+`<defs>${extra}</defs>`}
+}
+
+function bagStrap(code,tie,rear){
+ if(code==='G')return rear?'':`<path fill="#233528" d="M144 56Q220 2 296 56Q308 68 293 78Q220 59 147 78Q132 68 144 56Z"/><path d="M145 57Q220 6 295 57" stroke="#5a7656" stroke-width="5" fill="none"/>`
+ const satin=code==='I',w=satin?23:code==='H'?16:11
+ const bow=satin&&!rear?`<g transform="translate(308 19) rotate(-7) scale(.92)" fill="url(#silk)" stroke="#7e2f4a" stroke-width=".9">
+ <path d="M-3 0Q-8 47 -42 74L-25 70L-18 85Q11 42 5 0M0 0Q2 38 55 68L50 49L66 44Q19 24 7 -4"/>
+ <path d="M0 0C-61 -76 -87 23 -51 20Q-27 17 0 0M0 0C66 -73 82 18 54 22Q29 18 0 0"/>
+ <path d="M-7 -4Q-72 -21 -57 8Q-53 19 -7 -4M7 0Q66 -22 57 9Q52 20 7 0" fill="#a74760"/>
+ <rect x="-11" y="-12" width="22" height="24" rx="6"/></g>`:''
+ const d=satin?'M134 17C134 -158 306 -158 306 17':code==='F'?'M134 18L150 -84Q153 -100 171 -100H269Q287 -100 290 -84L306 18':'M134 18C134 -151 306 -151 306 18'
+ return `<g stroke-linecap="round" fill="none"><path d="${d}" stroke="#351521" stroke-width="${w+1}"/>
+ <path d="${d}" stroke="${satin?'url(#silk)':tie}" stroke-width="${w}"/>
+ <path d="${d}" stroke="#fff" stroke-width="${satin?2:w*.56}" stroke-dasharray="${satin?'none':'1 3'}" opacity=".28"/></g>${bow}`
 }
 
 const modelLabel=l=>({H:'H1',I:'H2',E:'E1',J:'E2',C:'C1',K:'C2'})[l]||l
@@ -15286,7 +15492,7 @@ function render(){
  }
  if(/^cartoes(?:\/(?:[CEH][12]|[A-K]|todos|editor))?$/.test(view))view='cartoes'
  if(view==='pb'){view='paletas';filter='Z'}
- if(!['paletas','cores','marcas','filmes','datas','cartoes','etiquetas','calendario','acervo','favoritas'].includes(view))view='paletas'
+ if(!['paletas','cores','marcas','filmes','datas','cartoes','etiquetas','sacolas','calendario','acervo','favoritas'].includes(view))view='paletas'
  for(const b of document.querySelectorAll('nav a')){if(b.hash==='#'+(identityOpen?'identidade':view==='calendario'?'datas':view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
  favoriteCount()
  let out=''
@@ -15294,6 +15500,7 @@ function render(){
  if(editing){if(brand())currentCard='R'+brand();out=editorPage()}
  else if(view==='cartoes')out=printGallery()
  else if(view==='etiquetas')out=tagView()
+ else if(view==='sacolas')out=bagView()
 
 
  else if(view==='datas')out=dated()
@@ -15319,10 +15526,17 @@ function render(){
   out+='<p class="muted">'+arr.length+' propostas · '+(Object.keys(hist).length?'Estudos originais. Identidade visual usa os vetores refinados.':'Versões vetoriais.')+'</p>'
   for(const t of order)out+=group('<i>'+t+'</i>　'+groups[t],arr.filter(k=>k[0]===t))
  }
- $('brand').hidden=view==='etiquetas'
+ $('brand').hidden=view==='etiquetas'||view==='sacolas'
  if(identityOpen)out=identity(view)+out
  if(view==='datas')out=sharedBar('campaign')+out
  main.innerHTML=out
+ if(view==='sacolas'){
+  main.querySelector('.bagAngles').style.setProperty('--bagOffset',document.querySelector('.nav').offsetHeight+'px')
+  $('bagJump').onchange=e=>{
+   const key=e.target.value
+   if(key){focusBag(key);e.target.value=''}
+  }
+ }
  bindBook(view,editing)
  if(view==='filmes'&&mode==='som')ligarSom()
 
@@ -15349,6 +15563,12 @@ main.onclick=e=>{
  if(sameModel&&sameModel.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();return showModelPreview()}
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
+ if(d.bagangle){
+  bagAngle=d.bagangle
+  render()
+  main.querySelector('[data-bagangle="'+bagAngle+'"]').focus({preventScroll:true})
+  return
+ }
  if(d.mark)return togglePick(d.mark)
  if(d.master)return masterColors()
  if(d.sharecolors)return useShared(d.sharecolors,b)
@@ -15449,10 +15669,19 @@ restoreBook()
  $('brand').onchange=()=>{resetSelection();render();scrollTo(0,0)}
 $('close').onclick=()=>$('pop').close()
 $('top').onclick=e=>{e.preventDefault();scrollTo(0,0)}
+function focusBag(key){
+ const target=$('bag-'+key),tools=main.querySelector('.bagAngles')
+ target.focus({preventScroll:true})
+ const offset=document.querySelector('.nav').offsetHeight+(getComputedStyle(tools).position==='sticky'?tools.offsetHeight:0)
+ window.scrollBy(0,target.getBoundingClientRect().top-offset-18)
+}
 addEventListener('hashchange',()=>{
  render()
  if($('modelPreview')&&location.hash.startsWith('#cartoes/'))showModelPreview()
- else scrollTo(0,0)
+ else if(location.hash==='#sacolas'&&bagRecall){
+  focusBag(bagRecall)
+  bagRecall=''
+ }else scrollTo(0,0)
 })
 render()
 </script></body></html>
