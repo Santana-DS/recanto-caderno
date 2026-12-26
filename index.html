@@ -141,6 +141,69 @@ body:has(#cinema[open]){overflow:hidden}
 .compareBook img,.compareBook video{max-height:248px}.compareBook .pickPreview>img:not(:only-child){max-height:122px}
 .compareBook .bothSides{grid-template-columns:1fr}.compareBook .bothSides img{height:120px}
 }
+/* Smartphones em pé e em paisagem */
+@media (max-width:600px), (max-width:960px) and (max-height:500px) and (pointer:coarse){
+ html{scroll-padding-block:80px 20px}
+ body{padding-bottom:calc(32px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+ body:has(dialog[open]){overflow:hidden}
+ .nav{padding:6px 0;max-height:85dvh;overflow:auto;overscroll-behavior:contain;gap:6px 10px}
+ .nav .compactNav{padding-inline:4px;font-size:15px}
+ #chapters.open{gap:10px}
+ #chapters a{white-space:normal}
+ button,select,summary,input:not([type=checkbox]),.checkSite,.bookGrid label,.composeTools label,#main .foilAreas .foilChoice{min-height:44px}
+ button,select,input,textarea,fieldset,.bench>div,.studio label,.row>*{max-width:100%;min-width:0}
+ a:not([hidden]),.bookGrid label,.composeTools label{display:inline-flex;align-items:center;min-height:44px}
+ .bookGrid label{gap:6px}
+ .heart,.staffActions button,.lab input[type=color]{min-width:44px}
+ #main :is(input,select,textarea),.nav select,.composeDialog input[type=number]{font-size:16px}
+ :is(input,textarea,button,select,a,summary):focus-visible{outline:3px solid #98502e;outline-offset:2px}
+ .nav :focus-visible,.tagShelf button:focus-visible{outline-offset:-3px}
+ .row{flex-wrap:wrap}
+ .lab{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+ .lab label{flex-wrap:wrap;gap:4px}
+ .lab label span{width:100%}
+ .lab input[type=text]{flex:1;width:8ch;padding-inline:0}
+ .shared label,.shared select{width:100%;margin-inline:0}
+ .shared select{max-width:100%}
+ .press,.tagFormat{padding:12px}
+ #main .quoteInputs{padding-inline:12px}
+ .tagShelf,.compareBook{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+ .tagShelf button,.compareBook section{scroll-snap-align:start}
+ .compareBook{gap:12px}
+ .compareBook section{flex-basis:min(44vw,320px)}
+ .compareBook .tools button{width:100%}
+ dialog{overscroll-behavior:contain}
+ #pop .row{margin:0;align-items:flex-start}
+ #pop .row h3{flex:1}
+ #pop .small{flex:none}
+ .composeDialog{scroll-padding-block:12px 84px}
+ .composeDialog footer{gap:6px;padding:8px}
+ .composeDialog footer small{display:none}
+ .composeDesk{padding:10px}
+ #cinema{padding:6px 8px max(6px,env(safe-area-inset-bottom));overflow:auto}
+ #cinema[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(90px,1fr) auto auto;gap:4px}
+ #cinema :focus-visible{outline-color:#ffd9a0}
+ .barFilm{gap:5px;flex-wrap:wrap}
+ .barFilm input{min-width:72px;margin:0}
+ .barFilm .small{min-width:44px;padding:5px 7px}
+ #movieName{flex:1 1 120px}
+}
+@media(max-width:600px){
+ .studio,.tagStudio{grid-template-columns:minmax(0,1fr)}
+ .tagFormat .pair{grid-template-columns:minmax(0,1fr)}
+ .composeDialog footer button{flex:1 1 auto}
+}
+@media(max-height:500px) and (max-width:960px) and (pointer:coarse){
+ .composeDialog footer{position:static}
+ .composeDialog{scroll-padding-bottom:10px}
+ .grid:not(.cuts){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-height:500px) and (min-width:500px) and (max-width:960px){
+ #modelPreview{margin:0 auto;gap:10px}
+ #modelPreview+.printGrid{margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+ #modelPreview+.printGrid h3{font-size:16px;margin-bottom:6px}
+ #modelPreview+.printGrid .printFace button{margin:auto;max-width:max(205px,calc((100dvh - 171px)*1.8))}
+}
 </style></head><body><header><div><small>Recanto das Emas　 /　 Identidade visual</small><h1>Caderno <i>de marcas</i></h1></div><a class="zip" id="zip" download>Baixar pacote completo ↓</a></header>
 <nav class="nav" aria-label="Seções"><button class="compactNav" aria-controls="chapters" aria-expanded="false" id="navToggle">☰ Seções</button><div id="chapters">
 <div><small>Marca</small><a href="#identidade">Identidade visual</a></div>
@@ -148,7 +211,7 @@ body:has(#cinema[open]){overflow:hidden}
 <div><small>Impressos</small><a href="#cartoes">Cartões</a><a href="#etiquetas">Etiquetas</a></div>
 <div><small>Explorar</small><a href="#acervo">Acervo</a><a href="#favoritas" id="fav">♡ Favoritas</a></div>
 </div><select id="brand" aria-label="Filtrar marca"><option>Três marcas</option><option>Le’Rose Boutique</option><option>Estúdio Ísis</option><option>Linda &amp; Leve</option></select></nav>
-<main id="main"></main><footer class="foot"><span>66 propostas ativas　·　6 arquivadas</span><a href="#top" id="top">Voltar ao início ↑</a></footer>
+<main id="main"></main><footer class="foot"><span>66 propostas</span><a href="#top" id="top">Voltar ao início ↑</a></footer>
 <dialog id="cinema" aria-labelledby="movieName">
 <div class="barFilm"><strong id="movieName"></strong><button class="small" id="hairDetail" hidden>Mechas</button><button class="small" id="halfSpeed" aria-label="Reproduzir à metade da velocidade" aria-pressed="false">½×</button><button class="small" id="endFilm">Fechar ×</button></div>
 <div id="screenArea" tabindex="0"><img id="still" alt=""></div>
@@ -167,7 +230,7 @@ const hist={},palette={R:'Referência',Z:'Preto e branco',Zn:'Branco sobre preto
 const groups={A:'Tipográfica',B:'Emblema',C:'Ritmo',D:'Ateliê · Traços',E:'Editorial · Formas',F:'Ícones urbanos',G:'Ateliê · Iniciais',H:'Editorial · Abstração',I:'Iniciais urbanas',J:'Parisiense',K:'Art Déco',L:'Art Nouveau original',M:'Luxo discreto',N:'Caligrafia autoral',O:'Paletas individuais',V:'Símbolos alternativos',X:'Pôr do sol',Y:'Pôr do sol · Contraste',...palette}
 const kinds={completa:'Completa',transparente:'Sem fundo',simbolo:'Símbolo',nome:'Nome isolado'}
 for(let c of document.querySelector('template').content.children)hist[c.firstElementChild.getAttribute('aria-label').split(' ')[1]]=c
-let tone='R',kind='completa',filter='Todas',arch='ativas'
+let tone='R',kind='completa',filter='Todas',arch='estudos'
 const digit=k=>Number(k[1]),brand=()=>$('brand').selectedIndex,match=k=>!brand()||digit(k)===brand(),family=k=>k[2]==='n'?'Zn':k[0],id=(t,n)=>t==='Zn'?'Z'+n+'n':t+n,full=t=>[1,2,3].map(i=>id(t,i)).filter(match)
 const dots=k=>'<span class="dots">'+(db.colors[k]||[]).map(c=>'<b style="background:'+c+'" title="'+c+'"></b>').join('')+'</span>'
 const raw=k=>root+('XY'.includes(k[0])?'arquivo/':k[0]==='Z'?'classica/':'svg/')+k+'.svg'
@@ -1035,7 +1098,7 @@ async function exportMovie(button){
  if(busyMovie){button.textContent='Aguarde o outro vídeo';setTimeout(()=>button.textContent='Gerar MP4 com estas cores',1800);return}
  busyMovie=true;button.disabled=true
  const [k,num]=button.dataset.make.split('-'),i=digit(k),p=filmColors(i,num-1).slice(),raw=data[k+'-completa']
- let encoder,config,error
+ let encoder,config,error,check,videoUrl,canvas
  try{
  const opts={codec:'avc1.420028',width:1080,height:1920,bitrate:8000000,framerate:30,latencyMode:'realtime',avc:{format:'avc'}}
  const samples=[]
@@ -1045,7 +1108,7 @@ async function exportMovie(button){
  if(meta.decoderConfig?.description)config=new Uint8Array(meta.decoderConfig.description)
  },error:e=>error=e})
  encoder.configure(opts)
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920
+ canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920
  const ctx=canvas.getContext('2d')
  for(let n=0;n<120;n++){
  if(!button.isConnected)return
@@ -1053,21 +1116,34 @@ async function exportMovie(button){
  const url=URL.createObjectURL(new Blob([campaignMotion(i,num-1,raw,p,db.colors[k],n/30)],{type:'image/svg+xml'}))
  try{const img=new Image();img.src=url;await img.decode();ctx.drawImage(img,0,0)}finally{URL.revokeObjectURL(url)}
  const frame=new VideoFrame(canvas,{timestamp:Math.round(n*1e6/30)})
- encoder.encode(frame,{keyFrame:n%60===0});frame.close()
+ try{encoder.encode(frame,{keyFrame:n%60===0})}finally{frame.close()}
  if(encoder.encodeQueueSize>4)await encoder.flush()
  button.textContent='Gerando · '+(n+1)+' / 120'
  }
  await encoder.flush()
  if(!config||samples.length!==120||samples.some((s,j)=>j&&samples[j-1].time>=s.time))throw Error('Vídeo incompleto')
  const video=packageMovie(samples,config)
- const link=document.createElement('a');link.href=URL.createObjectURL(video);movieUrls.push(link.href)
+ const link=document.createElement('a');link.href=videoUrl=URL.createObjectURL(video)
  link.download=button.dataset.make+themeSuffix(num-1)+'-personalizado.mp4';link.textContent='Baixar MP4 personalizado ↓'
- const check=document.createElement('video');check.muted=true;check.src=link.href;check.preload='auto'
- await new Promise((ok,fail)=>{check.onloadeddata=ok;check.onerror=fail})
+ check=document.createElement('video');check.muted=true;check.preload='metadata'
+ await new Promise((ok,fail)=>{
+  const timer=setTimeout(fail,15000)
+  check.onloadedmetadata=()=>{clearTimeout(timer);ok()}
+  check.onerror=()=>{clearTimeout(timer);fail()}
+  check.src=videoUrl
+ })
  if(Math.abs(check.duration-4)>.05)throw Error('Duração')
+ if(!button.isConnected)return
  button.replaceWith(link)
+ movieUrls.push(videoUrl);videoUrl=null
  }catch{button.textContent='MP4 indisponível neste navegador. Use o SVG animado.'}
- finally{busyMovie=false;if(encoder&&encoder.state!=='closed')encoder.close()}
+ finally{
+  busyMovie=false
+  if(encoder&&encoder.state!=='closed')encoder.close()
+  if(canvas)canvas.width=canvas.height=0
+  if(check){check.removeAttribute('src');check.load()}
+  if(videoUrl)URL.revokeObjectURL(videoUrl)
+ }
 }
 
 const cinema=$('cinema'),screenArea=$('screenArea'),still=$('still'),seek=$('seek')
@@ -1348,6 +1424,9 @@ function shortName(a){
  if(a.type==='tag')return tagNumber(p.design)+' · '+hangTags[p.design].title+' · '+tagSpec(p).desc+' · '+tone+' · '+finish
  return 'Frente '+p.front+' / verso '+modelLabel(p.back)+' · '+printModels[p.back][0]+' · '+tone+' · '+finish
 }
+function soundPreload(){
+ return globalThis.matchMedia?.('(max-width:600px), (max-width:960px) and (pointer:coarse)')?.matches?'none':'metadata'
+}
 function pickPreview(a){
  const k='R'+a.i,p=a.p
  const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
@@ -1361,7 +1440,7 @@ function pickPreview(a){
   const colors=a.mix[a.i]
   return pic(data[k+'-'+a.part].replace(/#[0-9a-f]{6}/gi,c=>colors[db.colors[k].indexOf(c.toLowerCase())]||c),colors[0])
  }
- if(a.type==='sound')return '<video controls playsinline preload="metadata" src="'+root+'sons/'+a.id+'.mp4"></video>'
+ if(a.type==='sound')return '<video controls playsinline preload="'+soundPreload()+'" src="'+root+'sons/'+a.id+'.mp4"></video>'
  if(a.type==='film')return pic(campaignMotion(a.i,a.j,data[k+'-completa'],a.mix[a.i],db.colors[k]))
  const slot=specials.findIndex(x=>x.idx===a.n)
  const j=a.crib?22+a.nat:slot<0||a.edition==='base'?8+a.n:(a.edition==='festa'?18:14)+slot
@@ -1479,6 +1558,20 @@ const printModels={
  K:['Faixa editorial','Título em destaque e contatos em coluna. Frente C.'],
 }
 let printFace='ambas'
+function revealPrint(target){
+ if(!target)return
+ const nav=document.querySelector('.nav')
+ const top=(nav?.offsetHeight||0)+10
+ const rect=target.getBoundingClientRect()
+ if(rect.top>=top&&rect.bottom<=innerHeight)return
+ window.scrollBy(0,rect.top-top)
+}
+function showModelPreview(){
+ const row=$('modelPreview')
+ if(!row)return
+ row.focus({preventScroll:true})
+ revealPrint(row.parentElement)
+}
 function printGallery(){
  const route=location.hash.split('/')[1]||'H2'
  const choice=Object.keys(printModels).find(l=>modelLabel(l)===route)||route
@@ -1504,7 +1597,13 @@ function printGallery(){
   content+='<button class="small" data-picktheme="'+theme+'" data-personal="'+l+k+'">Usar este modelo</button>'
   cells.push(content+mark('card:'+digit(k)+':'+l+':'+theme)+'</article>')
  }
- return out+'<div class="printGrid">'+cells.join('')+'</div>'
+ const models=Object.keys(printModels),idx=models.indexOf(choice)
+ const step=(delta,label)=>{
+  const next=models[(idx+delta+models.length)%models.length]
+  return '<a href="#cartoes/'+modelLabel(next)+'" aria-label="'+label+' · '+printModels[next][0]+'">'+label+'</a>'
+ }
+ const pager=idx<0?'Comparar todos':step(-1,'← Anterior')+'<strong>'+modelLabel(choice)+'</strong>'+step(1,'Próximo →')
+ return out+'<section><div id="modelPreview" class="tools" tabindex="-1" role="group" aria-label="Prévia dos cartões">'+pager+'</div><div class="printGrid">'+cells.join('')+'</div></section>'
 }
 // As camadas usam a mesma matriz em SVG, máscara e PDF. Uma unidade equivale a 1/6 mm.
 function compositionKey(k,p){return k==='tag'?tagNumber(p.design)+'tagf':p.front+k+'f'}
@@ -14760,8 +14859,11 @@ function refreshCard(){
  const proof=makeBack(k,p,textWidth)
  const {svg,msg,url}=proof
  bindPress(k,p,proof)
- if(lastBack)URL.revokeObjectURL(lastBack)
- lastBack=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+ if(lastBack){
+  URL.revokeObjectURL(lastBack)
+  movieUrls=movieUrls.filter(u=>u!==lastBack)
+ }
+ lastBack=seasonalUrl(svg)
  $('cardBack').src=lastBack
  const a=$('backLink')
  a.hidden=!!msg
@@ -14784,12 +14886,17 @@ function bindEditor(){
   }
   if(!key)return
   if(key==="qrKind")return changeQR(p,el.value)
-  if(key==='front'||Object.hasOwn(finishOptions,key)){p[key]=el.value;return render()}
+  if(key==='front'||Object.hasOwn(finishOptions,key)){
+   p[key]=el.value;render()
+   if(key==='front')revealPrint($('cardFront'))
+   return
+  }
   const match=key.match(/^(name|phone)(\d+)$/)
   if(match)p.people[+match[2]][match[1]==='name'?0:1]=el.value
   else p[key]=key==='show'?el.checked:el.value
   $('cardSaved').textContent=''
   refreshCard()
+  if(key==='back')revealPrint($('cardBack'))
  }
  $('saveCard').onclick=()=>{
   try{localStorage.setItem(cardKey(currentCard),JSON.stringify(p));$('cardSaved').textContent='Salvo neste navegador.'}
@@ -15066,11 +15173,16 @@ function bindTag(){
     if(previous!==key){
      previous=key
      asset(id,showFinish('tag',tagFinish(p),proof.face(which,true)))
+     asset(id+'Link',proof.face(which,false),name+'-frente')
     }
-   }else asset(id,proof.face(which,true))
-   asset(id+'Link',proof.face(which,false),name+(side==='Front'?'-frente':'-verso'))
+    $('tagFrontLink').download=name+'-frente.svg'
+   }else{
+    asset(id,proof.face(which,true))
+    asset(id+'Link',proof.face(which,false),name+'-verso')
+   }
   }
-  asset('tagDie',proof.die,name+'-corte')
+  if(!urls.tagDie)asset('tagDie',proof.die,name+'-corte')
+  $('tagDie').download=name+'-corte.svg'
   $('sizeHint').textContent=p.size.trim()?'Apague o tamanho para preencher à caneta.':(proof.pen?'Área branca reservada para escrever no verso escuro.':'Espaço para escrever sobre o fundo claro.')+' Peça o verso sem laminação ou verniz nessa área.'
   $('tagBackLink').hidden=invalid
   main.querySelector('[data-tagfield="ref"]').disabled=!p.useRef
@@ -15120,7 +15232,7 @@ function salaSonora(){
  '<div class="sonora">'+full('R').map(k=>{
  const i=digit(k),nome=$('brand').options[i].text
  return '<section class="som" style="--tinta:'+['','#70263c','#12584d','#63316c'][i]+'"><small>'+k+'　 /　 04 s</small><h3>'+nome+'</h3>'+
- '<video aria-label="Jardim lunar · '+nome+'" controls playsinline preload="metadata" src="'+root+'vinhetas/'+k+'-4.mp4"></video>'+
+ '<video aria-label="Jardim lunar · '+nome+'" controls playsinline preload="'+soundPreload()+'" src="'+root+'vinhetas/'+k+'-4.mp4"></video>'+
  faixas[k].map(([title,desc],n)=>'<button data-som="'+k+'-'+'ABC'[n]+'" aria-pressed="false"><small>▶　'+'ABC'[n]+'</small>　'+title+'<span>'+desc+'</span></button>'+mark('sound:'+i+':'+k+'-'+'ABC'[n])).join('')+
  '<button data-som="'+k+'-4" aria-pressed="true">▷　Sem áudio</button><aside aria-live="polite">'+linksSom(k+'-4')+'</aside></section>'
  }).join('')+'</div><a href="#filmes/4">Ver Jardim lunar sem áudio →</a>'
@@ -15143,7 +15255,9 @@ function ligarSom(){
  }
 }
 function render(){
- if(main.querySelectorAll)main.querySelectorAll('.som video').forEach(v=>v.pause())
+ if(main.querySelectorAll)main.querySelectorAll('video').forEach(v=>{
+  v.pause();v.removeAttribute('src');v.load()
+ })
  movieUrls.forEach(u=>URL.revokeObjectURL(u));movieUrls=[]
  let view=location.hash.slice(1)||'identidade'
  if(view==='identidade')view='cores'
@@ -15197,12 +15311,12 @@ function render(){
  }else if(view==='favoritas'){
   out=favoritePage()
  }else{
-  out='<details class="archive"><summary>Vídeos arquivados · '+full('R').length+'</summary>' +'<div class="tools"><button id="play">Reproduzir '+(brand()?'vinheta':'as três')+'</button></div><div class="grid">'+full('R').map(k=>{const p=root+'vinhetas/'+k;return '<article><video controls playsinline preload="none" aria-label="'+names[digit(k)-1]+'" poster="'+p+'.png" src="'+p+'.mp4"></video><h3>'+names[digit(k)-1]+'</h3><a download href="'+p+'.mp4">Baixar MP4 ↓</a></article>'}).join('')+'</div>'+ '</details>'
+  out=''
   const options={ativas:'Todas',art:'Art Nouveau',estudos:'Estudos A–N'}
   out+='<div class="tools">'+buttons(options,arch,'arch')+'</div>'
   const order={ativas:'RZUWSTLOVABCDEFGHIJKMN',art:'RZUWSTLOV',estudos:'ABCDEFGHIJKLMN'}[arch]
   const arr=db.ids.filter(k=>match(k)&&order.includes(k[0])).sort((a,b)=>digit(a)-digit(b))
-  out+='<p class="muted">'+arr.length+' propostas · '+(Object.keys(hist).length?'Estudos originais. A aba Paletas usa os vetores refinados.':'Versões vetoriais.')+'</p>'
+  out+='<p class="muted">'+arr.length+' propostas · '+(Object.keys(hist).length?'Estudos originais. Identidade visual usa os vetores refinados.':'Versões vetoriais.')+'</p>'
   for(const t of order)out+=group('<i>'+t+'</i>　'+groups[t],arr.filter(k=>k[0]===t))
  }
  $('brand').hidden=view==='etiquetas'
@@ -15220,7 +15334,7 @@ function render(){
  if($('partyYear'))$('partyYear').onchange=e=>changeYear(e.target)
  if($('again'))$('again').onclick=()=>render()
  if($('reference'))$('reference').onclick=()=>{resetLab('R');render()}
- if($('play'))$('play').onclick=()=>document.querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play()})
+
 }
 function openArt(k,a){
  $('zoom').style.background=''
@@ -15231,6 +15345,8 @@ function openArt(k,a){
  $('pop').showModal()
 }
 main.onclick=e=>{
+ const sameModel=e.target.closest('.printTabs a[aria-current],#modelPreview a[aria-current]')
+ if(sameModel&&sameModel.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();return showModelPreview()}
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
  if(d.mark)return togglePick(d.mark)
@@ -15333,6 +15449,10 @@ restoreBook()
  $('brand').onchange=()=>{resetSelection();render();scrollTo(0,0)}
 $('close').onclick=()=>$('pop').close()
 $('top').onclick=e=>{e.preventDefault();scrollTo(0,0)}
-addEventListener('hashchange',()=>{render();scrollTo(0,0)})
+addEventListener('hashchange',()=>{
+ render()
+ if($('modelPreview')&&location.hash.startsWith('#cartoes/'))showModelPreview()
+ else scrollTo(0,0)
+})
 render()
 </script></body></html>
