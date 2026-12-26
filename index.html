@@ -1702,8 +1702,9 @@ function bagSVG(code,angle){
  ${mirror('<path d="M210 32C-86 71 106 335 0 318V286C66 289 -34 74 210 32M147 55Q14 86 27 229Q8 98 147 55M38 258C49 328 102 360 182 363C88 350 64 312 38 258M0 325Q38 320 38 284Q40 323 0 328"/>')}
  </g>`
  const sash=`<path fill="${wine}" d="M0 286C95 294 24 78 140 72V104C47 108 121 326 0 318ZM0 325Q68 321 76 213Q72 328 0 328M140 65Q72 75 65 182Q65 69 140 62"/>`
- const edition='DEFGHI'.includes(code)?bagEdition(code,mark,mirror,ink):null
- const art=edition?edition.front:a?arc+mark('simbolo',120,78,200)+mark('nome',76,219,288):
+ const detail=angle==='layers'?s=>'<!--spot-->'+s+'<!--endspot-->':s=>s
+ const edition='DEFGHI'.includes(code)?bagEdition(code,mark,mirror,ink,detail):null
+ const art=edition?edition.front:a?detail(arc)+mark('simbolo',120,78,200)+mark('nome',76,219,288):
  b?mark('simbolo',106,66,228)+mark('nome',59,224,322):
  panel+mark('simbolo',121,85,198)+mark('nome',84,223,272)
  const back=edition?edition.back:c?'<g fill="'+wine+'"><path d="M0 72Q86 69 99 182Q65 95 0 104M440 72Q354 69 341 182Q375 95 440 104"/></g>'+mark('simbolo',127,121,186).replaceAll(ink,wine):mark('nome',105,158,230)
@@ -1783,7 +1784,7 @@ function bagRose(x,y,scale,turn,petal,shade,stem){
  <path d="M-14 -8Q3 -18 12 -5Q9 8 -5 5Q-8 -5 5 -4" fill="none" stroke-width="3"/></g></g>`
 }
 
-function bagEdition(code,mark,mirror,originalInk){
+function bagEdition(code,mark,mirror,originalInk,detail=s=>s){
  const [paper,ink,tie]={
   D:['#c99965','#213e29','#a56a36'],E:['#ffefcd','#562f15','#974316'],
   F:['#ebe8e4','#52203b','#50253d'],G:['#b7c6a9','#173e35','#173e35'],
@@ -1808,7 +1809,7 @@ function bagEdition(code,mark,mirror,originalInk){
   const seal=`<g transform="translate(220 151)" fill="none" stroke="${ink}">
    ${repeat(36,i=>`<path transform="rotate(${10*i})" d="M-9 -91Q0 -113 9 -91M0 -89L0 -84" stroke-width="2"/>`)}
    <circle r="92" stroke-width="2"/><circle r="84"/></g>`
-  front=seal+symbol(143,98,154)+name(101,258,238)
+  front=detail(seal)+symbol(143,98,154)+name(101,258,238)
   back=seal+symbol(143,98,154)
   side=`<g fill="${ink}">${repeat(3,i=>`<path transform="translate(70 ${145+i*40})" d="M-24 -10Q-3 -13 0 10Q2 -13 24 -10Q20 5 0 10Q-20 5 -24 -10"/>`)}</g>`
   extra=`<pattern id="fibers" width="440" height="390" patternUnits="userSpaceOnUse">${line(fibers,'#714421',.75)}${line('M0 0'+fibers,'#ffdfa6',.24)}</pattern>`
@@ -1821,25 +1822,25 @@ function bagEdition(code,mark,mirror,originalInk){
   <g fill="#a25521"><circle cx="91" cy="52" r="4"/><circle cx="102" cy="42" r="2"/><circle cx="33" cy="126" r="4"/><circle cx="21" cy="135" r="2"/></g></pattern>`
   const cloth=w=>`<rect width="${w}" height="390" fill="url(#chintz)"/>`
   front=cloth(440)+path('M62 152Q101 152 101 121H339Q339 152 378 152V256Q339 256 339 287H101Q101 256 62 256Z',paper,'stroke="#945523" stroke-width="4"')+
-   '<rect x="79" y="132" width="282" height="144" rx="35" fill="none" stroke="#945523"/>'+name(93,159,254)
+   detail('<rect x="79" y="132" width="282" height="144" rx="35" fill="none" stroke="#945523"/>')+name(93,159,254)
   back=cloth(440);side=cloth(140)
  }
  if(code==='F'){
   const bloom=bagRose(46,127,1.72,-23,'#d85150',paper,ink)
-  front=bloom+symbol(230,113,148)+name(185,221,236)+line('M2 336Q97 350 156 271Q188 230 170 171',ink,2)
+  front=bloom+symbol(230,113,148)+name(185,221,236)+detail(line('M2 336Q97 350 156 271Q188 230 170 171',ink,2))
   back=bagRose(390,311,1.82,142,'#d85150',paper,ink)+name(40,95,211)
   side=bagRose(70,207,1,9,'#d85150',paper,ink)
  }
  if(code==='G'){
   const leaf=mirror(path('M0 390V217Q13 337 166 390M14 390Q35 320 4 253Q83 348 158 390M40 246Q56 326 143 367Q55 308 40 246',ink))
-  front=leaf+symbol(124,104,192)+name(92,236,256)
+  front=detail(leaf)+symbol(124,104,192)+name(92,236,256)
   back=leaf+name(96,175,248)
   side=path('M0 390Q56 358 70 216Q84 358 140 390Z',ink)
  }
  if(code==='H'){
   const rays=repeat(56,i=>`<path transform="rotate(${i*360/56})" d="M0 -101V-${i%4===0?125:i%2===0?117:110}" stroke="#d08c60" stroke-width="${i%4===0?2.6:1.2}"/>`)
   const sky=`<g transform="translate(220 150) scale(.91)">${rays}<circle r="97" fill="none" stroke="#eea874"/></g>`
-  front=sky+symbol(132,88,176,foil)+name(102,263,236)+`<g clip-path="url(#night)">${stars(440,59)}</g>`
+  front=detail(sky)+symbol(132,88,176,foil)+name(102,263,236)+`<g clip-path="url(#night)">${stars(440,59)}</g>`
   extra='<clipPath id="night"><path d="M0 38H78V390H0ZM362 38H440V390H362Z"/></clipPath>'
   side=stars(140,33);back=sky+symbol(132,88,176,foil)
  }
@@ -1874,6 +1875,16 @@ const bagPrint={both:'Com impressão',one:'Sem impressão'}
 const bagPal={base:'Cores do modelo',R:'Le’Rose',U:'Verde e cobre',W:'Azul e dourado',S:'Clara',T:'Escura',Z:'Monocromática',custom:'Personalizada'}
 const bagBase={A:'ivory',B:'ivory',C:'pink',D:'kraft',E:'areia',F:'pérola',G:'sage',H:'navy',I:'plum'}
 const bagTones={A:'#781934',B:'#781934',C:'#741632',D:'#213e29',E:'#562f15',F:'#52203b',G:'#173e35',H:'#ffd9b2',I:'#ffdac6'}
+const bagSizes={original:[34,30,11],P:[18,22,8],M:[25,30,10],G:[32,40,12]}
+const bagSizeNames={original:'Original · 34 × 30 × 11',P:'P · 18 × 22 × 8 · acessórios',M:'M · 25 × 30 × 10 · roupa dobrada',G:'G · 32 × 40 × 12 · conjuntos',free:'Personalizado'}
+function bagSize(o){return Object.keys(bagSizes).find(key=>bagSizes[key].join()===[o.w,o.h,o.d].join())||'free'}
+const bagDetail={A:'Arco botânico',D:'Selo rendado',E:'Filete da cartela',F:'Haste da rosa',G:'Folhas da base',H:'Halo e raios'}
+function bagSpots(k){
+ const choices=k==='E'?{name:'Nome'}:{symbol:'Símbolo',rosa:'Rosa',monograma:'Iniciais LR',folhas:'Folhas do símbolo',moldura:'Moldura do símbolo',name:'Nome',full:'Símbolo e nome'}
+ if(bagDetail[k])choices.detail=bagDetail[k]
+ return choices
+}
+function bagTarget(k,o){return Object.hasOwn(bagSpots(k),o.spot)?o.spot:k==='E'?'name':'symbol'}
 const bagDims={w:['Largura',18,55],h:['Altura',18,50],d:['Lateral',6,22]}
 const bagDrafts={},bagLevel=['Econômico','Básico','Intermediário','Alto','Especial']
 let bagCode='D',bagYaw=-28,bagPitch=-13,bagPinned=null,bagQty=100,bagCleanup=()=>{}
@@ -1893,11 +1904,11 @@ function bagCurrent(){return bagDrafts[draftKey(bagCode)]??=groupBag(bagCode)}
 const bagStudyNote='SVG de simulação para orçamento. Para imprimir, solicite a arte aberta no gabarito da gráfica, sem sombras nem alças simuladas e com acabamentos separados.'
 
 function validBag(o){
- return !!o&&(o.sides===undefined||typeof o.sides==='string'&&Object.hasOwn(bagSideNames,o.sides))&&Object.entries({stock:bagPapers,tone:bagPal,tie:bagTies,finish:bagFinishes,print:bagPrint}).every(([k,v])=>typeof o[k]==='string'&&Object.hasOwn(v,o[k]))&&Object.entries(bagDims).every(([k,[,lo,hi]])=>Number.isInteger(o[k])&&o[k]>=lo&&o[k]<=hi)&&typeof o.custom==='string'&&/^#[a-f0-9]{6}$/i.test(o.custom)
+ return !!o&&(o.spot===undefined||typeof o.spot==='string'&&Object.hasOwn(bagSpots('A'),o.spot))&&(o.sides===undefined||typeof o.sides==='string'&&Object.hasOwn(bagSideNames,o.sides))&&Object.entries({stock:bagPapers,tone:bagPal,tie:bagTies,finish:bagFinishes,print:bagPrint}).every(([k,v])=>typeof o[k]==='string'&&Object.hasOwn(v,o[k]))&&Object.entries(bagDims).every(([k,[,lo,hi]])=>Number.isInteger(o[k])&&o[k]>=lo&&o[k]<=hi)&&typeof o.custom==='string'&&/^#[a-f0-9]{6}$/i.test(o.custom)
 }
 function bagStockName(k,o){const s=o.stock==='base'?bagBase[k]:o.stock;return bagPapers[s]||s}
 function bagDesc(k,o){
- return `${o.w} × ${o.h} × ${o.d} cm · ${bagStockName(k,o)} · ${o.tone==='custom'?o.custom:bagPal[o.tone]} · ${bagTies[o.tie]} · ${bagFinishes[o.finish]} · Verso · ${bagPrint[o.print]} · Laterais · ${bagSideNames[bagSides(k,o)]}`
+ return `${o.w} × ${o.h} × ${o.d} cm · ${bagStockName(k,o)} · ${o.tone==='custom'?o.custom:bagPal[o.tone]} · ${bagTies[o.tie]} · ${bagFinishes[o.finish]}${o.finish==='plain'?'':' · '+bagSpots(k)[bagTarget(k,o)]} · Verso · ${bagPrint[o.print]} · Laterais · ${bagSideNames[bagSides(k,o)]}`
 }
 function bagCost(k,o){
  const reasons=[]
@@ -1922,8 +1933,14 @@ function bagMeter(k,o){
 function bagColors(k,o){
  const p=o.stock==='base'?bagBase[k]:o.stock
  const stock=bagStock[p]||({areia:'#ffefcd','pérola':'#ebe8e4'})[p]
- const tint=o.tone==='custom'?o.custom:o.tone==='base'?bagTones[k]:db.colors[id(o.tone,1)][1]
+ let tint=o.tone==='custom'?o.custom:o.tone==='base'?bagTones[k]:db.colors[id(o.tone,1)][1]
  const accent=o.tone==='Z'?tint:o.tone==='custom'?tint:o.tone==='base'?null:db.colors[id(o.tone,1)][2]||tint
+ // Tintas alternativas por desenho, apenas quando o suporte troca de claro para escuro ou vice-versa.
+ if(o.stock!=='base'&&o.tone==='base'){
+  const dark=['navy','plum'].includes(p)
+  if(dark)tint=({A:'#ffe6ce',B:'#f8ddc1',C:'#efb2a6',D:'#dce7bc',E:'#ffedbe',F:'#ffd9cf',G:'#cbe9cf'})[k]||tint
+  else tint=({H:'#6e331c',I:'#631a3a'})[k]||tint
+ }
  return {stock,tint,accent}
 }
 function bagAdvice(k,o){
@@ -1939,29 +1956,49 @@ function bagFace(k,o,face,layer=''){
  const sw=side?140:440,sh=390,space=side||cut||inside?0:Math.min(13,w*.34)
  const colors={gold:['#916012','#ffe394','#c48b21'],silver:['#6b727b','#f8fcff','#959da7'],copper:['#9d4325','#ffdba8','#be623b']}
  const metal=colors[o.finish]
- const defs=(edition?.defs||'').replace(/#ffefcd/gi,stock).replace(/#d49539|#7d7430|#a25521/gi,x=>accent||x)
+ const swap=o.tone==='base'&&o.stock!=='base'&&(['navy','plum'].includes(o.stock)?
+  ({E:{'#945523':'#ffc477','#7d7430':'#bdd599','#a25521':'#ffd287'},F:{'#d85150':'#ff8e85'}}[k]):
+  ({H:{'#d08c60':'#9b4925','#eea874':'#843515','#fbc095':'#884329'},I:{'#81334e':'#943451','#a24962':'#b85b72'}}[k]))
+ const defs=(edition?.defs||'').replace(/#ffefcd/gi,stock).replace(/#d49539|#7d7430|#a25521/gi,x=>accent||swap?.[x]||x)
  const flank=k==='A'?'<g transform="translate(12 156)">'+data['R1-simbolo'].replace(/width="\d+" height="\d+"/,'x="0" y="0" width="116" height="81"').replace(/#[a-f0-9]{6}/gi,bagTones.A)+'</g>':sideArt
  const raw=inside?'':side?(!printedSide(k,o,face)?'':face==='left'&&k==='C'?'<g transform="translate(140) scale(-1 1)">'+flank+'</g>':flank):face==='back'?o.print==='one'?'':back:art
  const artSvg=raw.replace(/url\(#copper\)/g,bagTones[k]).replace(/#[a-f0-9]{6}/gi,x=>{
   if(x.toLowerCase()===bagTones[k])return tint
   if(k==='C'&&x==='#ffdbc8'||k==='E'&&x==='#ffefcd'||k==='F'&&x==='#ebe8e4')return stock
-  return accent||x
+  return accent||swap?.[x]||x
  })
  // Keep the signature proportional while allowing the pattern to bleed to the edges.
  const sx=w/sw,sy=h/sh,shift=cut&&k!=='G'&&!side?.19:0
  let stamped=''
- const design=artSvg.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g,s=>{
+ const target=bagTarget(k,o),active=metal&&face==='front'
+ // Preserve o círculo do selo e do halo nos formatos verticais, inclusive no verso.
+ const centered=!side&&['H','D'].includes(k)&&sy*(1-shift)>sx
+ const ratio=sx/(sy*(1-shift))
+ const adapted=centered?artSvg.replace(/transform="translate\(220 (15[01])\)/g,(_,y)=>'transform="translate(220 '+y+') scale(1 '+ratio+')'):artSvg
+ const prepared=adapted.replace(/<!--spot-->([\s\S]*?)<!--endspot-->/g,(_,part)=>{
+  if(!active||target!=='detail')return part
+  const foil=part.replace(/(fill|stroke)="#[a-f0-9]{6}"/gi,(_,a)=>a+'="'+(layer?'#000000':'url(#metal)')+'"')
+  if(layer){stamped=foil;return ''}
+  return foil
+ })
+ const design=prepared.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g,s=>{
   const get=n=>+s.match(new RegExp(' '+n+'="([^"]+)"'))[1]
   const x=get('x')+get('width')/2,y=get('y')+get('height')/2
   const r=sy*(1-shift)/sx
-  if(metal&&face==='front'&&(s.includes('id="moldura"')||k==='E')){
+  const fit=s=>`<g transform="translate(${x} ${y}) scale(${Math.min(1,r)} ${Math.min(1,1/r)}) translate(${-x} ${-y})">${s}</g>`
+  const symbol=s.includes('id="moldura"')
+  const whole=target==='full'||target===(symbol?'symbol':'name')
+  if(active&&(whole||symbol&&['rosa','monograma','folhas','moldura'].includes(target))){
+   const group=/<g id="([^"]+)"><g [^>]+>[\s\S]*?<\/g><\/g>/g
+   const paint=t=>t.replace(/fill="#[0-9a-f]{6}"/gi,'fill="url(#metal)"')
+   const selected=whole?s:s.replace(group,(t,id)=>id===target?t:'')
    if(layer){
-    stamped='<g transform="translate('+x+' '+y+') scale('+Math.min(1,r)+' '+Math.min(1,1/r)+') translate('+(-x)+' '+(-y)+')">'+s.replace(/fill="#[0-9a-f]{6}"/gi,'fill="#000000"')+'</g>'
-    return ''
+    stamped+=fit(selected.replace(/fill="#[0-9a-f]{6}"/gi,'fill="#000000"'))
+    return whole?'':fit(s.replace(group,(t,id)=>id===target?'':t))
    }
-   s=s.replace(/fill="#[0-9a-f]{6}"/gi,'fill="url(#metal)"')
+   s=whole?paint(s):s.replace(group,(t,id)=>id===target?paint(t):t)
   }
-  return `<g transform="translate(${x} ${y}) scale(${Math.min(1,r)} ${Math.min(1,1/r)}) translate(${-x} ${-y})">${s}</g>`
+  return fit(s)
  })
  if(layer)return bagSeparation({k,face,layer,design,stamped,stock,defs,shift,sx,sy,sw})
  const strap={bow:'I',flat:'F',cord:'H',twist:'D'}[o.tie]
@@ -1994,9 +2031,11 @@ function bagLab(){
  <div class="bLinks" id="bAssets"></div><p class="bAssetsNote">${bagStudyNote}</p></div>
  <div class="bOptions"><div class="bForm">
  ${[['stock','Papel',bagPapers],['tone','Paleta',bagPal],['tie','Alça',bagTies],['finish','Acabamento frontal',bagFinishes],['print','Verso',bagPrint],['sides','Laterais',bagSideNames]].map(([key,n,list])=>`<label>${n}${bagSelect(key,list,key==='sides'?bagSides(bagCode,o):o[key])}</label>`).join('')}
+ <label>Área frontal do metal${bagSelect('spot',bagSpots(bagCode),bagTarget(bagCode,o))}</label>
  <label>Tinta livre<input id="bl-custom" type="color" value="${o.custom}"></label></div>
+ <label>Formato · largura × altura × lateral (cm) ${bagSelect('size',bagSizeNames,bagSize(o))}</label>
  <div class="bDims">${Object.entries(bagDims).map(([key,[label,min,max]])=>`<label>${label} (cm)<input type="number" id="bl-${key}" min="${min}" max="${max}" value="${o[key]}" required></label>`).join('')}</div>
- <div class="bMini">Medidas ilustrativas. Confirme o gabarito e a gramatura com a gráfica.</div>
+ <div class="bMini">P, M e G são referências comerciais. Confira a roupa dobrada, o gabarito e a gramatura com a gráfica. Para o metal, prove os traços mais finos, especialmente no P.</div>
  <div id="bEstimate" aria-live="polite"></div>
  <div class="bActions"><button id="bpGo">Produção gráfica ↓</button><span id="bSave"></span><button id="bPin">Fixar para comparar</button><button id="bReset">Restaurar modelo</button></div>
  <details class="bReq"><summary>Preparar pedido de orçamento</summary><label>Tiragem (unidades)<input type="number" min="1" max="1000000" required id="bQty" value="${bagQty}"></label>
@@ -2039,7 +2078,17 @@ function bindBagLab(){
   bagQty=+q.value
   $('bText').value=`Solicito orçamento para ${bagQty} sacolas Le’Rose, modelo ${k} · ${bags[k][0]}.\nLargura × altura × lateral · ${bagDesc(k,o)}. Tinta principal de referência ${bagColors(k,o).tint}.\nFavor indicar papel e gramatura disponíveis, reforços, carga recomendada, pedido mínimo e custo da prova. Discriminar faca, clichê, acabamento, montagem, frete, prazo, preço unitário e total. Podem sugerir o formato de linha mais próximo e enviar o gabarito?`
  }
+ $('bl-spot').onchange=e=>{o.spot=e.target.value;draw()}
+ $('bl-size').onchange=e=>{
+  const size=bagSizes[e.target.value]
+  if(!size){$('bl-w').focus();$('bl-w').select();return}
+  ;[o.w,o.h,o.d]=size
+  for(const dim of ['w','h','d'])$('bl-'+dim).value=o[dim]
+  draw()
+ }
  function draw(){
+  $('bl-size').value=bagSize(o)
+  $('bl-spot').disabled=o.finish==='plain'
   clear()
   const w=o.w*10,h=o.h*10,d=o.d*10,space=o.tie==='cut'?0:Math.min(13,o.w*.34)*10
   const pics=['front','side','back','left'].map(f=>link(bagFace(k,o,f)))
@@ -2185,27 +2234,24 @@ function bpReport(k,o,g,qty){
  if(metal)files.push('06-mascara-frontal.svg')
  const rows=[
  ['Modelo',k+' - '+bags[k][0]],['Medidas finais',`${w} x ${h} x ${d} mm (largura, altura, lateral)`],
- ['Papel',bagStockName(k,o)+' - confirmar amostra, gramatura, reforços e carga.'],
- ['Impressão',`Frente sempre impressa. Verso: ${bagPrint[o.print]}. Laterais: ${bagSideNames[bagSides(k,o)]}.`],
- ['Cores',`${o.tone==='custom'?'Personalizada':bagPal[o.tone]} - tinta principal ${bagColors(k,o).tint}. Referências RGB, converter e provar com a gráfica.`],
- ['Alça',bagTies[o.tie]+' - validar posição, recorte ou furos indicativos.'],
- ['Acabamento',bagFinishes[o.finish]+(metal?` na frente, ${k==='E'?'nome':'símbolo'}. Preto da máscara = aplicação. Conferir traços e registro.`:'')],
- ['Folha proposta',`${width} x ${height} mm sem sangria. Folha única. Ordem: cola, verso, esquerda, frente, direita.`],
- ['Montagem',`Cola ${glue} mm, virada ${turn} mm, fundo ${bottom} mm. Confirmar fechamento e sentido de montagem.`],
+ ['Papel',bagStockName(k,o)+' · confirmar gramatura, reforços e carga.'],
+ ['Cores',`${o.tone==='custom'?'Personalizada':bagPal[o.tone]} - tinta principal ${bagColors(k,o).tint}. RGB para referência.`],
+ ['Alça',bagTies[o.tie]+' · posição indicativa.'],
+ ['Acabamento',bagFinishes[o.finish]+(metal?` na frente, ${bagSpots(k)[bagTarget(k,o)]}. Preto da máscara = aplicação. Conferir traços e registro.`:'')],
+ ['Folha proposta',`${width} x ${height} mm sem sangria. Cola, verso, esquerda, frente, direita.`],
+ ['Montagem',`Cola ${glue} mm, virada ${turn} mm, fundo ${bottom} mm.`],
  ['Guias',`Corte rosa, vinco azul, recuo verde ${safe} mm, sangria externa ${bleed} mm. Sem extensão automática de tinta. Não imprimir as guias.`],
- ['Validação','Conferir no gabarito oficial as dobras, recortes, cores, reservas, bordas e emendas. Solicitar prova montada antes da tiragem.'],
- ['Atenção',bagAdvice(k,o)||'Confirmar área útil e legibilidade.']
+ ['Impressão','Frente impressa / Verso · '+bagPrint[o.print]+' / Laterais · '+bagSideNames[bagSides(k,o)]]
  ]
- const request='Informar tiragem mínima, papel, prova, faca, clichê, montagem, frete, prazo, total e preço unitário. Enviar o gabarito para ajuste da arte.'
- const amount=qty+' unidades',product='Sacola de papel - estudo para orçamento',brand='Le’Rose Boutique'
+ const request='Enviar gabarito e cotar mínimo, prova montada, faca, '+(metal?'clichê, ':'')+'montagem, frete, prazo, total e valor unitário.'
+ const amount=qty+' unidades',product='Sacola de papel',brand='Le’Rose Boutique'
  const text=[brand,product,stamp,amount,...rows.map(([a,b])=>a+' - '+b),request,files.join(' / '),'Não liberar para produção sem revisão da gráfica.'].join('\r\n')
- return {brand,product,stamp,amount,files,rows,request,text}
+ const figures=['proof','ink','guide',...(metal?['foil']:[])].map((layer,i)=>[files[i+2],bpDrawing(k,o,g,layer)])
+ return {brand,product,stamp,amount,files,rows,request,text,figures}
 }
-function bpPackage(k,o,g,qty){
+async function bpPackage(k,o,g,qty){
  const report=bpReport(k,o,g,qty),enc=new TextEncoder()
- const layers=['proof','ink','guide']
- if(o.finish!=='plain')layers.push('foil')
- return zipEntries(report.files,[quotePDF(report),enc.encode(report.text),...layers.map(layer=>enc.encode(bpDrawing(k,o,g,layer)))])
+ return zipEntries(report.files,[await quotePDF(report),enc.encode(report.text),...report.figures.map(([,svg])=>enc.encode(svg))])
 }
 
 function bagProductionUI(){
@@ -2259,11 +2305,11 @@ function bindBagProduction(k,o,link,request){
  }
  layer.onchange=refresh
  qty.oninput=()=>{$('bQty').value=qty.value;request();refresh()}
- function save(zip){
+ async function save(zip){
   refresh()
   if($('bpZip').disabled)return
   try{
-   const file=zip?bpPackage(k,o,bpDraft,bagQty):new Blob([quotePDF(bpReport(k,o,bpDraft,bagQty))],{type:'application/pdf'})
+   const file=zip?await bpPackage(k,o,bpDraft,bagQty):new Blob([await quotePDF(bpReport(k,o,bpDraft,bagQty))],{type:'application/pdf'})
    const a=document.createElement('a')
    a.href=URL.createObjectURL(file);a.download=`LeRose-${k}-orcamento.${zip?'zip':'pdf'}`
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
@@ -2578,7 +2624,7 @@ function quoteBox(key){
  field('deadline','Prazo desejado','Ex. até sexta-feira, 15/01',42)+field('delivery','Entrega ou retirada','Cidade e CEP, ou retirada',65)+
  '<label>Observações<textarea data-order="notes" rows="3" maxlength="260" placeholder="Ex. informar o custo de uma amostra">'+escapeText(d.notes)+'</textarea></label>'+
  '<label class="checkSite"><input type="checkbox" data-order="compare" '+(d.compare?'checked':'')+'> Cotar também uma versão sem acabamento localizado</label>'+
- '<small>O ZIP inclui ficha em PDF e texto, arte frente e verso, prévia e, quando aplicável, máscara e gabarito. Confira os dados impressos antes de compartilhar. Nenhum arquivo é enviado automaticamente.</small>'+
+ '<small>Ficha com anexo visual. O ZIP reúne a ficha, a arte e os arquivos técnicos.</small>'+
  '<div class="tools"><button type="button" class="primary" id="orderZip">Baixar pacote ZIP</button><button type="button" id="orderPDF">Baixar ficha PDF</button></div><p id="orderStatus" role="status"></p></div></details>'
 }
 function quoteOrder(key,p,d,date=new Date()){
@@ -2611,11 +2657,11 @@ function quoteOrder(key,p,d,date=new Date()){
  if(hasLayout(key,p))row('Composição',layoutSummary(key,p))
  row('Paleta',p.theme+' · '+palette[p.theme])
  row('Formato final',tag?proof.spec.desc:'90 × 50 mm · corte reto')
- if(tag&&!p.size.trim())row('Tamanho','Preenchimento à caneta. '+(proof.pen?'Reservar área clara sem tinta sobre papel branco. ':'')+'Manter a área de escrita sem verniz ou laminação. Testar a caneta no papel escolhido.')
+ if(tag&&!p.size.trim())row('Tamanho','À caneta. '+(proof.pen?'Reservar área clara sem tinta sobre papel branco. ':'')+'Sem verniz ou laminação na área de escrita.')
  if(tag)row('Fixação',d.cord+' · centro do furo a '+fmt(+proof.spec.top.toFixed(2))+' mm do topo, no eixo central')
  row('Papel',(d.stock.trim()||(p.paper==='linen'?'Papel texturizado tipo linho':'Sugerir material'))+' · '+(weight?fmt(weight)+' g/m²':'gramatura a sugerir'))
  row('Impressão',(p.theme==='Z'?'Preto e branco':'Colorida')+', frente e verso · 1 arte por tiragem')
- row('Superfície',p.paper==='plain'?'Sem laminação solicitada':p.paper==='linen'?'Textura de linho no papel':finishOptions.paper[p.paper]+' · frente')
+ if(p.paper!=='plain')row('Superfície',p.paper==='linen'?'Textura de linho no papel':finishOptions.paper[p.paper]+' · frente')
  row('Aplicação',finishOptions.finish[p.finish]+(mask?' · somente na frente':''))
  if(mask){
   const selected=selectedFoil(key,state)
@@ -2623,12 +2669,12 @@ function quoteOrder(key,p,d,date=new Date()){
   row('Áreas',selected.map(a=>a.label||((a.kind==='name'?'Nome':'Símbolo')+' '+(a.color.startsWith('#')?convert(a.color):'em degradê'))).join(', '))
   const met=$('finishInfo')?.firstElementChild
   if(met?.foilSource===mask&&met.foilEstimate)row('Estimativa',met.foilEstimate)
-  row('Máscara','Preto indica aplicação. Alinhar ao corte final, sem sangria. Conferir traços e registro.')
+  row('Máscara','Preto = aplicação. Alinhar ao corte, sem sangria.')
  }
  row('Arte base','PDF RGB, texto em curvas, sem validação PDF/X. Sangria de '+bleed+' mm por lado, '+(marks?'com':'sem')+' marcas de corte.')
  if(proof.matrix)row('QR no verso','Preservar contraste e margem livre. Evitar brilho sobre o código.')
- row('Prazo desejado',d.deadline.trim()||'Informar prazo de produção')
- row('Entrega',d.delivery.trim()||'A combinar')
+ if(d.deadline.trim())row('Prazo',d.deadline)
+ if(d.delivery.trim())row('Entrega',d.delivery)
  if(d.notes.trim())row('Observações',d.notes)
  const files=['01-ficha.pdf','01-ficha.txt','02-arte-base.pdf','03-previa-frente.svg']
  if(mask)files.push('04-mascara-frente.svg')
@@ -2639,11 +2685,38 @@ function quoteOrder(key,p,d,date=new Date()){
  ' Confirmar gabarito e viabilidade antes da prova.'
  const product=tag?'Etiqueta pendente':'Cartão de visita'
  const stamp=date.toLocaleDateString('pt-BR')
- const text=['SOLICITAÇÃO DE ORÇAMENTO   /   '+stamp,brand+'   /   '+product,'Tiragem por alternativa   '+amount,'',...rows.map(([a,b])=>a+'   '+b),'',request,'','Arquivos',...files,'','Apenas para orçamento. Produção sujeita à aprovação da prova.'].join('\r\n')
- return {base,rows,brand,amount,product,request,files,text,stamp,preview,mask,die:proof.die,artPDF:()=>pressPDF(k,p,proof,bleed,marks,model)}
+ const text=['SOLICITAÇÃO DE ORÇAMENTO   /   '+stamp,brand+'   /   '+product,'Tiragem   '+amount,'',...rows.map(([a,b])=>a+'   '+b),'',request,'','Arquivos',...files,'','Apenas para orçamento. Produção sujeita à aprovação da prova.'].join('\r\n')
+ const figures=[['Frente · '+files[3],preview],['Verso · 02-arte-base.pdf',tag?proof.face('back',true):proof.svg]]
+ if(mask)figures.push(['Aplicação · '+files[4],mask])
+ if(tag)figures.push(['Corte · '+files.at(-1),proof.die])
+ return {figures,base,rows,brand,amount,product,request,files,text,stamp,preview,mask,die:proof.die,artPDF:()=>pressPDF(k,p,proof,bleed,marks,model)}
 }
 
-function quotePDF(order){
+// As figuras são amostras de conferência. Os arquivos de produção continuam vetoriais.
+async function quoteImage([title,svg]){
+ const view=svg.match(/viewBox=["']([^"']+)/)
+ if(!view)throw Error('Sem dimensões para o anexo '+title)
+ const [,,w,h]=view[1].trim().split(/[\s,]+/).map(Number)
+ if(!(w>0&&h>0))throw Error('Dimensões inválidas em '+title)
+ const scale=1280/Math.max(w,h)
+ const canvas=document.createElement('canvas')
+ canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)
+ const source=svg.replace(/<svg\b[^>]*>/,tag=>tag.replace(/\s(?:width|height)="[^"]*"/g,'').replace('>', ' width="'+canvas.width+'" height="'+canvas.height+'">'))
+ const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}))
+ try{
+  const img=new Image()
+  img.src=url
+  await img.decode()
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height)
+  ctx.drawImage(img,0,0,canvas.width,canvas.height)
+  return {title,w:canvas.width,h:canvas.height,bytes:atob(canvas.toDataURL('image/jpeg',.94).split(',')[1])}
+ }finally{URL.revokeObjectURL(url)}
+}
+async function quotePDF(order){
+ const figures=[]
+ for(const item of order.figures)figures.push(await quoteImage(item))
+
  const pages=[],wine='#691630',ink='#34272b',muted='#675358'
  let y,ops
  function line(t,x,y,z=11,c=ink,font='Arial'){
@@ -2671,7 +2744,7 @@ function quotePDF(order){
   line(order.stamp,494,44,10,muted)
   line(order.brand,40,86,26,wine,'Georgia')
   line(order.product,40,109,12,muted)
-  line('TIRAGEM POR ALTERNATIVA',376,78,9,muted)
+  line('TIRAGEM',376,78,9,muted)
   const size=Math.min(17,176/textWidth(order.amount,'Arial',1))
   line(order.amount,376,105,size,wine)
   y=135
@@ -2692,10 +2765,26 @@ function quotePDF(order){
   y+=h
  }
  end()
+ const startImage=3+2*(pages.length+Math.ceil(figures.length/4))
+ const refs=figures.map((_,i)=>'/Fig'+i+' '+(startImage+i)+' 0 R').join(' ')
+ for(let offset=0;offset<figures.length;offset+=4){
+  begin()
+  line('ANEXO VISUAL    /    Sem escala. Conferir medidas na ficha.',40,145,11,wine)
+  const count=Math.min(4,figures.length-offset),columns=count>2?2:1
+  for(let j=0;j<count;j++){
+   const n=offset+j,f=figures[n],x=40+(j%columns)*265,top=166+Math.floor(j/columns)*302
+   const width=columns===2?250:515,fit=Math.min((width-16)/f.w,234/f.h),w=f.w*fit,h=f.h*fit
+   line(f.title,x,top+12,10,wine)
+   band(x,top+23,width,252,'.94 .93 .91')
+   ops+='q '+w+' 0 0 '+(-h)+' '+(x+(width-w)/2)+' '+(top+149+h/2)+' cm /Fig'+n+' Do Q\n'
+  }
+  end()
+ }
  const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*2)+' 0 R').join(' ')+'] >>']
  for(const page of pages){
-  objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << >> /Contents '+(objects.length+2)+' 0 R >>','<< /Length '+page.length+' >>\nstream\n'+page+'endstream')
+  objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << '+refs+' >> >> /Contents '+(objects.length+2)+' 0 R >>','<< /Length '+page.length+' >>\nstream\n'+page+'endstream')
  }
+ for(const f of figures)objects.push('<< /Type /XObject /Subtype /Image /Width '+f.w+' /Height '+f.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+f.bytes.length+' >>\nstream\n'+f.bytes+'\nendstream')
  return pdfDocument(objects)
 }
 // ZIP sem compressão, nomes ASCII e conteúdo UTF-8. Funciona localmente sem servidor.
@@ -2736,9 +2825,9 @@ function bindQuote(key,p){
   if(el.dataset.order)draft[el.dataset.order]=el.type==='checkbox'?el.checked:el.value
   status.textContent=''
  }
- function save(zip){
+ async function save(zip){
   try{
-   const order=quoteOrder(key,p,draft),pdf=quotePDF(order)
+   const order=quoteOrder(key,p,draft),pdf=await quotePDF(order)
    const file=zip?quoteZip(order,pdf):new Blob([pdf],{type:'application/pdf'})
    const link=document.createElement('a')
    link.href=URL.createObjectURL(file)
