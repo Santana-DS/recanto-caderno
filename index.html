@@ -219,6 +219,49 @@ body:has(#cinema[open]){overflow:hidden}
 @media(max-width:850px){.bagGrid{grid-template-columns:minmax(0,540px);justify-content:center;gap:42px}.bagAngles{position:sticky;top:var(--bagOffset,60px);background:var(--paper);padding:6px 0;z-index:2;gap:4px}.bagAngles button{font-size:14px;padding-inline:9px}}
 @media(max-width:550px){.tools.bagAngles{display:grid;grid-template-columns:1fr 1fr}.bagAngles select{grid-column:1/-1;width:100%}.bagAngles button{white-space:normal}}
 @media(max-height:500px){.bagAngles{position:static}}
+.bStep,.bTop,.bTurn,.bActions,#bViews,.bLinks,.bMeter{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bTop{justify-content:space-between;margin:18px 0}.bTop h2{font:32px Georgia;margin:0}
+.bStep{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;max-width:100%}
+.bStep button{padding:0;font-size:21px}.bStep select,.bOptions select,.bOptions input,.bStep button{min-width:0;width:100%;height:44px}
+.bWork{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(370px,1fr);gap:clamp(18px,3vw,54px);align-items:start}
+.bLeft{position:sticky;top:92px;min-width:0}
+#bStage{height:clamp(290px,53vh,630px);background:radial-gradient(ellipse at 42% 38%,#fffaf4,#e7d9ca);border-radius:18px;cursor:grab;touch-action:none;user-select:none;perspective:1500px;overflow:hidden;position:relative}
+#bStage:active{cursor:grabbing}#bStage:before{content:"";position:absolute;bottom:5%;width:76%;left:12%;height:13%;background:radial-gradient(ellipse,#42201242,transparent 68%)}
+#bObject{position:absolute;left:50%;top:49%;transform-style:preserve-3d;width:0;height:0}
+#bObject>*{position:absolute;max-width:none;max-height:none;pointer-events:none;border-radius:0}
+#bSize{position:absolute;bottom:8px;left:14px;color:#532833}
+#bViews,.bLinks{justify-content:center;margin:10px 0}
+#bViews button,.bActions button,.bagGrid [data-custombag]{min-height:44px;padding:6px 11px}
+.bTurn input{flex:1;min-width:40px;accent-color:var(--wine)}.bTurn output{width:50px}
+.bOptions{padding:20px;background:#fffdf8;border:1px solid var(--line);border-radius:16px;min-width:0}
+.bForm,.bPair,.bDims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bDims{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 8px}
+.bOptions label{display:grid;gap:6px;font-size:14px;text-align:left}
+.bOptions input,.bOptions select,.bReq textarea{background:#fffaf5;color:var(--ink);border:1px solid #bfa692;border-radius:9px;padding:7px;font-size:16px;box-sizing:border-box}
+.bOptions input[type=color]{cursor:pointer;padding:2px}
+.bMeter{font-weight:600;color:#70263c;margin:15px 0 5px;font-size:15px}
+.bMeter span{display:flex;gap:3px}.bMeter i{background:#e4d8cd;width:12px;height:12px;border-radius:3px}.bMeter i.on{background:#822840}
+.bMini,.bLinks,.bPair p{font-size:14px;line-height:1.45}.bMini{margin:8px 0 12px}
+.bReq{margin:16px 0;border-top:1px solid var(--line)}.bReq summary{padding:14px 0;cursor:pointer;color:var(--wine)}
+.bReq textarea{width:100%;height:160px;margin:10px 0;font:inherit}
+.bPair img{display:block;width:100%;height:clamp(170px,33vw,360px);object-fit:contain;margin:16px auto}
+.bPair>div{min-width:0;background:#efe6dc;padding:14px;border-radius:12px}
+.bGo,.bagGrid [data-custombag],#bPin{background:#70263c;color:white;border-radius:24px;padding:10px 16px;display:inline-flex;align-items:center}
+.bagGrid [data-custombag]{margin:10px 0}
+@media(max-width:850px){.bWork{grid-template-columns:minmax(0,1fr)}.bLeft{position:static}.bTop h2{font-size:25px}.bStep{width:100%}.bTop{gap:14px}#bStage{height:clamp(245px,39vh,420px)}.bagAngles .bStep{width:auto}}
+@media(max-width:550px){.bagAngles .bStep{grid-column:1/-1;width:100%}.bagAngles .bStep select{grid-column:auto}.bOptions{padding:11px}.bForm,.bDims{gap:7px}#bViews{gap:4px}#bViews button{font-size:14px;padding:4px 6px}.bOptions label{font-size:13px}.bPair>div{padding:8px}}
+.bHint{position:absolute;top:10px;right:14px;color:#644338;font-size:13px}
+#bStage:active .bHint{display:none}
+#bViews button,.bStep button{border:1px solid var(--line);background:var(--paper);color:var(--wine);border-radius:24px}
+#bViews button:hover,.bStep button:hover{background:#efdfce}
+#bEstimate small,.bPair small,.bagGrid .bMeter+small{line-height:1.45;text-transform:none;letter-spacing:normal;font-size:14px}
+@media(max-width:850px) and (min-height:610px){
+.bLeft{display:contents}
+#bStage{position:sticky;top:64px;z-index:2;height:clamp(200px,32vh,340px)}
+.bWork{gap:6px}
+.bOptions :is(input,select,button,summary){scroll-margin-top:calc(34vh + 74px)}
+.bLinks{margin-top:0}
+}
 </style></head><body><header><div><small>Recanto das Emas　 /　 Identidade visual</small><h1>Caderno <i>de marcas</i></h1></div><a class="zip" id="zip" download>Baixar pacote completo ↓</a></header>
 <nav class="nav" aria-label="Seções"><button class="compactNav" aria-controls="chapters" aria-expanded="false" id="navToggle">☰ Seções</button><div id="chapters">
 <div><small>Marca</small><a href="#identidade">Identidade visual</a></div>
@@ -1353,7 +1396,7 @@ function validPrint(p,isTag){
 }
 function validatePick(a){
  checkBook(a&&Object.hasOwn(sections,a.type)&&[1,2,3].includes(a.i))
- if(a.type==='bag')checkBook(a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle))
+ if(a.type==='bag')checkBook(a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle)&&(a.spec===undefined||validBag(a.spec)))
  if(a.type==='art')checkBook(typeof a.code==='string'&&db.ids.includes(a.code)&&digit(a.code)===a.i)
  if(a.type==='tag'||a.type==='card')validPrint(a.p,a.type==='tag')
  if(a.type==='lab'||a.type==='film')checkBook(isMix(a.mix)&&Object.keys(palette).includes(a.base))
@@ -1385,6 +1428,7 @@ function storeBook(next){
 }
 function capturePick(token){
  const [type,num,key,theme]=token.split(':'),i=+num
+ if(type==='bag'&&theme==='studio')return {type,i:1,code:key,angle:'front',spec:{...bagCurrent()}}
  if(type==='bag')return {type,i:1,code:key,angle:bagAngle}
  if(type==='tag')return {type,i:1,p:cloneBook(tagData)}
  if(type==='card'){
@@ -1432,7 +1476,7 @@ function togglePick(token){
 }
 function shortName(a){
  const p=a.p,k='R'+a.i
- if(a.type==='bag')return a.code+' · '+bags[a.code][0]+' · '+bagAngles[a.angle]
+ if(a.type==='bag')return a.code+' · '+bags[a.code][0]+' · '+(a.spec?bagDesc(a.code,a.spec):bagAngles[a.angle])
  if(a.type==='art')return label(a.code)+' · '+(groups[family(a.code)]||'Estudo')
  if(a.type==='lab')return palette[a.base]+' · '+kinds[a.part]+' · '+a.mix[a.i].join(' ')
  if(a.type==='film')return k+'-'+(a.j+1)+' · '+tales[a.i-1][a.j]
@@ -1448,7 +1492,7 @@ function soundPreload(){
 function pickPreview(a){
  const k='R'+a.i,p=a.p
  const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
- if(a.type==='bag')return pic(bagSVG(a.code,a.angle))
+ if(a.type==='bag')return pic(a.spec?bagFace(a.code,a.spec,'front'):bagSVG(a.code,a.angle))
  if(a.type==='art')return art(a.code,'original')
  if(a.type==='tag'){
   const proof=tagProof(p)
@@ -1475,7 +1519,11 @@ function recall(a){
  const k='R'+a.i
  $('brand').selectedIndex=a.i
  let route='cores'
- if(a.type==='bag'){bagAngle=a.angle;bagRecall=a.code;route='sacolas'}
+ if(a.type==='bag'){
+  bagCode=a.code
+  if(a.spec){bagDrafts[a.code]=cloneBook(a.spec);route='sacolas/lab'}
+  else{bagAngle=a.angle;bagRecall=a.code;route='sacolas'}
+ }
  if(a.type==='art'){
   arch='ativas';location.hash='acervo';render();return openArt(a.code,'original')
  }
@@ -1612,6 +1660,7 @@ function bagSVG(code,angle){
  <use href="#cord${rear}" stroke="${handle}" stroke-width="10"/>
  <use href="#cord${rear}" stroke="${c?'#ad5360':'#ffe4b4'}" stroke-width="8" stroke-dasharray="1.3 3" opacity=".65"/>
  <use href="#cord${rear}" stroke="#fff" stroke-width="2" transform="translate(-2 -1)" opacity=".32"/></g>`
+ if(angle==='layers')return {art,back,sideArt,edition,cord}
  const bagFront=angle==='back'?back:art
  const front=`<rect width="440" height="390" fill="${edition?.paper||paper}"/>${bagFront}
  <rect width="440" height="390" fill="url(#light)"/>
@@ -1646,12 +1695,12 @@ function bagView(){
  const url=seasonalUrl(bagSVG(k,bagAngle))
  return `<article id="bag-${k}" tabindex="-1"><button class="bagArt" data-study="1"><img src="${url}" alt="Le’Rose · ${title} · ${bagAngles[bagAngle]}"></button>
  <div class="bagLine"><small>LE’ROSE　/　${k}</small>${mark('bag:1:'+k)}</div>
- <h3>${title}</h3><p class="meaning">${note}</p><strong>${stock}</strong>
+ <h3>${title}</h3><p class="meaning">${note}</p><strong>${stock}</strong>${bagMeter(k,bagDefault(k))}<br><button data-custombag="${k}">Personalizar em 3D</button>
  <details><summary>Prova de produção</summary><p>${test}</p></details>
  <div class="links seasonal"><a href="${url}" download="LeRose-${k}-${bagAngle}.svg">Baixar estudo SVG ↓</a></div></article>`
  }).join('')
  return head('Sacolas da Le’Rose','Nove interpretações da rosa em papel. Escolha uma vista para comparar os modelos ou toque na imagem para ampliar.')+
- '<div class="tools bagAngles"><select aria-label="Ir para uma sacola" id="bagJump"><option value="">Ir para o modelo…</option>'+Object.entries(bags).map(([k,[n]])=>'<option value="'+k+'">'+k+' · '+n+'</option>').join('')+'</select>'+buttons(bagAngles,bagAngle,'bagangle')+'</div><div class="bagGrid">'+cards+'</div><p class="muted">Estudos sem escala. A versão impressa depende do gabarito da gráfica, das peças dobradas e do teste de carga. Em A e B, o verso é opcional. O brilho metálico e os materiais são simulações.</p>'
+ '<a class="bGo" href="#sacolas/lab">Abrir laboratório 3D</a><p class="muted">Custo relativo para o mesmo lote e medidas de referência, com verso. Escala ilustrativa de 1 a 5, sujeita a cotação.</p><div class="tools bagAngles"><div class="bStep"><button data-bstep="-1" aria-label="Sacola anterior">←</button><select aria-label="Ir para uma sacola" id="bagJump"><option value="">Ir para o modelo…</option>'+Object.entries(bags).map(([k,[n]])=>'<option value="'+k+'">'+k+' · '+n+'</option>').join('')+'</select><button data-bstep="1" aria-label="Próxima sacola">→</button></div>'+buttons(bagAngles,bagAngle,'bagangle')+'</div><div class="bagGrid">'+cards+'</div><p class="muted">Estudos sem escala. A versão impressa depende do gabarito da gráfica, das peças dobradas e do teste de carga. Em A e B, o verso é opcional. O brilho metálico e os materiais são simulações.</p>'
 }
 
 function bagRose(x,y,scale,turn,petal,shade,stem){
@@ -1747,6 +1796,198 @@ function bagStrap(code,tie,rear){
  return `<g stroke-linecap="round" fill="none"><path d="${d}" stroke="#351521" stroke-width="${w+1}"/>
  <path d="${d}" stroke="${satin?'url(#silk)':tie}" stroke-width="${w}"/>
  <path d="${d}" stroke="#fff" stroke-width="${satin?2:w*.56}" stroke-dasharray="${satin?'none':'1 3'}" opacity=".28"/></g>${bow}`
+}
+
+const bagKeys=Object.keys(bags).sort()
+const bagPapers={base:'Papel do modelo',kraft:'Kraft natural',ivory:'Marfim',snow:'Branco',pink:'Rosa-chá',sage:'Sálvia',navy:'Azul-noite',plum:'Ameixa'}
+const bagStock={kraft:'#c99965',ivory:'#fbefdc',snow:'#fffdfa',pink:'#ffdbc8',sage:'#b7c6a9',navy:'#102039',plum:'#541e3f'}
+const bagTies={twist:'Papel torcido',cord:'Cordão',flat:'Fita plana',cut:'Alça vazada',bow:'Cetim com laço'}
+const bagFinishes={plain:'Tinta plana',gold:'Hot stamping · ouro',copper:'Hot stamping · cobre',silver:'Hot stamping · prata'}
+const bagPrint={both:'Frente e verso',one:'Somente frente'}
+const bagPal={base:'Cores do modelo',R:'Le’Rose',U:'Verde e cobre',W:'Azul e dourado',S:'Clara',T:'Escura',Z:'Monocromática',custom:'Personalizada'}
+const bagBase={A:'ivory',B:'ivory',C:'pink',D:'kraft',E:'areia',F:'pérola',G:'sage',H:'navy',I:'plum'}
+const bagTones={A:'#781934',B:'#781934',C:'#741632',D:'#213e29',E:'#562f15',F:'#52203b',G:'#173e35',H:'#ffd9b2',I:'#ffdac6'}
+const bagDims={w:['Largura',18,55],h:['Altura',18,50],d:['Lateral',6,22]}
+const bagDrafts={},bagLevel=['Econômico','Básico','Intermediário','Alto','Especial']
+let bagCode='D',bagYaw=-28,bagPitch=-13,bagPinned=null,bagQty=100,bagCleanup=()=>{}
+function bagDefault(k){
+ return {stock:'base',tone:'base',custom:bagTones[k],tie:({F:'flat',G:'cut',H:'cord',I:'bow'})[k]||'twist',finish:k==='H'?'copper':'plain',print:'both',w:34,h:30,d:11}
+}
+function bagCurrent(){return bagDrafts[bagCode]??=bagDefault(bagCode)}
+function validBag(o){
+ return !!o&&Object.entries({stock:bagPapers,tone:bagPal,tie:bagTies,finish:bagFinishes,print:bagPrint}).every(([k,v])=>typeof o[k]==='string'&&Object.hasOwn(v,o[k]))&&Object.entries(bagDims).every(([k,[,lo,hi]])=>Number.isInteger(o[k])&&o[k]>=lo&&o[k]<=hi)&&typeof o.custom==='string'&&/^#[a-f0-9]{6}$/i.test(o.custom)
+}
+function bagStockName(k,o){const s=o.stock==='base'?bagBase[k]:o.stock;return bagPapers[s]||s}
+function bagDesc(k,o){
+ return `${o.w} × ${o.h} × ${o.d} cm · ${bagStockName(k,o)} · ${o.tone==='custom'?o.custom:bagPal[o.tone]} · ${bagTies[o.tie]} · ${bagFinishes[o.finish]} · ${bagPrint[o.print]}`
+}
+function bagCost(k,o){
+ const reasons=[]
+ let score=0
+ const add=(n,s)=>{score+=n;reasons.push(s)}
+ const stock=o.stock==='base'?bagBase[k]:o.stock
+ if(!['kraft','snow','ivory'].includes(stock))add(1,'papel colorido')
+ if(o.print==='both')add(1,'impressão no verso')
+ if(k!=='A')add(1,'laterais impressas')
+ if('CEFI'.includes(k))add(1,'cobertura extensa')
+ if('EFHI'.includes(k)&&!['custom','Z'].includes(o.tone))add(1,'mais de uma cor')
+ if(o.tie!=='twist')add(o.tie==='bow'?3:o.tie==='cut'?2:1,bagTies[o.tie].toLowerCase())
+ if(o.finish!=='plain')add(3,'matriz e aplicação metálica')
+ if((o.w+o.d)*(o.h+o.d)>2100)add(1,'formato amplo')
+ const level=score<2?1:score<4?2:score<6?3:score<8?4:5
+ return {level,reasons:reasons.join(', ')||'frente simples, alça de papel'}
+}
+function bagMeter(k,o){
+ const {level,reasons}=bagCost(k,o)
+ return `<div class="bMeter"><span aria-hidden="true">${[1,2,3,4,5].map(n=>`<i class="${n<=level?'on':''}"></i>`).join('')}</span> Custo relativo · ${bagLevel[level-1]} (${level}/5)</div><small>${reasons}</small>`
+}
+function bagColors(k,o){
+ const p=o.stock==='base'?bagBase[k]:o.stock
+ const stock=bagStock[p]||({areia:'#ffefcd','pérola':'#ebe8e4'})[p]
+ const tint=o.tone==='custom'?o.custom:o.tone==='base'?bagTones[k]:db.colors[id(o.tone,1)][1]
+ const accent=o.tone==='Z'?tint:o.tone==='custom'?tint:o.tone==='base'?null:db.colors[id(o.tone,1)][2]||tint
+ return {stock,tint,accent}
+}
+function bagAdvice(k,o){
+ const {stock,tint}=bagColors(k,o)
+ const lum=x=>[1,3,5].reduce((s,i,j)=>s+[.2126,.7152,.0722][j]*(parseInt(x.slice(i,i+2),16)/255)**2.2,0)
+ const a=lum(stock),b=lum(tint)
+ return [o.finish!=='plain'&&['ivory','snow','pink'].includes(o.stock)?'Confira o brilho sobre o fundo claro em prova física.':'',(Math.max(a,b)+.05)/(Math.min(a,b)+.05)<2.8?'Pouco contraste na tela. Experimente outra tinta.':'',a<b?'Verifique a opacidade da tinta clara no papel escolhido.':'',o.finish!=='plain'?'Confira o clichê, os traços finos e os vazados do metal.':'',o.tie==='cut'?'Valide a faca e o reforço da pega com carga real.':'',k!=='A'?'Prove as dobras laterais.':'',o.d>=o.w?'Lateral muito larga para a frente. Confirme o gabarito.':'',o.w/o.h>1.55||o.w/o.h<.75?'Formato distante do original. Reposicione os ornamentos na arte final.':''].filter(Boolean).join(' ')
+}
+function bagFace(k,o,face){
+ const {stock,tint,accent}=bagColors(k,o)
+ const {art,back,sideArt,edition,cord}=bagSVG(k,'layers')
+ const side=face==='side',inside=face==='lining',cut=o.tie==='cut',w=side?o.d:o.w,h=o.h
+ const sw=side?140:440,sh=390,space=side||cut||inside?0:Math.min(13,w*.34)
+ const colors={gold:['#916012','#ffe394','#c48b21'],silver:['#6b727b','#f8fcff','#959da7'],copper:['#9d4325','#ffdba8','#be623b']}
+ const metal=colors[o.finish]
+ const defs=(edition?.defs||'').replace(/#ffefcd/gi,stock).replace(/#d49539|#7d7430|#a25521/gi,x=>accent||x)
+ const raw=inside?'':side?sideArt:face==='back'?o.print==='one'?'':back:art
+ const artSvg=raw.replace(/url\(#copper\)/g,bagTones[k]).replace(/#[a-f0-9]{6}/gi,x=>{
+  if(x.toLowerCase()===bagTones[k])return tint
+  if(k==='C'&&x==='#ffdbc8'||k==='E'&&x==='#ffefcd'||k==='F'&&x==='#ebe8e4')return stock
+  return accent||x
+ })
+ // Keep the signature proportional while allowing the pattern to bleed to the edges.
+ const sx=w/sw,sy=h/sh,shift=cut&&k!=='G'&&!side?.19:0
+ const design=artSvg.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g,s=>{
+  const get=n=>+s.match(new RegExp(' '+n+'="([^"]+)"'))[1]
+  const x=get('x')+get('width')/2,y=get('y')+get('height')/2
+  const r=sy*(1-shift)/sx
+  if(metal&&face==='front'&&(s.includes('id="moldura"')||k==='E'))s=s.replace(/fill="#[0-9a-f]{6}"/gi,'fill="url(#metal)"')
+  return `<g transform="translate(${x} ${y}) scale(${Math.min(1,r)} ${Math.min(1,1/r)}) translate(${-x} ${-y})">${s}</g>`
+ })
+ const strap={bow:'I',flat:'F',cord:'H',twist:'D'}[o.tie]
+ const handle=side||cut||inside?'':face==='back'&&o.tie==='bow'?bagStrap('I',tint,1):o.tie===bagDefault(k).tie?cord(0):bagStrap(strap,o.tie==='twist'?'#bc8b54':tint,0)
+ const foil=metal?`<linearGradient id="metal" x2="1" y2=".45">${[0,1,2,1,0].map((i,j)=>`<stop offset="${j/4}" stop-color="${metal[i]}"/>`).join('')}</linearGradient>`:''
+ const hole=cut&&!side?'<path d="M144 56Q220 2 296 56Q308 68 293 78Q220 59 147 78Q132 68 144 56Z" fill="black"/>':''
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${w*32}" height="${(h+space)*32}" viewBox="0 ${-space} ${w} ${h+space}">
+ ${defs}<defs>${foil}<mask id="cut"><rect width="440" height="390" fill="white"/>${hole}</mask>
+ <linearGradient id="shade"><stop stop-color="#331809" stop-opacity=".14"/><stop offset=".06" stop-color="white" stop-opacity=".06"/><stop offset=".52" stop-color="#241009" stop-opacity="${side?.22:.01}"/><stop offset="1" stop-color="#423126" stop-opacity=".12"/></linearGradient></defs>
+ <g transform="scale(${sx} ${sy})" mask="url(#cut)"><rect width="${sw}" height="390" fill="${stock}"/>
+ <g transform="translate(0 ${390*shift}) scale(1 ${1-shift})">${design}</g>
+ <rect width="${sw}" height="390" fill="url(#shade)"/>
+ ${side?'<path d="M0 390L70 315L140 390M70 315V0" fill="none" stroke="#563b2e" opacity=".23"/>':''}</g>
+ ${handle?`<g transform="scale(${sx} ${space/128})">${handle}</g>`:''}</svg>`
+}
+
+function bagSelect(k,options,v){
+ return `<select id="bl-${k}" ${k==='model'?'aria-label="Modelo da sacola"':''}>${Object.entries(options).map(([id,title])=>`<option value="${id}" ${id===v?'selected':''}>${title}</option>`).join('')}</select>`
+}
+function bagStepper(k){
+ return `<div class="bStep"><button data-bstep="-1" aria-label="Sacola anterior">←</button>${bagSelect('model',Object.fromEntries(bagKeys.map(x=>[x,x+' · '+bags[x][0]])),k)}<button data-bstep="1" aria-label="Próxima sacola">→</button></div>`
+}
+function bagLab(){
+ const o=bagCurrent()
+ return `<div class="bTop"><a href="#sacolas">← Nove originais</a><h2>Ateliê de sacolas</h2>${bagStepper(bagCode)}</div>
+ <div class="bWork"><div class="bLeft">
+ <div id="bStage" tabindex="0" aria-label="Sacola em 3D. Arraste ou use as setas do teclado para girar."><div id="bObject"></div><small id="bSize"></small><span class="bHint">Arraste para girar</span></div>
+ <div id="bViews"><button data-yaw="0">Frente</button><button data-yaw="-90">Lateral</button><button data-yaw="180">Verso</button><button data-yaw="-28">3D</button><button data-yaw="top">Topo</button></div>
+ <label class="bTurn">Girar <input id="bSpin" type="range" min="-180" max="180" step="1"><output id="bDegrees"></output></label>
+ <div class="bLinks" id="bAssets"></div></div>
+ <div class="bOptions"><div class="bForm">
+ ${[['stock','Papel',bagPapers],['tone','Paleta',bagPal],['tie','Alça',bagTies],['finish','Acabamento frontal',bagFinishes],['print','Impressão',bagPrint]].map(([key,n,list])=>`<label>${n}${bagSelect(key,list,o[key])}</label>`).join('')}
+ <label>Tinta livre<input id="bl-custom" type="color" value="${o.custom}"></label></div>
+ <div class="bDims">${Object.entries(bagDims).map(([key,[label,min,max]])=>`<label>${label} (cm)<input type="number" id="bl-${key}" min="${min}" max="${max}" value="${o[key]}" required></label>`).join('')}</div>
+ <div class="bMini">Medidas ilustrativas. Confirme o gabarito e a gramatura com a gráfica.</div>
+ <div id="bEstimate" aria-live="polite"></div>
+ <div class="bActions"><span id="bSave"></span><button id="bPin">Fixar para comparar</button><button id="bReset">Restaurar modelo</button></div>
+ <details class="bReq"><summary>Preparar pedido de orçamento</summary><label>Tiragem (unidades)<input type="number" min="1" max="1000000" required id="bQty" value="${bagQty}"></label>
+ <textarea readonly id="bText" aria-label="Texto do orçamento"></textarea><button id="bCopy">Copiar pedido</button> <output id="bMsg"></output></details>
+ </div></div>
+ <div id="bCompare"></div>
+ <details class="bReq"><summary>Como estimamos o custo?</summary><p>A escala compara o esforço de produção para o mesmo lote. Contamos um ponto por papel colorido, verso, laterais, cobertura extensa, mais de uma cor e formato amplo. Alça especial soma de um a três pontos e metal soma três. As faixas começam em 0, 2, 4, 6 e 8 pontos. São critérios deste caderno, sem equivalência em reais.</p><p>Confirme a tiragem mínima, o aproveitamento da folha, a gramatura, a montagem, a faca, o clichê e o frete. A gráfica pode ter formatos e ferramentas prontos que mudam a ordem de custo. Compare o total entregue dividido pela quantidade recebida.</p></details>`
+}
+function bindBagLab(){
+ const stage=$('bStage'),obj=$('bObject'),k=bagCode,o=bagCurrent()
+ let urls=[],start=null
+ function link(s){
+  const u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}))
+  urls.push(u);return u
+ }
+ function clear(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+ function pose(){
+  const space=o.tie==='cut'?0:Math.min(13,o.w*.34)
+  const scale=Math.min(stage.clientWidth/Math.hypot(o.w,o.d),stage.clientHeight/Math.hypot(o.h+space,o.d))*.78
+  obj.style.transform=`rotateX(${bagPitch}deg) rotateY(${bagYaw}deg) scale3d(${scale/10},${scale/10},${scale/10}) translateY(${space*5}px)`
+  $('bSpin').value=bagYaw;$('bDegrees').value=bagYaw+'°'
+ }
+ function spin(y,p){
+  bagYaw=Math.round(y>180?y-360*Math.ceil((y-180)/360):y< -180?y+360*Math.ceil((-180-y)/360):y)
+  bagPitch=Math.max(-78,Math.min(33,p));pose()
+ }
+ stage.onpointerdown=e=>{if(e.button!==0||start)return;stage.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,bagYaw,bagPitch,e.pointerId]}
+ stage.onpointermove=e=>{if(start&&e.pointerId===start[4])spin(start[2]+(e.clientX-start[0])*240/stage.clientWidth,start[3]-(e.clientY-start[1])*.42)}
+ stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=()=>{start=null}
+ stage.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();spin(bagYaw+({ArrowLeft:-15,ArrowRight:15}[e.key]||0),bagPitch+({ArrowUp:-10,ArrowDown:10}[e.key]||0))}}
+ $('bSpin').oninput=e=>spin(+e.target.value,bagPitch)
+ $('bViews').onclick=e=>{const t=e.target.dataset.yaw;if(t)spin(t==='top'?0:+t,t==='top'?-72:t==='-28'?-13:0)}
+ const observer=new ResizeObserver(pose);observer.observe(stage)
+ bagCleanup=()=>{observer.disconnect();clear()}
+ function request(){
+  const q=$('bQty')
+  $('bMsg').value=''
+  $('bCopy').disabled=!q.validity.valid
+  if(!q.validity.valid){$('bText').value='Informe uma tiragem inteira de 1 a 1.000.000.';return}
+  bagQty=+q.value
+  $('bText').value=`Solicito orçamento para ${bagQty} sacolas Le’Rose, modelo ${k} · ${bags[k][0]}.\nLargura × altura × lateral · ${bagDesc(k,o)}. Tinta principal de referência ${bagColors(k,o).tint}. ${k==='A'?'Sem impressão lateral.':'Incluir impressão nas laterais.'}\nFavor indicar papel e gramatura disponíveis, reforços, carga recomendada, pedido mínimo e custo da prova. Discriminar faca, clichê, acabamento, montagem, frete, prazo, preço unitário e total. Podem sugerir o formato de linha mais próximo e enviar o gabarito?`
+ }
+ function draw(){
+  clear()
+  const w=o.w*10,h=o.h*10,d=o.d*10,space=o.tie==='cut'?0:Math.min(13,o.w*.34)*10
+  const pics=['front','side','back'].map(f=>link(bagFace(k,o,f)))
+  const lining=link(bagFace(k,o,'lining'))
+  obj.innerHTML=[0,1,2,1].map((n,i)=>{
+   const width=n===1?d:w,ht=h+(n===1?0:space)
+   const depth=(n===1?w:d)/2
+   const inner=`width:${width}px;height:${h}px;left:${-width/2}px;top:${-h/2}px;transform:rotateY(${90*i}deg) translateZ(${depth-.7}px);filter:brightness(.72)`
+   const panel=n===1?`<i style="${inner};background:${bagColors(k,o).stock}"></i>`:`<img alt="" draggable="false" src="${lining}" style="${inner}">`
+   return panel+`<img alt="" draggable="false" src="${pics[n]}" style="width:${width}px;height:${ht}px;left:${-width/2}px;top:${h/2-ht}px;transform:rotateY(${90*i}deg) translateZ(${(n===1?w:d)/2}px);filter:brightness(${n===1?.84:1})">`
+  }).join('')+`<i style="width:${w}px;height:${d}px;left:${-w/2}px;top:${(h-d)/2}px;transform:rotateX(90deg);background:${bagColors(k,o).stock};filter:brightness(.72)"></i>`
+  pose()
+  $('bSize').textContent=`${k}　/　${o.w} × ${o.h} × ${o.d} cm`
+  $('bAssets').innerHTML='Estudos SVG　'+pics.map((u,i)=>`<a download="LeRose-${k}-${['frente','lateral','verso'][i]}.svg" href="${u}">${['Frente','Lateral','Verso'][i]} ↓</a>`).join(' ')
+  $('bEstimate').innerHTML=bagMeter(k,o)+`<div class="bMini">${bagAdvice(k,o)}</div>`
+  $('bSave').innerHTML=mark('bag:1:'+k+':studio')
+  $('bCompare').innerHTML=bagPinned?'<h3>Comparar frentes</h3><div class="bPair">'+[bagPinned,{k,o}].map(({k,o},i)=>`<div><small>${i?'Em edição':'Fixada'} · ${k}</small><img alt="${bags[k][0]}" src="${link(bagFace(k,o,'front'))}">${bagMeter(k,o)}<p>${bagDesc(k,o)}</p></div>`).join('')+'</div><button id="bUnpin">Encerrar comparação</button>':''
+  if($('bUnpin'))$('bUnpin').onclick=()=>{bagPinned=null;draw()}
+  request()
+ }
+ for(const prop of Object.keys(o)){
+  const el=$('bl-'+prop)
+  el.oninput=()=>{
+   if(!el.validity.valid)return
+   o[prop]=el.type==='number'?+el.value:el.value
+   if(prop==='custom')$('bl-tone').value=o.tone='custom'
+   draw()
+  }
+  el.onchange=()=>{if(!el.validity.valid){el.reportValidity();el.value=o[prop]}}
+ }
+ $('bQty').oninput=request
+ $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('bText').value);$('bMsg').value='Pedido copiado.'}catch{$('bText').select();$('bMsg').value='Copie o texto selecionado.'}}
+ $('bPin').onclick=()=>{bagPinned={k,o:{...o}};draw();$('bCompare').scrollIntoView({block:'center'})}
+ $('bReset').onclick=()=>{bagDrafts[k]=bagDefault(k);render()}
+ draw()
 }
 
 const modelLabel=l=>({H:'H1',I:'H2',E:'E1',J:'E2',C:'C1',K:'C2'})[l]||l
@@ -15461,6 +15702,7 @@ function ligarSom(){
  }
 }
 function render(){
+ bagCleanup();bagCleanup=()=>{}
  if(main.querySelectorAll)main.querySelectorAll('video').forEach(v=>{
   v.pause();v.removeAttribute('src');v.load()
  })
@@ -15491,6 +15733,8 @@ function render(){
   view=key==='calendario'?'calendario':'datas'
  }
  if(/^cartoes(?:\/(?:[CEH][12]|[A-K]|todos|editor))?$/.test(view))view='cartoes'
+ const inBags=view==='sacolas/lab'
+ if(inBags)view='sacolas'
  if(view==='pb'){view='paletas';filter='Z'}
  if(!['paletas','cores','marcas','filmes','datas','cartoes','etiquetas','sacolas','calendario','acervo','favoritas'].includes(view))view='paletas'
  for(const b of document.querySelectorAll('nav a')){if(b.hash==='#'+(identityOpen?'identidade':view==='calendario'?'datas':view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
@@ -15500,7 +15744,7 @@ function render(){
  if(editing){if(brand())currentCard='R'+brand();out=editorPage()}
  else if(view==='cartoes')out=printGallery()
  else if(view==='etiquetas')out=tagView()
- else if(view==='sacolas')out=bagView()
+ else if(view==='sacolas')out=inBags?bagLab():bagView()
 
 
  else if(view==='datas')out=dated()
@@ -15530,11 +15774,15 @@ function render(){
  if(identityOpen)out=identity(view)+out
  if(view==='datas')out=sharedBar('campaign')+out
  main.innerHTML=out
- if(view==='sacolas'){
+ if(inBags){
+  bindBagLab()
+  $('bl-model').onchange=e=>{bagCode=e.target.value;render()}
+ }else if(view==='sacolas'){
   main.querySelector('.bagAngles').style.setProperty('--bagOffset',document.querySelector('.nav').offsetHeight+'px')
+  $('bagJump').value=bagCode
   $('bagJump').onchange=e=>{
    const key=e.target.value
-   if(key){focusBag(key);e.target.value=''}
+   if(key){bagCode=key;focusBag(key)}
   }
  }
  bindBook(view,editing)
@@ -15563,6 +15811,14 @@ main.onclick=e=>{
  if(sameModel&&sameModel.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();return showModelPreview()}
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
+ if(d.custombag){bagCode=d.custombag;location.hash='sacolas/lab';return}
+ if(d.bstep){
+  const list=$('bagJump')?Object.keys(bags):bagKeys
+  bagCode=list[(list.indexOf(bagCode)+Number(d.bstep)+list.length)%list.length]
+  if($('bagJump')){$('bagJump').value=bagCode;focusBag(bagCode)}
+  else {render();main.querySelector('[data-bstep="'+d.bstep+'"]').focus({preventScroll:true})}
+  return
+ }
  if(d.bagangle){
   bagAngle=d.bagangle
   render()
