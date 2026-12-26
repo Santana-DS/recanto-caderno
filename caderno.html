@@ -262,6 +262,58 @@ body:has(#cinema[open]){overflow:hidden}
 .bOptions :is(input,select,button,summary){scroll-margin-top:calc(34vh + 74px)}
 .bLinks{margin-top:0}
 }
+.galleryDock{position:sticky;top:var(--dockTop,75px);z-index:2;display:flex;align-items:center;justify-content:center;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);background:var(--paper);margin:10px auto 18px}
+.galleryDock .bStep{width:min(340px,100%);grid-column:auto}
+.galleryDock .bStep a{border:1px solid var(--line);border-radius:50%;height:44px;display:grid;place-items:center;text-decoration:none;font-size:21px;color:var(--wine)}
+.galleryDock label{display:flex;gap:6px;align-items:center;min-width:0;font-size:14px}
+.galleryDock select{min-width:0;height:44px;max-width:100%;border:1px solid #bfa692;border-radius:24px;padding:0 10px;background:#fffdf8;color:var(--ink)}
+.galleryDock .bStep select{grid-column:auto}
+.galleryDock .allModels{color:var(--wine)}
+.paperSamples .bagArt{background:#efe6dc;padding:5%}.paperSamples .bagArt img{object-fit:contain}
+.paperSamples .meaning:empty{display:none}
+#modelPreview{height:0;outline:0}
+.bAssetsNote{font-size:14px;line-height:1.45;color:var(--muted);margin:8px auto;text-align:center;max-width:60ch}
+@media(max-width:850px){
+ .galleryDock{gap:6px;padding:5px 0}
+ .galleryDock .bStep{width: min(310px,45vw)}
+ .galleryDock label{display:block;font-size:0}
+ .galleryDock select{font-size:15px}
+}
+@media(max-width:610px){
+ .galleryDock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+ .galleryDock .bStep{width:100%;grid-column:1/-1}
+ .galleryDock label select{width:100%}
+ .galleryDock .allModels{font-size:14px;justify-content:center}
+}
+@media(max-height:480px){
+ .galleryDock{display:flex;gap:6px}
+ .galleryDock .bStep{width:min(48vw,300px);flex-shrink:0}
+ .galleryDock .allModels{display:none}
+ .galleryDock label{font-size:0}
+ .galleryDock select{padding:0 4px}
+}
+@media(max-height:480px) and (max-width:480px){.galleryDock{display:grid}}
+.paperChoice{display:inline-flex;align-items:center;gap:10px;margin:10px;flex-wrap:wrap}
+.paperChoice select,#bpPanel select,#bpPanel input{max-width:100%;min-width:0;padding:8px;border-radius:10px;border:1px solid #bfa692;background:#fffaf5;color:var(--ink);height:44px;font-size:16px}
+#bpPanel{scroll-margin-top:115px;padding:clamp(12px,2vw,28px);border:1px solid var(--line);border-radius:18px;background:#fffdf9;margin:30px 0}
+.bpHead,.bpControls,.bpKey{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bpHead h3{font:32px Georgia;margin:0}
+.bpHead span{background:#f6ebdd;border-radius:30px;padding:8px 16px;color:var(--wine)}
+.bpParams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px}
+.bpParams label,.bpControls label{display:grid;gap:5px;font-size:14px}
+.bpControls{margin:16px 0;align-items:end}
+.bpControls output{padding:12px 0;font-size:14px}
+.bpControls button,#bpGo{min-height:44px}
+#bpGo,#bpZip{background:#70263c;color:white;border-radius:40px;padding:10px 18px}
+#bpPanel button:disabled,#bpSVG:not([href]){opacity:.45;cursor:not-allowed}
+#bpCanvas{overflow:auto;background:#eee8df;padding:12px;border-radius:10px}
+#bpCanvas img{width:100%;max-height:65vh;display:block;object-fit:contain;background:#fff}
+#bpCanvas.bpBig img{width:190%;min-width:1100px;max-width:none;max-height:none}
+.bpKey{font-size:14px;margin:12px 0}
+.bpKey span:before{content:"";display:inline-block;height:10px;width:10px;border-radius:50%;margin-right:6px;background:#bf1a55}
+.bpKey span:nth-child(2):before{background:#1259ac}.bpKey span:nth-child(3):before{background:#047353}.bpKey span:nth-child(4):before{background:#875493}.bpKey span:nth-child(5):before{background:#ecc885}
+#bpWarn{color:#742f35;line-height:1.45}
+@media(max-width:550px){.bpParams{grid-template-columns:1fr 1fr}.bpControls label,.paperChoice{width:100%;margin-inline:0}.bpHead h3{font-size:26px}#bpCanvas{padding:4px}}
 </style></head><body><header><div><small>Recanto das Emas　 /　 Identidade visual</small><h1>Caderno <i>de marcas</i></h1></div><a class="zip" id="zip" download>Baixar pacote completo ↓</a></header>
 <nav class="nav" aria-label="Seções"><button class="compactNav" aria-controls="chapters" aria-expanded="false" id="navToggle">☰ Seções</button><div id="chapters">
 <div><small>Marca</small><a href="#identidade">Identidade visual</a></div>
@@ -1396,7 +1448,7 @@ function validPrint(p,isTag){
 }
 function validatePick(a){
  checkBook(a&&Object.hasOwn(sections,a.type)&&[1,2,3].includes(a.i))
- if(a.type==='bag')checkBook(a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle)&&(a.spec===undefined||validBag(a.spec)))
+ if(a.type==='bag')checkBook((a.paperMode===undefined||['design','eco'].includes(a.paperMode))&&(a.paperGroup===undefined||(typeof a.paperGroup==='string'&&Object.hasOwn(bagStock,a.paperGroup)))&&a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle)&&(a.spec===undefined||validBag(a.spec)))
  if(a.type==='art')checkBook(typeof a.code==='string'&&db.ids.includes(a.code)&&digit(a.code)===a.i)
  if(a.type==='tag'||a.type==='card')validPrint(a.p,a.type==='tag')
  if(a.type==='lab'||a.type==='film')checkBook(isMix(a.mix)&&Object.keys(palette).includes(a.base))
@@ -1428,7 +1480,8 @@ function storeBook(next){
 }
 function capturePick(token){
  const [type,num,key,theme]=token.split(':'),i=+num
- if(type==='bag'&&theme==='studio')return {type,i:1,code:key,angle:'front',spec:{...bagCurrent()}}
+ if(type==='bag'&&theme==='paper')return {type,i:1,code:key,angle:'front',spec:groupBag(key),paperGroup,paperMode}
+ if(type==='bag'&&theme==='studio')return {type,i:1,code:key,angle:'front',spec:{...bagCurrent()},...(paperGroup==='base'?{}:{paperGroup,paperMode})}
  if(type==='bag')return {type,i:1,code:key,angle:bagAngle}
  if(type==='tag')return {type,i:1,p:cloneBook(tagData)}
  if(type==='card'){
@@ -1520,8 +1573,9 @@ function recall(a){
  $('brand').selectedIndex=a.i
  let route='cores'
  if(a.type==='bag'){
-  bagCode=a.code
-  if(a.spec){bagDrafts[a.code]=cloneBook(a.spec);route='sacolas/lab'}
+  paperGroup=a.paperGroup||'base';bagCode=a.code
+  paperMode=a.paperMode==='design'?'design':a.paperGroup?'eco':'design'
+  if(a.spec){bagDrafts[draftKey(a.code)]=cloneBook(a.spec);route='sacolas/lab'}
   else{bagAngle=a.angle;bagRecall=a.code;route='sacolas'}
  }
  if(a.type==='art'){
@@ -1691,16 +1745,29 @@ function bagSVG(code,angle){
  <ellipse cx="375" cy="${vol?588:602}" rx="${lat?169:348}" ry="57" fill="url(#shadow)"/>${drawing}</svg>`
 }
 function bagView(){
+ const byPaper=paperGroup!=='base'
+ const view=bagAngle
+ const angles=bagAngles
  const cards=Object.entries(bags).map(([k,[title,note,stock,test]])=>{
- const url=seasonalUrl(bagSVG(k,bagAngle))
- return `<article id="bag-${k}" tabindex="-1"><button class="bagArt" data-study="1"><img src="${url}" alt="Le’Rose · ${title} · ${bagAngles[bagAngle]}"></button>
- <div class="bagLine"><small>LE’ROSE　/　${k}</small>${mark('bag:1:'+k)}</div>
- <h3>${title}</h3><p class="meaning">${note}</p><strong>${stock}</strong>${bagMeter(k,bagDefault(k))}<br><button data-custombag="${k}">Personalizar em 3D</button>
- <details><summary>Prova de produção</summary><p>${test}</p></details>
- <div class="links seasonal"><a href="${url}" download="LeRose-${k}-${bagAngle}.svg">Baixar estudo SVG ↓</a></div></article>`
+  const o=groupBag(k)
+  const url=seasonalUrl(byPaper?(view==='volume'?bagVolume(k,o):bagFace(k,o,view)):bagSVG(k,view))
+  const info=byPaper?bagDesc(k,o):stock
+  return `<article id="bag-${k}" tabindex="-1"><button class="bagArt" data-study="1"><img src="${url}" alt="Le’Rose · ${title} · ${byPaper?bagPapers[paperGroup]+' · ':''}${bagAngles[view]}"></button>
+  <div class="bagLine"><small>LE’ROSE　/　${k}</small>${mark('bag:1:'+k+(byPaper?':paper':''))}</div>
+  <h3>${title}</h3><p class="meaning">${byPaper?bagAdvice(k,o):note}</p><strong>${info}</strong>${bagMeter(k,o)}<br><button data-custombag="${k}">Personalizar em 3D</button>
+  <details><summary>Prova de produção</summary><p>${byPaper?'Teste a tinta e a resistência no papel escolhido. Confirme a gramatura e a área útil com a gráfica.':test}</p></details>
+  <div class="links seasonal"><a href="${url}" download="LeRose-${k}-${paperGroup}-${paperMode}-${view}.svg">Baixar estudo SVG ↓</a></div></article>`
  }).join('')
- return head('Sacolas da Le’Rose','Nove interpretações da rosa em papel. Escolha uma vista para comparar os modelos ou toque na imagem para ampliar.')+
- '<a class="bGo" href="#sacolas/lab">Abrir laboratório 3D</a><p class="muted">Custo relativo para o mesmo lote e medidas de referência, com verso. Escala ilustrativa de 1 a 5, sujeita a cotação.</p><div class="tools bagAngles"><div class="bStep"><button data-bstep="-1" aria-label="Sacola anterior">←</button><select aria-label="Ir para uma sacola" id="bagJump"><option value="">Ir para o modelo…</option>'+Object.entries(bags).map(([k,[n]])=>'<option value="'+k+'">'+k+' · '+n+'</option>').join('')+'</select><button data-bstep="1" aria-label="Próxima sacola">→</button></div>'+buttons(bagAngles,bagAngle,'bagangle')+'</div><div class="bagGrid">'+cards+'</div><p class="muted">Estudos sem escala. A versão impressa depende do gabarito da gráfica, das peças dobradas e do teste de carga. Em A e B, o verso é opcional. O brilho metálico e os materiais são simulações.</p>'
+ const papers={...bagPapers,base:'Modelos originais'}
+ return head('Sacolas da Le’Rose','Ao trocar o papel, preserve o estilo de cada modelo ou padronize a produção para comparar custos.')+
+ `<a class="bGo" href="#sacolas/lab">Abrir laboratório 3D</a>
+ <label class="paperChoice">Ao trocar o papel ${bagSelect('treatment',{design:'Preservar o estilo',eco:'Padronizar para economia'},paperMode)}</label>
+ <p class="muted">${byPaper&&paperMode==='eco'?'Comparação em '+bagPapers[paperGroup]+' · 34 × 30 × 11 cm · uma tinta · frente e verso · alça de papel torcido · sem metal.':byPaper?'Alça, tintas e acabamento do modelo preservados. Confira o contraste sobre o novo papel.':'A escala de custo considera o mesmo lote e medidas de referência, com verso.'} Custo relativo de 1 a 5, sujeito a cotação.</p>
+ <div class="galleryDock bagAngles">
+ <div class="bStep"><button data-bstep="-1" aria-label="Sacola anterior">←</button><select aria-label="Ir para uma sacola" id="bagJump">${Object.entries(bags).map(([k,[n]])=>'<option value="'+k+'">'+k+' · '+n+'</option>').join('')}</select><button data-bstep="1" aria-label="Próxima sacola">→</button></div>
+ <label>Papel ${bagSelect('group',papers,paperGroup)}</label>
+ <label>Vista ${bagSelect('view',angles,view)}</label></div>
+ <div class="bagGrid ${byPaper?'paperSamples':''}">${cards}</div><p class="muted">${bagStudyNote}</p>`
 }
 
 function bagRose(x,y,scale,turn,petal,shade,stem){
@@ -1803,7 +1870,7 @@ const bagPapers={base:'Papel do modelo',kraft:'Kraft natural',ivory:'Marfim',sno
 const bagStock={kraft:'#c99965',ivory:'#fbefdc',snow:'#fffdfa',pink:'#ffdbc8',sage:'#b7c6a9',navy:'#102039',plum:'#541e3f'}
 const bagTies={twist:'Papel torcido',cord:'Cordão',flat:'Fita plana',cut:'Alça vazada',bow:'Cetim com laço'}
 const bagFinishes={plain:'Tinta plana',gold:'Hot stamping · ouro',copper:'Hot stamping · cobre',silver:'Hot stamping · prata'}
-const bagPrint={both:'Frente e verso',one:'Somente frente'}
+const bagPrint={both:'Com impressão',one:'Sem impressão'}
 const bagPal={base:'Cores do modelo',R:'Le’Rose',U:'Verde e cobre',W:'Azul e dourado',S:'Clara',T:'Escura',Z:'Monocromática',custom:'Personalizada'}
 const bagBase={A:'ivory',B:'ivory',C:'pink',D:'kraft',E:'areia',F:'pérola',G:'sage',H:'navy',I:'plum'}
 const bagTones={A:'#781934',B:'#781934',C:'#741632',D:'#213e29',E:'#562f15',F:'#52203b',G:'#173e35',H:'#ffd9b2',I:'#ffdac6'}
@@ -1813,13 +1880,24 @@ let bagCode='D',bagYaw=-28,bagPitch=-13,bagPinned=null,bagQty=100,bagCleanup=()=
 function bagDefault(k){
  return {stock:'base',tone:'base',custom:bagTones[k],tie:({F:'flat',G:'cut',H:'cord',I:'bow'})[k]||'twist',finish:k==='H'?'copper':'plain',print:'both',w:34,h:30,d:11}
 }
-function bagCurrent(){return bagDrafts[bagCode]??=bagDefault(bagCode)}
+let paperGroup='base'
+const paperInks={kraft:'#213e29',ivory:'#781934',snow:'#52203b',pink:'#741632',sage:'#173e35',navy:'#ffefcd',plum:'#ffdac6'}
+function groupBag(k){
+ const o=bagDefault(k)
+ if(paperGroup==='base')return o
+ if(paperMode==='design')return {...o,stock:paperGroup}
+ return {...o,stock:paperGroup,tone:'custom',custom:paperInks[paperGroup],tie:'twist',finish:'plain'}
+}
+function draftKey(k){return paperGroup==='base'?k:paperMode+'-'+paperGroup+'-'+k}
+function bagCurrent(){return bagDrafts[draftKey(bagCode)]??=groupBag(bagCode)}
+const bagStudyNote='SVG de simulação para orçamento. Para imprimir, solicite a arte aberta no gabarito da gráfica, sem sombras nem alças simuladas e com acabamentos separados.'
+
 function validBag(o){
- return !!o&&Object.entries({stock:bagPapers,tone:bagPal,tie:bagTies,finish:bagFinishes,print:bagPrint}).every(([k,v])=>typeof o[k]==='string'&&Object.hasOwn(v,o[k]))&&Object.entries(bagDims).every(([k,[,lo,hi]])=>Number.isInteger(o[k])&&o[k]>=lo&&o[k]<=hi)&&typeof o.custom==='string'&&/^#[a-f0-9]{6}$/i.test(o.custom)
+ return !!o&&(o.sides===undefined||typeof o.sides==='string'&&Object.hasOwn(bagSideNames,o.sides))&&Object.entries({stock:bagPapers,tone:bagPal,tie:bagTies,finish:bagFinishes,print:bagPrint}).every(([k,v])=>typeof o[k]==='string'&&Object.hasOwn(v,o[k]))&&Object.entries(bagDims).every(([k,[,lo,hi]])=>Number.isInteger(o[k])&&o[k]>=lo&&o[k]<=hi)&&typeof o.custom==='string'&&/^#[a-f0-9]{6}$/i.test(o.custom)
 }
 function bagStockName(k,o){const s=o.stock==='base'?bagBase[k]:o.stock;return bagPapers[s]||s}
 function bagDesc(k,o){
- return `${o.w} × ${o.h} × ${o.d} cm · ${bagStockName(k,o)} · ${o.tone==='custom'?o.custom:bagPal[o.tone]} · ${bagTies[o.tie]} · ${bagFinishes[o.finish]} · ${bagPrint[o.print]}`
+ return `${o.w} × ${o.h} × ${o.d} cm · ${bagStockName(k,o)} · ${o.tone==='custom'?o.custom:bagPal[o.tone]} · ${bagTies[o.tie]} · ${bagFinishes[o.finish]} · Verso · ${bagPrint[o.print]} · Laterais · ${bagSideNames[bagSides(k,o)]}`
 }
 function bagCost(k,o){
  const reasons=[]
@@ -1828,7 +1906,7 @@ function bagCost(k,o){
  const stock=o.stock==='base'?bagBase[k]:o.stock
  if(!['kraft','snow','ivory'].includes(stock))add(1,'papel colorido')
  if(o.print==='both')add(1,'impressão no verso')
- if(k!=='A')add(1,'laterais impressas')
+ if(bagSides(k,o)!=='none')add(1,'impressão lateral')
  if('CEFI'.includes(k))add(1,'cobertura extensa')
  if('EFHI'.includes(k)&&!['custom','Z'].includes(o.tone))add(1,'mais de uma cor')
  if(o.tie!=='twist')add(o.tie==='bow'?3:o.tie==='cut'?2:1,bagTies[o.tie].toLowerCase())
@@ -1852,17 +1930,18 @@ function bagAdvice(k,o){
  const {stock,tint}=bagColors(k,o)
  const lum=x=>[1,3,5].reduce((s,i,j)=>s+[.2126,.7152,.0722][j]*(parseInt(x.slice(i,i+2),16)/255)**2.2,0)
  const a=lum(stock),b=lum(tint)
- return [o.finish!=='plain'&&['ivory','snow','pink'].includes(o.stock)?'Confira o brilho sobre o fundo claro em prova física.':'',(Math.max(a,b)+.05)/(Math.min(a,b)+.05)<2.8?'Pouco contraste na tela. Experimente outra tinta.':'',a<b?'Verifique a opacidade da tinta clara no papel escolhido.':'',o.finish!=='plain'?'Confira o clichê, os traços finos e os vazados do metal.':'',o.tie==='cut'?'Valide a faca e o reforço da pega com carga real.':'',k!=='A'?'Prove as dobras laterais.':'',o.d>=o.w?'Lateral muito larga para a frente. Confirme o gabarito.':'',o.w/o.h>1.55||o.w/o.h<.75?'Formato distante do original. Reposicione os ornamentos na arte final.':''].filter(Boolean).join(' ')
+ return [o.finish!=='plain'&&['ivory','snow','pink'].includes(o.stock)?'Confira o brilho sobre o fundo claro em prova física.':'',(Math.max(a,b)+.05)/(Math.min(a,b)+.05)<2.8?'Pouco contraste na tela. Experimente outra tinta.':'',a<b?'Verifique a opacidade da tinta clara no papel escolhido.':'',o.finish!=='plain'?'Confira o clichê, os traços finos e os vazados do metal.':'',o.tie==='cut'?'Valide a faca e o reforço da pega com carga real.':'',bagSides(k,o)!=='none'?'Prove as dobras laterais.':'',o.d>=o.w?'Lateral muito larga para a frente. Confirme o gabarito.':'',o.w/o.h>1.55||o.w/o.h<.75?'Formato distante do original. Reposicione os ornamentos na arte final.':''].filter(Boolean).join(' ')
 }
-function bagFace(k,o,face){
+function bagFace(k,o,face,layer=''){
  const {stock,tint,accent}=bagColors(k,o)
  const {art,back,sideArt,edition,cord}=bagSVG(k,'layers')
- const side=face==='side',inside=face==='lining',cut=o.tie==='cut',w=side?o.d:o.w,h=o.h
+ const side=face==='side'||face==='left',inside=face==='lining',cut=o.tie==='cut',w=side?o.d:o.w,h=o.h
  const sw=side?140:440,sh=390,space=side||cut||inside?0:Math.min(13,w*.34)
  const colors={gold:['#916012','#ffe394','#c48b21'],silver:['#6b727b','#f8fcff','#959da7'],copper:['#9d4325','#ffdba8','#be623b']}
  const metal=colors[o.finish]
  const defs=(edition?.defs||'').replace(/#ffefcd/gi,stock).replace(/#d49539|#7d7430|#a25521/gi,x=>accent||x)
- const raw=inside?'':side?sideArt:face==='back'?o.print==='one'?'':back:art
+ const flank=k==='A'?'<g transform="translate(12 156)">'+data['R1-simbolo'].replace(/width="\d+" height="\d+"/,'x="0" y="0" width="116" height="81"').replace(/#[a-f0-9]{6}/gi,bagTones.A)+'</g>':sideArt
+ const raw=inside?'':side?(!printedSide(k,o,face)?'':face==='left'&&k==='C'?'<g transform="translate(140) scale(-1 1)">'+flank+'</g>':flank):face==='back'?o.print==='one'?'':back:art
  const artSvg=raw.replace(/url\(#copper\)/g,bagTones[k]).replace(/#[a-f0-9]{6}/gi,x=>{
   if(x.toLowerCase()===bagTones[k])return tint
   if(k==='C'&&x==='#ffdbc8'||k==='E'&&x==='#ffefcd'||k==='F'&&x==='#ebe8e4')return stock
@@ -1870,13 +1949,21 @@ function bagFace(k,o,face){
  })
  // Keep the signature proportional while allowing the pattern to bleed to the edges.
  const sx=w/sw,sy=h/sh,shift=cut&&k!=='G'&&!side?.19:0
+ let stamped=''
  const design=artSvg.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/g,s=>{
   const get=n=>+s.match(new RegExp(' '+n+'="([^"]+)"'))[1]
   const x=get('x')+get('width')/2,y=get('y')+get('height')/2
   const r=sy*(1-shift)/sx
-  if(metal&&face==='front'&&(s.includes('id="moldura"')||k==='E'))s=s.replace(/fill="#[0-9a-f]{6}"/gi,'fill="url(#metal)"')
+  if(metal&&face==='front'&&(s.includes('id="moldura"')||k==='E')){
+   if(layer){
+    stamped='<g transform="translate('+x+' '+y+') scale('+Math.min(1,r)+' '+Math.min(1,1/r)+') translate('+(-x)+' '+(-y)+')">'+s.replace(/fill="#[0-9a-f]{6}"/gi,'fill="#000000"')+'</g>'
+    return ''
+   }
+   s=s.replace(/fill="#[0-9a-f]{6}"/gi,'fill="url(#metal)"')
+  }
   return `<g transform="translate(${x} ${y}) scale(${Math.min(1,r)} ${Math.min(1,1/r)}) translate(${-x} ${-y})">${s}</g>`
  })
+ if(layer)return bagSeparation({k,face,layer,design,stamped,stock,defs,shift,sx,sy,sw})
  const strap={bow:'I',flat:'F',cord:'H',twist:'D'}[o.tie]
  const handle=side||cut||inside?'':face==='back'&&o.tie==='bow'?bagStrap('I',tint,1):o.tie===bagDefault(k).tie?cord(0):bagStrap(strap,o.tie==='twist'?'#bc8b54':tint,0)
  const foil=metal?`<linearGradient id="metal" x2="1" y2=".45">${[0,1,2,1,0].map((i,j)=>`<stop offset="${j/4}" stop-color="${metal[i]}"/>`).join('')}</linearGradient>`:''
@@ -1899,23 +1986,23 @@ function bagStepper(k){
 }
 function bagLab(){
  const o=bagCurrent()
- return `<div class="bTop"><a href="#sacolas">← Nove originais</a><h2>Ateliê de sacolas</h2>${bagStepper(bagCode)}</div>
+ return `<div class="bTop"><a href="#sacolas">← Galeria de sacolas</a><h2>Ateliê de sacolas</h2>${bagStepper(bagCode)}</div>
  <div class="bWork"><div class="bLeft">
  <div id="bStage" tabindex="0" aria-label="Sacola em 3D. Arraste ou use as setas do teclado para girar."><div id="bObject"></div><small id="bSize"></small><span class="bHint">Arraste para girar</span></div>
  <div id="bViews"><button data-yaw="0">Frente</button><button data-yaw="-90">Lateral</button><button data-yaw="180">Verso</button><button data-yaw="-28">3D</button><button data-yaw="top">Topo</button></div>
  <label class="bTurn">Girar <input id="bSpin" type="range" min="-180" max="180" step="1"><output id="bDegrees"></output></label>
- <div class="bLinks" id="bAssets"></div></div>
+ <div class="bLinks" id="bAssets"></div><p class="bAssetsNote">${bagStudyNote}</p></div>
  <div class="bOptions"><div class="bForm">
- ${[['stock','Papel',bagPapers],['tone','Paleta',bagPal],['tie','Alça',bagTies],['finish','Acabamento frontal',bagFinishes],['print','Impressão',bagPrint]].map(([key,n,list])=>`<label>${n}${bagSelect(key,list,o[key])}</label>`).join('')}
+ ${[['stock','Papel',bagPapers],['tone','Paleta',bagPal],['tie','Alça',bagTies],['finish','Acabamento frontal',bagFinishes],['print','Verso',bagPrint],['sides','Laterais',bagSideNames]].map(([key,n,list])=>`<label>${n}${bagSelect(key,list,key==='sides'?bagSides(bagCode,o):o[key])}</label>`).join('')}
  <label>Tinta livre<input id="bl-custom" type="color" value="${o.custom}"></label></div>
  <div class="bDims">${Object.entries(bagDims).map(([key,[label,min,max]])=>`<label>${label} (cm)<input type="number" id="bl-${key}" min="${min}" max="${max}" value="${o[key]}" required></label>`).join('')}</div>
  <div class="bMini">Medidas ilustrativas. Confirme o gabarito e a gramatura com a gráfica.</div>
  <div id="bEstimate" aria-live="polite"></div>
- <div class="bActions"><span id="bSave"></span><button id="bPin">Fixar para comparar</button><button id="bReset">Restaurar modelo</button></div>
+ <div class="bActions"><button id="bpGo">Produção gráfica ↓</button><span id="bSave"></span><button id="bPin">Fixar para comparar</button><button id="bReset">Restaurar modelo</button></div>
  <details class="bReq"><summary>Preparar pedido de orçamento</summary><label>Tiragem (unidades)<input type="number" min="1" max="1000000" required id="bQty" value="${bagQty}"></label>
  <textarea readonly id="bText" aria-label="Texto do orçamento"></textarea><button id="bCopy">Copiar pedido</button> <output id="bMsg"></output></details>
  </div></div>
- <div id="bCompare"></div>
+ <div id="bCompare"></div>${bagProductionUI()}
  <details class="bReq"><summary>Como estimamos o custo?</summary><p>A escala compara o esforço de produção para o mesmo lote. Contamos um ponto por papel colorido, verso, laterais, cobertura extensa, mais de uma cor e formato amplo. Alça especial soma de um a três pontos e metal soma três. As faixas começam em 0, 2, 4, 6 e 8 pontos. São critérios deste caderno, sem equivalência em reais.</p><p>Confirme a tiragem mínima, o aproveitamento da folha, a gramatura, a montagem, a faca, o clichê e o frete. A gráfica pode ter formatos e ferramentas prontos que mudam a ordem de custo. Compare o total entregue dividido pela quantidade recebida.</p></details>`
 }
 function bindBagLab(){
@@ -1950,30 +2037,30 @@ function bindBagLab(){
   $('bCopy').disabled=!q.validity.valid
   if(!q.validity.valid){$('bText').value='Informe uma tiragem inteira de 1 a 1.000.000.';return}
   bagQty=+q.value
-  $('bText').value=`Solicito orçamento para ${bagQty} sacolas Le’Rose, modelo ${k} · ${bags[k][0]}.\nLargura × altura × lateral · ${bagDesc(k,o)}. Tinta principal de referência ${bagColors(k,o).tint}. ${k==='A'?'Sem impressão lateral.':'Incluir impressão nas laterais.'}\nFavor indicar papel e gramatura disponíveis, reforços, carga recomendada, pedido mínimo e custo da prova. Discriminar faca, clichê, acabamento, montagem, frete, prazo, preço unitário e total. Podem sugerir o formato de linha mais próximo e enviar o gabarito?`
+  $('bText').value=`Solicito orçamento para ${bagQty} sacolas Le’Rose, modelo ${k} · ${bags[k][0]}.\nLargura × altura × lateral · ${bagDesc(k,o)}. Tinta principal de referência ${bagColors(k,o).tint}.\nFavor indicar papel e gramatura disponíveis, reforços, carga recomendada, pedido mínimo e custo da prova. Discriminar faca, clichê, acabamento, montagem, frete, prazo, preço unitário e total. Podem sugerir o formato de linha mais próximo e enviar o gabarito?`
  }
  function draw(){
   clear()
   const w=o.w*10,h=o.h*10,d=o.d*10,space=o.tie==='cut'?0:Math.min(13,o.w*.34)*10
-  const pics=['front','side','back'].map(f=>link(bagFace(k,o,f)))
+  const pics=['front','side','back','left'].map(f=>link(bagFace(k,o,f)))
   const lining=link(bagFace(k,o,'lining'))
-  obj.innerHTML=[0,1,2,1].map((n,i)=>{
-   const width=n===1?d:w,ht=h+(n===1?0:space)
-   const depth=(n===1?w:d)/2
+  obj.innerHTML=[0,1,2,3].map((n,i)=>{
+   const flank=n===1||n===3,width=flank?d:w,ht=h+(flank?0:space)
+   const depth=(flank?w:d)/2
    const inner=`width:${width}px;height:${h}px;left:${-width/2}px;top:${-h/2}px;transform:rotateY(${90*i}deg) translateZ(${depth-.7}px);filter:brightness(.72)`
-   const panel=n===1?`<i style="${inner};background:${bagColors(k,o).stock}"></i>`:`<img alt="" draggable="false" src="${lining}" style="${inner}">`
-   return panel+`<img alt="" draggable="false" src="${pics[n]}" style="width:${width}px;height:${ht}px;left:${-width/2}px;top:${h/2-ht}px;transform:rotateY(${90*i}deg) translateZ(${(n===1?w:d)/2}px);filter:brightness(${n===1?.84:1})">`
+   const panel=flank?`<i style="${inner};background:${bagColors(k,o).stock}"></i>`:`<img alt="" draggable="false" src="${lining}" style="${inner}">`
+   return panel+`<img alt="" draggable="false" src="${pics[n]}" style="width:${width}px;height:${ht}px;left:${-width/2}px;top:${h/2-ht}px;transform:rotateY(${90*i}deg) translateZ(${(flank?w:d)/2}px);filter:brightness(${flank?.84:1})">`
   }).join('')+`<i style="width:${w}px;height:${d}px;left:${-w/2}px;top:${(h-d)/2}px;transform:rotateX(90deg);background:${bagColors(k,o).stock};filter:brightness(.72)"></i>`
   pose()
   $('bSize').textContent=`${k}　/　${o.w} × ${o.h} × ${o.d} cm`
-  $('bAssets').innerHTML='Estudos SVG　'+pics.map((u,i)=>`<a download="LeRose-${k}-${['frente','lateral','verso'][i]}.svg" href="${u}">${['Frente','Lateral','Verso'][i]} ↓</a>`).join(' ')
+  $('bAssets').innerHTML='Estudos SVG　'+pics.map((u,i)=>`<a download="LeRose-${k}-${['frente','direita','verso','esquerda'][i]}.svg" href="${u}">${['Frente','Direita','Verso','Esquerda'][i]} ↓</a>`).join(' ')
   $('bEstimate').innerHTML=bagMeter(k,o)+`<div class="bMini">${bagAdvice(k,o)}</div>`
   $('bSave').innerHTML=mark('bag:1:'+k+':studio')
   $('bCompare').innerHTML=bagPinned?'<h3>Comparar frentes</h3><div class="bPair">'+[bagPinned,{k,o}].map(({k,o},i)=>`<div><small>${i?'Em edição':'Fixada'} · ${k}</small><img alt="${bags[k][0]}" src="${link(bagFace(k,o,'front'))}">${bagMeter(k,o)}<p>${bagDesc(k,o)}</p></div>`).join('')+'</div><button id="bUnpin">Encerrar comparação</button>':''
   if($('bUnpin'))$('bUnpin').onclick=()=>{bagPinned=null;draw()}
-  request()
+  request();updateProduction()
  }
- for(const prop of Object.keys(o)){
+ for(const prop of [...Object.keys(bagDefault(k)),'sides']){
   const el=$('bl-'+prop)
   el.oninput=()=>{
    if(!el.validity.valid)return
@@ -1983,11 +2070,209 @@ function bindBagLab(){
   }
   el.onchange=()=>{if(!el.validity.valid){el.reportValidity();el.value=o[prop]}}
  }
- $('bQty').oninput=request
+ const updateProduction=bindBagProduction(k,o,link,request)
+ $('bQty').oninput=()=>{request();updateProduction()}
  $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('bText').value);$('bMsg').value='Pedido copiado.'}catch{$('bText').select();$('bMsg').value='Copie o texto selecionado.'}}
  $('bPin').onclick=()=>{bagPinned={k,o:{...o}};draw();$('bCompare').scrollIntoView({block:'center'})}
- $('bReset').onclick=()=>{bagDrafts[k]=bagDefault(k);render()}
+ $('bReset').onclick=()=>{bagDrafts[draftKey(k)]=groupBag(k);render()}
  draw()
+}
+
+let paperMode='design'
+function bagSides(k,o){return o.sides??(k==='A'?'none':'both')}
+const bagSideNames={none:'Sem impressão',both:'Duas laterais',left:'Só esquerda',right:'Só direita'}
+function printedSide(k,o,face){
+ const s=bagSides(k,o)
+ return s==='both'||s===(face==='left'?'left':'right')
+}
+function bagNamespace(svg,prefix){
+ return svg.replace(/\bid="([^"]+)"/g,(_,n)=>`id="${prefix}-${n}"`).replace(/(url\(#|href="#)([\w-]+)/g,(_,a,b)=>a+prefix+'-'+b)
+}
+function bagVolume(k,o){
+ const {stock}=bagColors(k,o)
+ // Separate namespaces keep the patterns, gradients and masks local to each panel.
+ const pane=(face,sx,sy,x,y,skew)=>{
+  const s=bagNamespace(bagFace(k,o,face),face)
+  const inner=s.slice(s.indexOf('>')+1,s.lastIndexOf('</svg>'))
+  return `<g transform="matrix(${sx} ${skew} 0 ${sy} ${x} ${y})">${inner}</g>`
+ }
+ const rear=pane('back',440/o.w,390/o.h,198,140,37.4/o.w)
+ const front=pane('front',440/o.w,390/o.h,66,185,37.4/o.w)
+ const side=pane('side',132/o.d,390/o.h,506,222.4,-45/o.d)
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="1420" height="1360" viewBox="0 0 710 680">
+ <title>Le’Rose · ${bags[k][0]} · ${bagStockName(k,o)}</title>
+ <defs><linearGradient id="inside" x2="0" y2="1"><stop stop-color="#26190d" stop-opacity=".24"/><stop offset="1" stop-color="#170b08" stop-opacity=".85"/></linearGradient>
+ <radialGradient id="foot"><stop stop-color="#492418" stop-opacity=".32"/><stop offset="1" stop-color="#492418" stop-opacity="0"/></radialGradient>
+ <clipPath id="lip"><path d="M0 0H710V184L638 177.4L198 140L0 140Z"/></clipPath></defs>
+ <rect width="710" height="680" fill="#f2e8dd"/><ellipse cx="375" cy="588" rx="348" ry="57" fill="url(#foot)"/>
+ <g clip-path="url(#lip)">${rear}</g>
+ <path d="M66 185L198 140L638 177.4L506 222.4Z" fill="${stock}"/><path d="M66 185L198 140L638 177.4L506 222.4Z" fill="url(#inside)"/>
+ <path d="M66 185l440 37.4v390L66 575Z" fill="#34271f"/>
+ ${side}<path d="M506 222.4L638 177.4v390l-132 45Z" fill="#29160d" opacity=".12"/>${front}</svg>`
+}
+
+// Arte sem a cor do suporte. As reservas deixam o papel aparecer através da impressão.
+function bagSeparation({k,face,layer,design,stamped,stock,defs,shift,sx,sy,sw}){
+ const foil=layer==='foil'
+ if(foil&&!stamped)return ''
+ const strip=s=>s.replace(/<rect[^>]*fill="url\(#fibers\)"[^>]*\/>/g,'').replace(/<pattern id="fibers"[\s\S]*?<\/pattern>/g,'').replace(/<linearGradient[\s\S]*?<\/linearGradient>/g,'')
+ let body=foil?stamped:strip(design)
+ if(!body)return ''
+ let extras=foil?'':strip(defs)
+ // C, E e F usam a cor do suporte em negativos, inclusive na padronagem.
+ if(!foil&&'CEF'.includes(k)&&[body,extras].some(t=>t.includes(stock))){
+  const toMask=t=>t.replace(/#[a-f0-9]{6}/gi,c=>c===stock?'#000000':'#ffffff')
+  const mask=bagNamespace(toMask(extras+body),'reserve')
+  extras+=`<defs><mask id="paperOut" maskUnits="userSpaceOnUse" x="0" y="0" width="${sw}" height="390">${mask}</mask></defs>`
+  body=`<g mask="url(#paperOut)">${body.replaceAll(stock,'none')}</g>`
+ }
+ return `<g transform="scale(${sx*10} ${sy*10})">${extras}<g transform="translate(0 ${shift*390}) scale(1 ${1-shift})">${body}</g></g>`
+}
+const bpOptions={
+ glue:['Colagem',15,5,50],turn:['Virada superior',40,10,110],base:['Fundo',0,0,260],
+ bleed:['Sangria guia',3,0,15],safe:['Recuo guia',6,0,30]
+}
+const bpDraft={glue:15,turn:40,base:0,bleed:3,safe:6}
+function bpGeometry(o,g){
+ const w=o.w*10,h=o.h*10,d=o.d*10,{glue,turn,bleed,safe}=g
+ const bottom=g.base||d/2+20
+ const width=glue+2*(w+d),height=turn+h+bottom
+ const panels=[['back','Verso',glue,w],['left','Esquerda',glue+w,d],['front','Frente',glue+w+d,w],['side','Direita',glue+2*w+d,d]]
+ return {panels,width,height,w,h,d,glue,turn,bottom,bleed,safe}
+}
+function bpDrawing(k,o,g,mode){
+ const {panels,width:W,height:H,w,h,d,turn:t,bottom,glue,bleed:b,safe}=bpGeometry(o,g)
+ const {stock}=bagColors(k,o)
+ const preview=mode==='proof',guide=mode==='guide'||preview
+ const line=(path,col,dash='')=>`<path d="${path}" fill="none" stroke="${col}" stroke-width=".65" stroke-dasharray="${dash||'none'}"/>`
+ const rect=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`
+ const txt=(x,y,s,size=10)=>`<text x="${x}" y="${y}" font-family="Arial,sans-serif" fill="#321e24" font-weight="bold" text-anchor="middle" font-size="${size}">${s}</text>`
+ const cut='#bf1a55',fold='#1259ac',green='#047353'
+ let print='',guides=''
+ if(guide){
+  guides=rect(0,0,glue,H,'#ecc885')+rect(glue,0,W-glue,t,'#fff2d8')+rect(glue,t+h,W-glue,bottom,'#fff2d8')
+  guides+=line(`M0 0H${W}V${H}H0Z`,cut)+line(`M${glue} 0V${H}M${glue} ${t}H${W}M${glue} ${t+h}H${W}`,fold,'6 3')
+  if(b)guides+=line(`M${-b} ${-b}H${W+b}V${H+b}H${-b}Z`,'#875493','3 2')
+  guides+=txt((W+glue)/2,t+h+bottom*.72,`FUNDO · ${bottom} mm · validar fechamento`,Math.min(12,bottom*.33))
+  guides+=`<g transform="translate(${glue*.7} ${t+h/2}) rotate(-90)">${txt(0,0,'COLA',Math.min(10,glue*.6))}</g>`
+ }
+ for(const [face,label,x,pw] of panels){
+  const lateral=face==='left'||face==='side'
+  if(mode!=='guide'){
+   const layer=preview?'ink':mode
+   const panel=bagFace(k,o,face,layer)
+   const metal=preview?bagFace(k,o,face,'foil').replaceAll('#000000','#cb7934'):''
+   if(panel||metal)print+=`<svg id="panel-${face}" x="${x}" y="${t}" width="${pw}" height="${h}" viewBox="0 0 ${pw} ${h}" overflow="hidden">${bagNamespace(panel+metal,face)}</svg>`
+  }
+  if(!guide)continue
+  if(x!==glue)guides+=line(`M${x} 0V${H}`,fold,'6 3')
+  guides+=txt(x+pw/2,t*.62,`${label} · ${pw}`,Math.min(12,pw/8,t*.58))
+  if(pw>2*safe&&safe>0)guides+=line(`M${x+safe} ${t+safe}h${pw-2*safe}v${h-2*safe}h${2*safe-pw}Z`,green,'2 3')
+  if(lateral){
+   guides+=line(`M${x+d/2} 0V${t+h-d/2}L${x} ${t+h}M${x+d/2} ${t+h-d/2}L${x+d} ${t+h}`,fold,'6 3')
+  }else if(o.tie==='cut'){
+   guides+=`<g transform="translate(${x} ${t}) scale(${w/440} ${h/390})">${line('M144 56Q220 2 296 56Q308 68 293 78Q220 59 147 78Q132 68 144 56Z',cut)}</g>`
+  }else{
+   for(const u of [134,306])guides+=`<circle cx="${x+w*u/440}" cy="${t+h*18/390}" r="3" fill="none" stroke="${cut}" stroke-width=".65"/>`
+  }
+ }
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W+2*b}mm" height="${H+2*b}mm" viewBox="${-b} ${-b} ${W+2*b} ${H+2*b}"><title>Le’Rose ${k} · ${mode} · Estudo para orçamento</title>${preview?rect(0,0,W,H,stock):''}${print}${guide?'<g id="referencias-nao-imprimir">'+guides+'</g>':''}</svg>`
+}
+function bpReport(k,o,g,qty){
+ const {w,h,d,glue,turn,bottom,bleed,safe,width,height}=bpGeometry(o,g)
+ const metal=o.finish!=='plain', stamp=new Date().toLocaleDateString('pt-BR')
+ const files=['01-ficha.pdf','02-pedido.txt','03-prova.svg','04-arte.svg','05-guias.svg']
+ if(metal)files.push('06-mascara-frontal.svg')
+ const rows=[
+ ['Modelo',k+' - '+bags[k][0]],['Medidas finais',`${w} x ${h} x ${d} mm (largura, altura, lateral)`],
+ ['Papel',bagStockName(k,o)+' - confirmar amostra, gramatura, reforços e carga.'],
+ ['Impressão',`Frente sempre impressa. Verso: ${bagPrint[o.print]}. Laterais: ${bagSideNames[bagSides(k,o)]}.`],
+ ['Cores',`${o.tone==='custom'?'Personalizada':bagPal[o.tone]} - tinta principal ${bagColors(k,o).tint}. Referências RGB, converter e provar com a gráfica.`],
+ ['Alça',bagTies[o.tie]+' - validar posição, recorte ou furos indicativos.'],
+ ['Acabamento',bagFinishes[o.finish]+(metal?` na frente, ${k==='E'?'nome':'símbolo'}. Preto da máscara = aplicação. Conferir traços e registro.`:'')],
+ ['Folha proposta',`${width} x ${height} mm sem sangria. Folha única. Ordem: cola, verso, esquerda, frente, direita.`],
+ ['Montagem',`Cola ${glue} mm, virada ${turn} mm, fundo ${bottom} mm. Confirmar fechamento e sentido de montagem.`],
+ ['Guias',`Corte rosa, vinco azul, recuo verde ${safe} mm, sangria externa ${bleed} mm. Sem extensão automática de tinta. Não imprimir as guias.`],
+ ['Validação','Conferir no gabarito oficial as dobras, recortes, cores, reservas, bordas e emendas. Solicitar prova montada antes da tiragem.'],
+ ['Atenção',bagAdvice(k,o)||'Confirmar área útil e legibilidade.']
+ ]
+ const request='Informar tiragem mínima, papel, prova, faca, clichê, montagem, frete, prazo, total e preço unitário. Enviar o gabarito para ajuste da arte.'
+ const amount=qty+' unidades',product='Sacola de papel - estudo para orçamento',brand='Le’Rose Boutique'
+ const text=[brand,product,stamp,amount,...rows.map(([a,b])=>a+' - '+b),request,files.join(' / '),'Não liberar para produção sem revisão da gráfica.'].join('\r\n')
+ return {brand,product,stamp,amount,files,rows,request,text}
+}
+function bpPackage(k,o,g,qty){
+ const report=bpReport(k,o,g,qty),enc=new TextEncoder()
+ const layers=['proof','ink','guide']
+ if(o.finish!=='plain')layers.push('foil')
+ return zipEntries(report.files,[quotePDF(report),enc.encode(report.text),...layers.map(layer=>enc.encode(bpDrawing(k,o,g,layer)))])
+}
+
+function bagProductionUI(){
+ return `<section id="bpPanel">
+ <div class="bpHead"><h3>Produção gráfica</h3><span>Estudo para orçamento</span></div>
+ <p>Planificação em folha única. Ajuste as medidas em milímetros conforme a gráfica. O desenho não é uma faca aprovada.</p>
+ <div class="bpParams">${Object.entries(bpOptions).map(([key,[label,,min,max]])=>`<label>${label} (mm)<input type="number" required min="${min}" max="${max}" step="1" value="${bpDraft[key]}" id="bp-${key}"></label>`).join('')}</div>
+ <p class="bMini">Fundo em zero usa metade da lateral mais 20 mm, uma hipótese de montagem. A sangria demarca uma área de conferência, sem prolongar a arte.</p>
+ <div class="bpControls"><label>Visualizar <select id="bpLayer"><option value="proof">Prova com guias</option><option value="ink">Arte sem papel</option><option value="guide">Corte e vincos</option><option value="foil">Máscara frontal</option></select></label>
+ <button id="bpZoom" aria-pressed="false">Ampliar</button><output id="bpSheet"></output></div>
+ <div id="bpCanvas" tabindex="0"><img id="bpImage" alt="Planificação da sacola aberta"></div>
+ <div class="bpKey"><span>Corte e pega</span><span>Vincos</span><span>Recuo</span><span>Sangria</span><span>Cola</span></div>
+ <p id="bpWarn" role="status"></p>
+ <div class="bpControls"><label>Tiragem <input id="bpQty" type="number" required min="1" max="1000000" value="${bagQty}"></label>
+ <button id="bpZip">Baixar pacote ZIP</button><button id="bpPDF">Ficha PDF</button><a id="bpSVG">Baixar vista SVG ↓</a></div>
+ <p class="bMini">O pacote inclui ficha em PDF, pedido em texto, prova, arte e guias em SVG na mesma escala. Com hot stamping, inclui também a máscara preta da frente. Cores de tela, sem conversão CMYK ou certificação PDF/X.</p>
+ <output id="bpResult"></output></section>`
+}
+function bindBagProduction(k,o,link,request){
+ const layer=$('bpLayer'),qty=$('bpQty'),panel=$('bpPanel')
+ let url=''
+ const refresh=()=>{
+  if(url){URL.revokeObjectURL(url);url=''}
+  const metal=o.finish!=='plain'
+  layer.querySelector('[value=foil]').disabled=!metal
+  if(!metal&&layer.value==='foil')layer.value='proof'
+  const fields=Object.keys(bpOptions).map(key=>$('bp-'+key))
+  const invalid=fields.some(el=>!el.validity.valid)||Object.keys(bagDims).some(key=>!$('bl-'+key).validity.valid)
+  const g=bpDraft,geom=bpGeometry(o,g)
+  const block=invalid||!qty.validity.valid||o.w<=o.d||geom.bottom<=geom.d/2||geom.safe*2>=geom.d
+  $('bpZip').disabled=$('bpPDF').disabled=block
+  $('bpResult').textContent=''
+  $('bpSVG').removeAttribute('href')
+  $('bpWarn').textContent=invalid?'Revise os campos numéricos. Use apenas milímetros inteiros nas guias.':!qty.validity.valid?'Informe uma tiragem válida.':o.w<=o.d?'Use uma frente maior que a lateral para este esquema de montagem.':geom.bottom<=geom.d/2?'O fundo precisa ultrapassar metade da lateral para a sobreposição.':geom.safe*2>=geom.d?'Reduza o recuo nas laterais.':'Confirme gabarito, fechamento do fundo e posição da alça. '+bagAdvice(k,o)
+  if(invalid){$('bpImage').removeAttribute('src');$('bpSheet').textContent='';return}
+  $('bpSheet').textContent=`Folha ${geom.width} × ${geom.height} mm · Fundo ${geom.bottom} mm · Com sangria ${geom.width+2*g.bleed} × ${geom.height+2*g.bleed} mm`
+  url=URL.createObjectURL(new Blob([bpDrawing(k,o,g,layer.value)],{type:'image/svg+xml'}))
+  $('bpImage').src=url
+  if(!block){$('bpSVG').href=url;$('bpSVG').download=`LeRose-${k}-${layer.value}.svg`}
+ }
+ const cleanup=bagCleanup
+ bagCleanup=()=>{cleanup();if(url)URL.revokeObjectURL(url)}
+ $('bpGo').onclick=()=>panel.scrollIntoView({block:'start'})
+ $('bpZoom').onclick=e=>{
+  const big=$('bpCanvas').classList.toggle('bpBig')
+  e.currentTarget.setAttribute('aria-pressed',String(big));e.currentTarget.textContent=big?'Ajustar':'Ampliar'
+ }
+ for(const key in bpOptions)$('bp-'+key).oninput=e=>{
+  if(e.target.validity.valid)bpDraft[key]=+e.target.value
+  refresh()
+ }
+ layer.onchange=refresh
+ qty.oninput=()=>{$('bQty').value=qty.value;request();refresh()}
+ function save(zip){
+  refresh()
+  if($('bpZip').disabled)return
+  try{
+   const file=zip?bpPackage(k,o,bpDraft,bagQty):new Blob([quotePDF(bpReport(k,o,bpDraft,bagQty))],{type:'application/pdf'})
+   const a=document.createElement('a')
+   a.href=URL.createObjectURL(file);a.download=`LeRose-${k}-orcamento.${zip?'zip':'pdf'}`
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   $('bpResult').textContent='Arquivo gerado. Confira a prova antes de enviar.'
+  }catch(e){$('bpResult').textContent='Falha ao gerar o arquivo. '+e.message}
+ }
+ $('bpZip').onclick=()=>save(true)
+ $('bpPDF').onclick=()=>save(false)
+ return ()=>{qty.value=$('bQty').value;refresh()}
 }
 
 const modelLabel=l=>({H:'H1',I:'H2',E:'E1',J:'E2',C:'C1',K:'C2'})[l]||l
@@ -2017,15 +2302,22 @@ function showModelPreview(){
  const row=$('modelPreview')
  if(!row)return
  row.focus({preventScroll:true})
- revealPrint(row.parentElement)
+ const dock=main.querySelector('.cardDock')
+ window.scrollBy(0,row.getBoundingClientRect().top-document.querySelector('.nav').offsetHeight-dock.offsetHeight-8)
 }
 function printGallery(){
  const route=location.hash.split('/')[1]||'H2'
  const choice=Object.keys(printModels).find(l=>modelLabel(l)===route)||route
  const series=Object.keys(printModels).filter(l=>choice==='todos'||l===choice)
- const tabs=Object.entries(printModels).map(([l,[title]])=>'<a '+(choice===l?'aria-current="page"':'')+' href="#cartoes/'+modelLabel(l)+'">'+modelLabel(l)+' · '+title+'</a>').join('')
  let out=head('Cartões multifuncionais','90 × 50 mm · Estudos com dados ilustrativos e QR reservado. Escolha uma marca no menu para comparar os modelos lado a lado.')
- out+='<div class="tools printTabs">'+tabs+'<a href="#cartoes/todos" '+(choice==='todos'?'aria-current="page"':'')+'>Comparar todos</a></div><div class="pills">'+buttons({ambas:'Frente e verso',frente:'Frente',verso:'Verso'},printFace,'face')+'</div>'
+ const models=Object.keys(printModels),idx=models.indexOf(choice)
+ const step=(delta,label)=>{
+  const next=models[idx<0?(delta>0?0:models.length-1):(idx+delta+models.length)%models.length]
+  return '<a href="#cartoes/'+modelLabel(next)+'" aria-label="'+label+' · '+printModels[next][0]+'">'+(delta<0?'←':'→')+'</a>'
+ }
+ const options=models.map(l=>'<option value="'+modelLabel(l)+'" '+(l===choice?'selected':'')+'>'+modelLabel(l)+' · '+printModels[l][0]+'</option>').join('')
+ out+='<div class="galleryDock cardDock"><div class="bStep">'+step(-1,'Anterior')+'<select id="cardJump" aria-label="Modelo de cartão">'+options+'<option value="todos" '+(choice==='todos'?'selected':'')+'>Comparar todos</option></select>'+step(1,'Próximo')+'</div><label>Vista '+bagSelect('cardFace',{ambas:'Frente e verso',frente:'Frente',verso:'Verso'},printFace)+'</label><a class="allModels" href="#cartoes/todos">Comparar todos</a></div>'
+
  out+='<div class="tools"><a href="#cartoes/editor">Personalizar cartão →</a></div>'
  const keys=full('R'),compare=compareThemes&&series.length===1
  out+=themeBar(galleryTheme,keys,compare)+sharedBar('cards',galleryTheme)
@@ -2044,14 +2336,9 @@ function printGallery(){
   content+='<button class="small" data-picktheme="'+theme+'" data-personal="'+l+k+'">Usar este modelo</button>'
   cells.push(content+mark('card:'+digit(k)+':'+l+':'+theme)+'</article>')
  }
- const models=Object.keys(printModels),idx=models.indexOf(choice)
- const step=(delta,label)=>{
-  const next=models[(idx+delta+models.length)%models.length]
-  return '<a href="#cartoes/'+modelLabel(next)+'" aria-label="'+label+' · '+printModels[next][0]+'">'+label+'</a>'
- }
- const pager=idx<0?'Comparar todos':step(-1,'← Anterior')+'<strong>'+modelLabel(choice)+'</strong>'+step(1,'Próximo →')
- return out+'<section><div id="modelPreview" class="tools" tabindex="-1" role="group" aria-label="Prévia dos cartões">'+pager+'</div><div class="printGrid">'+cells.join('')+'</div></section>'
+ return out+'<div id="modelPreview" tabindex="-1" aria-label="Prévia dos cartões"></div><div class="printGrid">'+cells.join('')+'</div>'
 }
+
 // As camadas usam a mesma matriz em SVG, máscara e PDF. Uma unidade equivale a 1/6 mm.
 function compositionKey(k,p){return k==='tag'?tagNumber(p.design)+'tagf':p.front+k+'f'}
 function layoutFor(k,p){
@@ -2417,12 +2704,16 @@ function quoteZip(order,pdf){
  const items=[pdf,enc.encode('\uFEFF'+order.text),order.artPDF(),enc.encode(order.preview)]
  if(order.mask)items.push(enc.encode(order.mask))
  if(order.die)items.push(enc.encode(order.die))
+ return zipEntries(order.files,items)
+}
+function zipEntries(files,items){
+ const enc=new TextEncoder()
  const body=[],directory=[]
  let offset=0,length=0
  const word=n=>[n&255,n>>>8&255],long=n=>[...word(n),...word(n>>>16)]
  const now=new Date(),day=(now.getFullYear()-1980)*512+(now.getMonth()+1)*32+now.getDate(),time=now.getHours()*2048+now.getMinutes()*32+(now.getSeconds()>>1)
  items.forEach((data,i)=>{
-  const name=enc.encode(order.files[i])
+  const name=enc.encode(files[i])
   let crc=-1
   for(const byte of data){
    crc^=byte
@@ -15701,7 +15992,61 @@ function ligarSom(){
   v.play().catch(err=>{if(err.name!=='AbortError')box.querySelector('aside').append(' Use o controle de reprodução do vídeo.')})
  }
 }
+let galleryCleanup=()=>{}
+function initGallery(){
+ const dock=main.querySelector('.galleryDock')
+ if(!dock)return
+ const nav=document.querySelector('.nav')
+ const size=()=>dock.style.setProperty('--dockTop',nav.offsetHeight+'px')
+ size()
+ const obs=new ResizeObserver(size)
+ obs.observe(nav)
+ let frame=0
+ function track(){
+  frame=0
+  if(!$('bagJump'))return
+  const y=dock.getBoundingClientRect().bottom+24
+  const cards=Array.from(main.querySelectorAll('.bagGrid article'))
+  const at=cards.filter(el=>el.getBoundingClientRect().top<=y).pop()
+  if(!at)return
+  const selected=$('bag-'+bagCode)
+  const top=at.getBoundingClientRect().top
+  if(!selected||Math.abs(selected.getBoundingClientRect().top-top)>2){
+   const first=cards.find(el=>Math.abs(el.getBoundingClientRect().top-top)<2)
+   $('bagJump').value=bagCode=first.id.slice(4)
+  }
+ }
+ const onScroll=()=>{if(!frame)frame=requestAnimationFrame(track)}
+ if($('bagJump')){
+  window.addEventListener('scroll',onScroll,{passive:true})
+  $('bagJump').value=bagCode
+  $('bagJump').onchange=e=>{bagCode=e.target.value;focusBag(bagCode)}
+  $('bl-group').setAttribute('aria-label','Comparar por papel')
+  $('bl-view').setAttribute('aria-label','Vista da sacola')
+  $('bl-treatment').onchange=e=>{
+   paperMode=e.target.value
+   render()
+   if(paperGroup!=='base')focusBag(bagCode)
+  }
+  $('bl-group').onchange=e=>{
+   paperGroup=e.target.value
+   render()
+   focusBag(bagCode)
+  }
+  $('bl-view').onchange=e=>{
+   bagAngle=e.target.value
+   render()
+   focusBag(bagCode)
+  }
+ }else{
+  $('cardJump').onchange=e=>{location.hash='cartoes/'+e.target.value}
+  $('bl-cardFace').setAttribute('aria-label','Vista do cartão')
+  $('bl-cardFace').onchange=e=>{printFace=e.target.value;render();showModelPreview()}
+ }
+ galleryCleanup=()=>{obs.disconnect();window.removeEventListener('scroll',onScroll);cancelAnimationFrame(frame)}
+}
 function render(){
+ galleryCleanup();galleryCleanup=()=>{}
  bagCleanup();bagCleanup=()=>{}
  if(main.querySelectorAll)main.querySelectorAll('video').forEach(v=>{
   v.pause();v.removeAttribute('src');v.load()
@@ -15777,14 +16122,7 @@ function render(){
  if(inBags){
   bindBagLab()
   $('bl-model').onchange=e=>{bagCode=e.target.value;render()}
- }else if(view==='sacolas'){
-  main.querySelector('.bagAngles').style.setProperty('--bagOffset',document.querySelector('.nav').offsetHeight+'px')
-  $('bagJump').value=bagCode
-  $('bagJump').onchange=e=>{
-   const key=e.target.value
-   if(key){bagCode=key;focusBag(key)}
-  }
- }
+ }else if(view==='sacolas'||(view==='cartoes'&&!editing))initGallery()
  bindBook(view,editing)
  if(view==='filmes'&&mode==='som')ligarSom()
 
@@ -15807,8 +16145,6 @@ function openArt(k,a){
  $('pop').showModal()
 }
 main.onclick=e=>{
- const sameModel=e.target.closest('.printTabs a[aria-current],#modelPreview a[aria-current]')
- if(sameModel&&sameModel.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();return showModelPreview()}
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
  if(d.custombag){bagCode=d.custombag;location.hash='sacolas/lab';return}
@@ -15817,12 +16153,6 @@ main.onclick=e=>{
   bagCode=list[(list.indexOf(bagCode)+Number(d.bstep)+list.length)%list.length]
   if($('bagJump')){$('bagJump').value=bagCode;focusBag(bagCode)}
   else {render();main.querySelector('[data-bstep="'+d.bstep+'"]').focus({preventScroll:true})}
-  return
- }
- if(d.bagangle){
-  bagAngle=d.bagangle
-  render()
-  main.querySelector('[data-bagangle="'+bagAngle+'"]').focus({preventScroll:true})
   return
  }
  if(d.mark)return togglePick(d.mark)
@@ -15881,7 +16211,7 @@ main.onclick=e=>{
   people.splice(i-1,0,people.splice(i,1)[0]);return render()
  }
  if(d.drop!==undefined){profileFor(currentCard).people.splice(+d.drop,1);return render()}
- if(d.face){printFace=d.face;return render()}
+
  if(d.study)return enlargeSeason(b)
  if(d.mode==='tematicas'){location.hash='datas/'+campaignPath()+'/vinheta';return}
  if(d.surface||d.edition){
