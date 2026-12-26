@@ -102,8 +102,52 @@ body:has(#cinema[open]){overflow:hidden}
 .tagFormat{min-width:0}.tagFormat #tagReset{text-decoration:underline;text-underline-offset:4px;color:var(--wine)}.tagFormat #cutNote{margin-bottom:0}
 #tagSheet{display:block;margin:4px 0 10px}
 @media(max-width:450px){.tagFormat{padding:12px}.tagFormat .pair{grid-template-columns:1fr 1fr}.tagFormat .pair label{margin:0 0 12px;min-width:0}}
+
+.nav{gap:12px;justify-content:space-between}.compactNav{display:none}
+#chapters{display:flex;align-items:center;gap:clamp(14px,2.5vw,42px)}
+#chapters>div{display:grid;grid-template-columns:auto auto;column-gap:16px;row-gap:4px}
+#chapters small{grid-column:1/-1;color:var(--muted);font-size:10px;letter-spacing:.16em}
+#chapters a{padding:3px 0;white-space:nowrap}
+.sectionLine,.bench,.shared,.switches{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+.sectionLine{justify-content:space-between;margin:28px 0 22px}
+.sectionLine h2{margin:0;font:normal clamp(30px,3vw,44px) Georgia}
+.sectionLine i{color:var(--wine)}.switches a{color:var(--muted);padding:8px 0}
+.switches a[aria-current]{color:var(--wine);box-shadow:inset 0 -2px var(--wine)}
+.bench,.collection{background:#f3eee5;border-radius:16px;padding:18px 22px}
+.bench{align-items:flex-start;justify-content:space-between}
+.bench .tools,.bench .pills{margin:8px 0 0}.bench small{color:var(--wine)}
+.shared{padding:12px 0;font-size:14px}.shared select{max-width:min(55vw,300px);margin:4px 8px}
+.shared button,.starChoice,.som button.starChoice{border:1px solid #ccbba9;border-radius:24px;padding:8px 13px;display:inline-block;width:auto;font:14px system-ui;color:var(--wine);text-align:center}
+.starChoice[aria-pressed=true],.som button.starChoice[aria-pressed=true]{background:var(--wine);color:white}
+.collection h3,.bookGrid h3{font:normal 23px Georgia;margin:8px 0}
+.picked{font-style:italic}.bookGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px;margin-top:24px}
+.bookGrid section{border-top:1px solid var(--line);padding:16px 0;min-width:0;overflow-wrap:anywhere}
+.pickPreview{display:grid;align-content:center;gap:10px;margin:16px 0;min-height:210px}
+.pickPreview img,.pickPreview video{display:block;width:100%;object-fit:contain;max-height:375px;border-radius:9px}
+.bothSides{display:grid;grid-template-columns:1fr 1fr;gap:8px}.compareBook{display:flex;overflow:auto;align-items:flex-start}
+.compareBook section{flex:1 0 min(42vw,340px)}.compareBook .pickPreview{height:400px;align-content:center}
+.compareBook .pickPreview>img:not(:only-child){max-height:190px}
+.bookGrid .tools label{cursor:pointer}.bookGrid input{accent-color:var(--wine)}
+@media(max-width:1060px){
+.compactNav{display:block;color:var(--wine);padding:9px 0;font-weight:600}
+.nav select{max-width:52vw;margin-left:auto}#chapters{display:none}
+#chapters.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;order:3;gap:16px;margin-bottom:10px}
+#chapters>div{display:flex;flex-direction:column;align-items:flex-start;align-self:start}
+#chapters a{padding:7px 0;font-size:15px}
+}
+@media(max-width:600px){
+.bench,.collection{padding:14px}.switches{font-size:13px;gap:8px 12px}
+.sectionLine{margin:18px 0}.compareBook h3{font-size:17px}.compareBook .pickPreview{height:260px}
+.compareBook img,.compareBook video{max-height:248px}.compareBook .pickPreview>img:not(:only-child){max-height:122px}
+.compareBook .bothSides{grid-template-columns:1fr}.compareBook .bothSides img{height:120px}
+}
 </style></head><body><header><div><small>Recanto das Emas　 /　 Identidade visual</small><h1>Caderno <i>de marcas</i></h1></div><a class="zip" id="zip" download>Baixar pacote completo ↓</a></header>
-<nav class="nav" aria-label="Seções"><a href="#paletas">Paletas</a><a href="#cores">Laboratório</a><a href="#marcas">Camadas</a><a href="#filmes">Vinhetas</a><a href="#datas">Datas</a><a href="#cartoes">Cartões</a><a href="#etiquetas">Etiquetas</a><a href="#acervo">Acervo</a><a href="#favoritas" id="fav">♡ Favoritas</a><select id="brand" aria-label="Filtrar marca"><option>Três marcas</option><option>Le’Rose Boutique</option><option>Estúdio Ísis</option><option>Linda &amp; Leve</option></select></nav>
+<nav class="nav" aria-label="Seções"><button class="compactNav" aria-controls="chapters" aria-expanded="false" id="navToggle">☰ Seções</button><div id="chapters">
+<div><small>Marca</small><a href="#identidade">Identidade visual</a></div>
+<div><small>Digital</small><a href="#filmes">Vinhetas</a><a href="#datas">Campanhas</a></div>
+<div><small>Impressos</small><a href="#cartoes">Cartões</a><a href="#etiquetas">Etiquetas</a></div>
+<div><small>Explorar</small><a href="#acervo">Acervo</a><a href="#favoritas" id="fav">♡ Favoritas</a></div>
+</div><select id="brand" aria-label="Filtrar marca"><option>Três marcas</option><option>Le’Rose Boutique</option><option>Estúdio Ísis</option><option>Linda &amp; Leve</option></select></nav>
 <main id="main"></main><footer class="foot"><span>66 propostas ativas　·　6 arquivadas</span><a href="#top" id="top">Voltar ao início ↑</a></footer>
 <dialog id="cinema" aria-labelledby="movieName">
 <div class="barFilm"><strong id="movieName"></strong><button class="small" id="hairDetail" hidden>Mechas</button><button class="small" id="halfSpeed" aria-label="Reproduzir à metade da velocidade" aria-pressed="false">½×</button><button class="small" id="endFilm">Fechar ×</button></div>
@@ -141,13 +185,13 @@ function art(k,a,large=false){
 }
 function card(k,a='original',mini=false){
  const active=!!db.colors[k],isLayer=a!=='original',isFav=fav.has(k)
- return '<article>'+(mini?'<img class="mini" alt="" src="'+svg(k,'completa')+'">':'')+art(k,a)+'<div class="row"><span class="code">'+label(k)+'</span><h3>'+names[digit(k)-1]+'</h3>'+dots(k)+'<button class="heart" data-fav="'+k+'" aria-label="Favoritar '+label(k)+'" aria-pressed="'+isFav+'">'+(isFav?'♥':'♡')+'</button></div><div class="links">'+(isLayer?link(k,a):'<a href="'+svg(k,'completa')+'" download="'+k+'.svg">SVG ↓</a>')+(active&&!isLayer?'<button data-layer="'+k+'">Ver camadas →</button>':'')+'</div></article>'
+ return '<article>'+(mini?'<img class="mini" alt="" src="'+svg(k,'completa')+'">':'')+art(k,a)+'<div class="row"><span class="code">'+label(k)+'</span><h3>'+names[digit(k)-1]+'</h3>'+dots(k)+(isLayer?mark('layer:'+digit(k)+':'+family(k)+':'+a):'<button class="heart" data-fav="'+k+'" aria-label="Favoritar '+label(k)+'" aria-pressed="'+isFav+'">'+(isFav?'♥':'♡')+'</button>')+'</div><div class="links">'+(isLayer?link(k,a):'<a href="'+svg(k,'completa')+'" download="'+k+'.svg">SVG ↓</a>')+(active&&!isLayer?'<button data-layer="'+k+'">Ver camadas →</button>':'')+'</div></article>'
 }
 function head(s,desc=''){return '<div class="head"><h2>'+s+'</h2></div>'+(desc?'<p>'+desc+'</p>':'')}
 function group(title,keys,desc='',a='original',mini=false){if(!keys.length)return '';return '<section>'+head(title,desc)+'<div class="grid '+(keys.length===2?'pair':'')+'">'+keys.map(k=>card(k,a,mini)).join('')+'</div></section>'}
 function buttons(list,current,action){return Object.entries(list).map(([k,n])=>'<button data-'+action+'="'+k+'" aria-pressed="'+(current===k)+'">'+n+'</button>').join('')}
 function bar(){return '<div class="tools">'+buttons({Todas:'Todas',...palette},filter,'filter')+'</div>'}
-function favoriteCount(){$('fav').textContent='♡ Favoritas · '+fav.size}
+function favoriteCount(){$('fav').textContent='♡ Favoritas · '+savedBook.length}
 let baseLab='R',partLab='completa',mix={}
 
 function resetLab(t){
@@ -178,7 +222,7 @@ function paint(i){
 }
 function labPanel(k){
  const i=digit(k)
- return '<section class="lab"><div class="row" style="grid-column:1/-1"><h3>'+names[i-1]+'</h3><button class="small" data-reset="'+i+'">Restaurar</button></div><div class="proof"><img id="pic'+i+'" alt="Prévia '+k+'"></div>'+mix[i].map((c,j)=>{
+ return '<section class="lab"><div class="row" style="grid-column:1/-1"><h3>'+names[i-1]+'</h3>'+mark('lab:'+i)+'<button class="small" data-reset="'+i+'">Restaurar</button></div><div class="proof"><img id="pic'+i+'" alt="Prévia '+k+'"></div>'+mix[i].map((c,j)=>{
  const t=['Fundo','Principal','Detalhe','Luz'][j],u=i+''+j
  return '<label><input type="color" data-edit="'+u+'" id="sw'+u+'" value="'+c+'" aria-label="'+t+' '+k+'"><span>'+t+'</span><input type="text" data-edit="'+u+'" id="hex'+u+'" maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="HEX '+t+' '+k+'" value="'+c+'"></label>'
  }).join('')+'<p class="reading" id="read'+i+'"></p><div class="links">'+Object.entries(kinds).map(([a,n])=>'<a download="'+k+'-teste-'+a+'.svg" id="get'+k+'-'+a+'">'+n+' ↓</a>').join('')+'</div></section>'
@@ -188,7 +232,7 @@ main.oninput=e=>{
  const c=e.target.value;if(!/^#[0-9a-f]{6}$/i.test(c))return
  mix[u[0]][u[1]]=c
  $(e.target.type==='color'?'hex'+u:'sw'+u).value=c
- paint(u[0])
+ paint(u[0]);updateMarks()
 }
 function hairPath(fragment,time){
  // A brisa passa da nuca às pontas. O peso de cada ponto mantém a raiz imóvel.
@@ -767,7 +811,7 @@ function nativityGallery(movie){
  out+='<div class="grid '+(movie?'cuts':'')+'">'+full('R').map(k=>{
  const i=digit(k),url=seasonalUrl(christmasScene(i,j,filmColors(i,j),4,'logo'))
  const label=natStyles[natIndex]+' · '+names[i-1]
- return (movie?filmCard(k,j).replace('</article>',''):'<article class="movie"><button class="art" data-study="'+i+'" aria-label="Ampliar '+label+'"><img src="'+url+'" alt="'+label+'"></button><h3>'+natStyles[natIndex]+'</h3><p>'+names[i-1]+'</p>')+'<div class="links seasonal"><a href="'+url+'" download="'+k+'-natividade-'+(natIndex+1)+'.svg">Arte em SVG ↓</a></div></article>'
+ return (movie?filmCard(k,j).replace('</article>',''):'<article class="movie"><button class="art" data-study="'+i+'" aria-label="Ampliar '+label+'"><img src="'+url+'" alt="'+label+'"></button><h3>'+natStyles[natIndex]+'</h3><p>'+names[i-1]+'</p>'+mark('date:'+i))+'<div class="links seasonal"><a href="'+url+'" download="'+k+'-natividade-'+(natIndex+1)+'.svg">Arte em SVG ↓</a></div></article>'
  }).join('')+'</div><p class="muted">A moldura e a assinatura usam a paleta de Natal. A cena preserva sua própria luz e as cores de cada manto.</p>'
  return out
 }
@@ -850,7 +894,7 @@ function dated(){
  const festive=available&&edition==='festa'
  const spec=available&&edition!=='base'?specials[slot]:null
  const j=festive?18+slot:spec?14+slot:8+season,part=surface
- let out=head('Datas e campanhas','Escolha uma data e compare os desenhos das três marcas.')
+ let out=head('Campanhas','Escolha uma data e compare os desenhos das três marcas.')
  out+='<div class="tools">'+seasons.map((item,n)=>'<button aria-pressed="'+(n===season)+'" data-event="'+item.key+'">'+item.name+'</button>').join('')+'</div>'
  const crib=season===0&&cribSelected
  const editions=season===0?{presepio:'Presépio',festa:'Presente'}:{festa:'Celebração'}
@@ -865,7 +909,7 @@ function dated(){
  const logo=seasonalUrl(art('logo')),icon=seasonalUrl(art('icon')),clear=seasonalUrl(art('clear'))
  const title=festive?festiveNames[slot][i-1]:spec?spec.names[i-1]:names[i-1]
  const card=part==='film'?filmCard(k,j).replace('</article>',''):'<article class="movie"><button class="art" data-study="'+i+'" style="background:'+p[0]+'" aria-label="Ampliar '+title+'"><img src="'+(part==='icon'?icon:logo)+'" alt="'+title+'"></button><h3>'+title+'</h3>'+(spec?'<small>'+names[i-1]+'</small>':'')
- return card+(spec?'<p class="meaning">'+spec.copy[i-1]+'</p>':'')+'<div class="swatches">'+p.map(c=>'<span><b style="background:'+c+'"></b>'+c.toUpperCase()+'</span>').join('')+'</div><div class="links seasonal"><a href="'+logo+'" download="'+code+'.svg">Logo temático ↓</a><a href="'+clear+'" download="'+code+'-sem-fundo.svg">Sem fundo ↓</a><a href="'+icon+'" download="'+code+'-simbolo.svg">Símbolo ↓</a></div></article>'
+ return card+(part==='film'?'':mark('date:'+i))+(spec?'<p class="meaning">'+spec.copy[i-1]+'</p>':'')+'<div class="swatches">'+p.map(c=>'<span><b style="background:'+c+'"></b>'+c.toUpperCase()+'</span>').join('')+'</div><div class="links seasonal"><a href="'+logo+'" download="'+code+'.svg">Logo temático ↓</a><a href="'+clear+'" download="'+code+'-sem-fundo.svg">Sem fundo ↓</a><a href="'+icon+'" download="'+code+'-simbolo.svg">Símbolo ↓</a></div></article>'
  }).join('')+'</div><div class="tools">'+'<button data-tones="lab">Usar cores do laboratório</button><button data-tones="restore">Restaurar paleta temática</button><a href="#datas/calendario">Calendário de 2027 →</a></div><p class="muted">Os arquivos sem fundo e os símbolos têm fundo transparente. O MP4 é gerado no navegador. As alterações de cor desta aba são temporárias.</p>'
  return out
 }
@@ -932,10 +976,10 @@ function filmCard(k,j){
  movieUrls.push(url)
  const title=tales[i-1][j]
  const option=j>=8?'':'<a download="'+code+'.mp4" href="'+root+'vinhetas/'+code+'.mp4">MP4 original ↓</a>'
- return '<article class="movie"><button class="frame" aria-label="Ampliar '+title+'" data-inspect="'+code+'"><img src="'+url+'" alt="'+title+'"></button><div class="row"><small>'+code+'</small><button class="small" data-replay="'+code+'">↻ Repetir</button></div><h3>'+title+'</h3><p>'+names[i-1]+'</p><div class="links"><a download="'+code+themeSuffix(j)+'-cores.svg" href="'+url+'">SVG animado ↓</a>'+option+'</div><button class="small make" data-make="'+code+'">Gerar MP4 com estas cores</button></article>'
+ return '<article class="movie"><button class="frame" aria-label="Ampliar '+title+'" data-inspect="'+code+'"><img src="'+url+'" alt="'+title+'"></button><div class="row"><small>'+code+'</small>'+mark(j<8?'film:'+i+':'+j:'date:'+i)+'<button class="small" data-replay="'+code+'">↻ Repetir</button></div><h3>'+title+'</h3><p>'+names[i-1]+'</p><div class="links"><a download="'+code+themeSuffix(j)+'-cores.svg" href="'+url+'">SVG animado ↓</a>'+option+'</div><button class="small make" data-make="'+code+'">Gerar MP4 com estas cores</button></article>'
 }
 function gallery(){
- let out=head('Vinhetas','4 segundos · 1080 × 1920 · sem áudio por padrão. As séries 01 a 08 usam as cores do laboratório. Temáticas abre as vinhetas na aba Datas. O MP4 original usa a paleta R. Para exportar sua versão, escolha Gerar MP4 e aguarde nesta aba.')+'<div class="tools">'+buttons({'1':'01 · Natureza','2':'02 · Joias','3':'03 · Editorial','4':'04 · Jardim lunar','5':'05 · Teatro de papel','6':'06 · Vitral solar','7':'07 · Céu do Cerrado','8':'08 · Fio de ouro','brand':'Por marca','tematicas':'Temáticas','som':'Som · Jardim lunar'},mode,'mode')+'</div>'
+ let out=head('Vinhetas','4 segundos · 1080 × 1920 · sem áudio por padrão. As séries 01 a 08 usam as cores do laboratório. Temáticas abre as vinhetas em Campanhas. O MP4 original usa a paleta R. Para exportar sua versão, escolha Gerar MP4 e aguarde nesta aba.')+'<div class="tools">'+buttons({'1':'01 · Natureza','2':'02 · Joias','3':'03 · Editorial','4':'04 · Jardim lunar','5':'05 · Teatro de papel','6':'06 · Vitral solar','7':'07 · Céu do Cerrado','8':'08 · Fio de ouro','brand':'Por marca','tematicas':'Temáticas','som':'Som · Jardim lunar'},mode,'mode')+'</div>'
  if(mode==='som')return out+salaSonora()
  if(mode==='7')out+='<p class="muted">O sol desce entre as serras. As cores da marca se misturam aos tons de um fim de tarde no Cerrado.</p>'
  if(mode==='8')out+='<p class="muted">Um fio desenha a moldura e revela a marca. O laboratório dá cor ao fundo escuro e aos detalhes dourados.</p>'
@@ -1139,6 +1183,287 @@ function pdfPalette(k,theme,layer,convert=cardColors(k,theme).convert){
  return [data,'/ColorSpace << /Card [/Indexed /DeviceRGB '+(colors.length-1)+' <'+table+'>] >> '+shade.replace(/(\/C[01] )\[([\d. ]+)\]/g,(_,name,val)=>name+'['+rgb(val)+']')]
 }
 
+// Cores compartilhadas. Cada impresso conserva sua cópia mesmo depois de excluir a variação.
+const cloneBook=x=>JSON.parse(JSON.stringify(x))
+const isMix=m=>!!m&&[1,2,3].every(i=>Array.isArray(m[i])&&m[i].length===db.colors['R'+i].length&&m[i].every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)))
+const studioThemes=new Map()
+function registerTheme(m){
+ if(!isMix(m))return 'R'
+ let code=0
+ for(const c of [1,2,3].flatMap(i=>m[i]).join(''))code=(Math.imul(31,code)+c.charCodeAt(0))>>>0
+ const key='P'+code.toString(36)
+ if(!studioThemes.has(key)){
+  studioThemes.set(key,cloneBook(m))
+  for(let i=1;i<=3;i++)db.colors[key+i]=m[i].slice()
+  Object.defineProperty(palette,key,{value:'Personalizada',enumerable:false})
+ }
+ return key
+}
+function restoreTheme(p){
+ if(isMix(p.inks)&&p.theme===registerTheme(p.inks))return
+ delete p.inks
+ if(!cardThemes.includes(p.theme))p.theme='R'
+}
+function setTheme(p,key){
+ p.theme=key
+ if(studioThemes.has(key))p.inks=cloneBook(studioThemes.get(key))
+ else delete p.inks
+}
+function sharedBar(where,theme){
+ readRecords()
+ const choices=[{name:'Cores atuais do laboratório',mix},...records]
+ return '<div class="shared"><label>Biblioteca de cores <select aria-label="Paletas do laboratório" data-shared-select>'+choices.map((a,i)=>'<option value="'+i+'">'+escapeText(a.name)+'</option>').join('')+'</select></label><button data-sharecolors="'+where+'">Aplicar cores</button><a href="#cores">Editar paletas</a>'+
+ (studioThemes.has(theme)?'<span class="picked">Personalizada em uso</span>':'')+'</div>'
+}
+function useShared(where,el){
+ const n=+el.closest('.shared').querySelector('select').value
+ const m=n?records[n-1].mix:mix
+ const key=registerTheme(m)
+ if(where==='campaign')seasonMix[season]=[1,2,3].map(i=>m[i].slice())
+ if(where==='tag'){setTheme(tagData,key);tagCompare=false}
+ if(where==='cards'){galleryTheme=key;compareThemes=false;if(location.hash==='#cartoes/editor')setTheme(profileFor(currentCard),key)}
+ render()
+}
+function masterColors(){
+ const key=registerTheme(mix)
+ galleryTheme=key;compareThemes=false;tagCompare=false
+ setTheme(tagData,key)
+ for(const k of ['R1','R2','R3'])setTheme(profileFor(k),key)
+ for(let n=0;n<seasons.length;n++)seasonMix[n]=[1,2,3].map(i=>mix[i].slice())
+ $('message').textContent='Aplicada às prévias de vinhetas, campanhas, cartões e etiquetas nesta sessão. Os modelos salvos continuam intactos.'
+}
+function identity(view){
+ const current=view==='cores'?'cores':view
+ return '<div class="sectionLine"><h2>Identidade <i>visual</i></h2><div class="switches">'+Object.entries({cores:'Criar e editar',paletas:'Comparar paletas',marcas:'Camadas originais'}).map(([id,t])=>'<a href="#'+id+'" '+(id===current?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div></div>'
+}
+function labView(){
+ return '<div class="bench"><div><small>01　 Paleta de partida</small><div class="tools">'+buttons(palette,baseLab,'base')+'</div></div><div><small>02　 Camada</small><div class="pills">'+buttons(kinds,partLab,'partlab')+'</div></div></div>'+
+ '<div class="labgrid">'+full('R').map(labPanel).join('')+'</div><p class="muted">O fundo das camadas isoladas serve apenas para visualização. Escolher outra paleta de partida redefine as três marcas.</p>'+
+ '<div class="collection"><h3>Biblioteca de cores</h3>'+library(true)+'<div class="tools"><button data-master="1">Aplicar em todo o caderno</button><a href="#cartoes">Ver cartões</a><a href="#etiquetas">Ver etiquetas</a></div><p class="muted">A aplicação em conjunto altera as prévias desta sessão. Para manter uma combinação, salve a variação.</p></div>'
+}
+// A chave de cada seleção inclui a configuração no momento da escolha.
+const shelfKey='recanto.favoritas.v2'
+const sections={art:'Acervo',lab:'Paletas e camadas',film:'Vinhetas',sound:'Som',date:'Campanhas',card:'Cartões',tag:'Etiquetas'}
+let savedBook=[],category='all',comparing=false,selectedBook=new Set(),soundPick=''
+const samePick=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const checkBook=ok=>{if(!ok)throw Error('Arquivo inválido ou incompatível com este caderno.')}
+function validPrint(p,isTag){
+ checkBook(p&&typeof p==='object'&&!Array.isArray(p)&&['theme','qrKind',...Object.keys(finishOptions)].every(k=>typeof p[k]==='string'))
+ const req=isTag?['size','product','ref','price','ig','url','qrValue']:['heading','ig','street','city','url','cta','qrValue']
+ checkBook(req.every(key=>typeof p[key]==='string'&&p[key].length<20000))
+ checkBook(Object.hasOwn(qrModes,p.qrKind))
+ for(const [key,list] of Object.entries(finishOptions))checkBook(Object.hasOwn(list,p[key]))
+ if(isTag)checkBook(typeof p.dim==='string'&&typeof p.contour==='string'&&Number.isInteger(p.design)&&!!hangTags[p.design]&&Object.hasOwn(tagSizes,p.dim)&&/^(auto|c[0-8])$/.test(p.contour)&&['3','3.5','4'].includes(p.bore))
+ else checkBook(typeof p.front==='string'&&typeof p.back==='string'&&/^[A-H]$/.test(p.front)&&/^[A-K]$/.test(p.back)&&Array.isArray(p.people)&&p.people.length<=100&&p.people.every(row=>Array.isArray(row)&&row.length===2&&row.every(t=>typeof t==='string')))
+ if(p.foil)checkBook(Object.values(p.foil).every(arr=>Array.isArray(arr)&&arr.every(n=>Number.isInteger(n)&&n>=0&&n<500)))
+ if(p.layouts)checkBook(typeof p.layouts==='object'&&!Array.isArray(p.layouts))
+ checkBook(cardThemes.includes(p.theme)||isMix(p.inks)&&registerTheme(p.inks)===p.theme)
+ return p
+}
+function validatePick(a){
+ checkBook(a&&Object.hasOwn(sections,a.type)&&[1,2,3].includes(a.i))
+ if(a.type==='art')checkBook(typeof a.code==='string'&&db.ids.includes(a.code)&&digit(a.code)===a.i)
+ if(a.type==='tag'||a.type==='card')validPrint(a.p,a.type==='tag')
+ if(a.type==='lab'||a.type==='film')checkBook(isMix(a.mix)&&Object.keys(palette).includes(a.base))
+ if(a.type==='lab')checkBook(typeof a.part==='string'&&Object.hasOwn(kinds,a.part))
+ if(a.type==='film')checkBook(Number.isInteger(a.j)&&a.j>=0&&a.j<8)
+ if(a.type==='sound')checkBook(typeof a.id==='string'&&/^R[123]-[ABC]$/.test(a.id)&&digit(a.id)===a.i)
+ if(a.type==='date'){
+  checkBook(Number.isInteger(a.n)&&seasons[a.n]&&['base','nova','festa'].includes(a.edition)&&['logo','icon','film'].includes(a.surface)&&Number.isInteger(a.year)&&a.year>=1000&&a.year<=9999&&[0,1,2].includes(a.nat)&&typeof a.crib==='boolean')
+  checkBook(Array.isArray(a.colors)&&isMix({1:a.colors[0],2:a.colors[1],3:a.colors[2]}))
+ }
+ return a
+}
+function restoreBook(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(shelfKey)||'[]')
+  if(Array.isArray(raw))for(const a of raw){try{savedBook.push(validatePick(a))}catch{}}
+ }catch{}
+ refreshMarks()
+}
+function refreshMarks(){
+ fav.clear()
+ for(const a of savedBook)if(a.type==='art')fav.add(a.code)
+ favoriteCount()
+}
+function storeBook(next){
+ try{localStorage.setItem(shelfKey,JSON.stringify(next))}
+ catch{alert('Não foi possível salvar. Confira o armazenamento deste navegador.');return false}
+ savedBook=next;refreshMarks();return true
+}
+function capturePick(token){
+ const [type,num,key,theme]=token.split(':'),i=+num
+ if(type==='tag')return {type,i:1,p:cloneBook(tagData)}
+ if(type==='card'){
+  if(key){
+   const p={front:baseFront(key),back:key,heading:'Fale conosco',people:[['','']],ig:'',street:'',city:'Recanto das Emas · DF',url:'',qrKind:'site',qrValue:'',show:false,cta:'Acesse o site',paper:'plain',finish:'plain',area:'custom'}
+   setTheme(p,theme)
+   return {type,i,p}
+  }
+  return {type,i,p:cloneBook(profileFor('R'+i))}
+ }
+ if(type==='film')return {type,i,j:+key,base:baseLab,mix:cloneBook(mix)}
+ if(type==='sound')return {type,i,id:key}
+ if(type==='layer'){
+  const colors={}
+  for(let n=1;n<=3;n++){
+   const list=db.colors[id(key,n)]
+   colors[n]=db.colors['R'+n].map((_,j)=>list[j]||list[1])
+  }
+  return {type:'lab',i,part:theme,base:key,mix:colors}
+ }
+ if(type==='lab')return {type,i,part:partLab,base:baseLab,mix:cloneBook(mix)}
+ if(type==='date')return {type,i,n:season,edition,surface,year:partyYear,colors:cloneBook(seasonMix[season]),crib:cribSelected,nat:natIndex}
+ return {type:'art',i,code:key}
+}
+function mark(token){
+ const target=capturePick(token),on=savedBook.some(a=>samePick(a,target))
+ return '<button class="starChoice" data-mark="'+token+'" aria-pressed="'+on+'">'+(on?'♥ Favorita':'♡ Favoritar')+'</button>'
+}
+function updateMarks(){
+ for(const b of main.querySelectorAll('[data-mark]')){
+  const item=capturePick(b.dataset.mark)
+  const on=savedBook.some(x=>samePick(x,item))
+  b.setAttribute('aria-pressed',on);b.textContent=on?'♥ Favorita':'♡ Favoritar'
+ }
+}
+function togglePick(token){
+ const a=capturePick(token),idx=savedBook.findIndex(r=>samePick(r,a))
+ if(storeBook(idx<0?[a,...savedBook]:savedBook.filter((_,n)=>idx!==n))){
+  updateMarks()
+  for(const b of main.querySelectorAll('[data-fav]')){
+   const active=fav.has(b.dataset.fav)
+   b.textContent=active?'♥':'♡';b.setAttribute('aria-pressed',active)
+  }
+ }
+}
+function shortName(a){
+ const p=a.p,k='R'+a.i
+ if(a.type==='art')return label(a.code)+' · '+(groups[family(a.code)]||'Estudo')
+ if(a.type==='lab')return palette[a.base]+' · '+kinds[a.part]+' · '+a.mix[a.i].join(' ')
+ if(a.type==='film')return k+'-'+(a.j+1)+' · '+tales[a.i-1][a.j]
+ if(a.type==='sound')return a.id+' · '+faixas[k]['ABC'.indexOf(a.id.slice(-1))][0]
+ if(a.type==='date')return seasons[a.n].name+' · '+(a.crib?natStyles[a.nat]:({base:'Primeira proposta',nova:'Especial',festa:'Celebração'})[a.edition])+(a.n===1?' '+a.year:'')+' · '+({film:'Vinheta',icon:'Símbolo',logo:'Logo'})[a.surface]
+ const tone=palette[p.theme]+(p.inks?' '+p.inks[a.i].join(' '):''),finish=finishOptions.finish[p.finish]+(p.finish!=='plain'?' · '+finishOptions.area[p.area]:'')
+ if(a.type==='tag')return tagNumber(p.design)+' · '+hangTags[p.design].title+' · '+tagSpec(p).desc+' · '+tone+' · '+finish
+ return 'Frente '+p.front+' / verso '+modelLabel(p.back)+' · '+printModels[p.back][0]+' · '+tone+' · '+finish
+}
+function pickPreview(a){
+ const k='R'+a.i,p=a.p
+ const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
+ if(a.type==='art')return art(a.code,'original')
+ if(a.type==='tag'){
+  const proof=tagProof(p)
+  return '<div class="bothSides">'+pic(tagFront(p,proof))+pic(proof.face('back',true))+'</div>'
+ }
+ if(a.type==='card')return pic(finishProof(k,p,cardArtwork(k,p)).preview)+pic(makeBack(k,p,textWidth).svg)
+ if(a.type==='lab'){
+  const colors=a.mix[a.i]
+  return pic(data[k+'-'+a.part].replace(/#[0-9a-f]{6}/gi,c=>colors[db.colors[k].indexOf(c.toLowerCase())]||c),colors[0])
+ }
+ if(a.type==='sound')return '<video controls playsinline preload="metadata" src="'+root+'sons/'+a.id+'.mp4"></video>'
+ if(a.type==='film')return pic(campaignMotion(a.i,a.j,data[k+'-completa'],a.mix[a.i],db.colors[k]))
+ const slot=specials.findIndex(x=>x.idx===a.n)
+ const j=a.crib?22+a.nat:slot<0||a.edition==='base'?8+a.n:(a.edition==='festa'?18:14)+slot
+ const old=partyYear
+ try{
+  partyYear=a.year
+  const colors=a.colors[a.i-1]
+  if(a.surface!=='film'&&slot>=0&&a.edition==='base'&&!a.crib)return pic(data[k+'-'+(a.surface==='icon'?'simbolo':'completa')].replace(/#[0-9a-f]{6}/gi,c=>colors[db.colors[k].indexOf(c.toLowerCase())]||c),colors[0])
+  return pic(campaignMotion(a.i,j,data[k+'-completa'],colors,db.colors[k],a.surface==='film'?null:4,a.surface),colors[0])
+ }finally{partyYear=old}
+}
+function recall(a){
+ const k='R'+a.i
+ $('brand').selectedIndex=a.i
+ let route='cores'
+ if(a.type==='art'){
+  arch='ativas';location.hash='acervo';render();return openArt(a.code,'original')
+ }
+ if(a.type==='lab'||a.type==='film'){mix=cloneBook(a.mix);baseLab=a.base;partLab=a.part||'completa';if(a.type==='film')route='filmes/'+(a.j+1)}
+ if(a.type==='sound'){soundPick=a.id;route='filmes/som'}
+ if(a.type==='tag'){for(const key in tagData)delete tagData[key];Object.assign(tagData,cloneBook(a.p));tagCompare=false;route='etiquetas'}
+ if(a.type==='card'){currentCard=k;draftCards[k]=cloneBook(a.p);route='cartoes/editor'}
+ if(a.type==='date'){
+  season=a.n;seasonMix[a.n]=cloneBook(a.colors);edition=a.edition;surface=a.surface;partyYear=a.year;cribSelected=a.crib;natIndex=a.nat
+  route='datas/'+campaignPath()+(surface==='film'?'/vinheta':'')
+ }
+ location.hash=route
+}
+function visiblePicks(){
+ return savedBook.filter(a=>(!brand()||a.i===brand())&&(category==='all'||a.type===category))
+}
+function favoritePage(){
+ const subset=visiblePicks(),shown=comparing?subset.filter(a=>selectedBook.has(a)):subset
+ return head('Favoritas','As escolhas ficam neste navegador. Abrir uma configuração substitui o rascunho atual, sem alterar os modelos salvos.')+
+ '<div class="tools">'+buttons({all:'Todas',...sections},category,'category')+'</div>'+
+ '<div class="tools"><button class="primary" data-shelf="compare" id="comparePicked">'+(comparing?'Voltar à lista':'Comparar selecionadas')+'</button><button data-shelf="send">WhatsApp</button><button data-shelf="copy">Copiar resumo</button><button data-shelf="export">Exportar JSON</button><button data-shelf="import">Importar JSON</button><input type="file" accept=".json,application/json" id="restorePicks" hidden></div>'+
+ '<p class="muted">O resumo inclui os modelos selecionados ou toda a lista filtrada, sem dados de contato. O arquivo JSON contém as configurações completas, inclusive contatos e QR. Guarde-o em local privado.</p><p id="shelfStatus" role="status"></p>'+
+ (shown.length?'<div class="bookGrid '+(comparing?'compareBook':'')+'">'+shown.map(a=>{
+ const n=savedBook.indexOf(a)
+ let preview=''
+ try{preview=pickPreview(a)}catch{preview='Prévia indisponível'}
+ return '<section><small>'+sections[a.type]+'　 /　 '+names[a.i-1]+'</small><div class="pickPreview">'+preview+'</div><h3>'+escapeText(shortName(a))+'</h3><div class="tools">'+(comparing?'':'<label><input type="checkbox" data-choose="'+n+'" '+(selectedBook.has(a)?'checked':'')+'> Selecionar</label>')+'<button data-recall="'+n+'">Abrir</button><button data-forget="'+n+'">Remover</button></div></section>'
+ }).join('')+'</div>':'<p>Nenhuma favorita com estes filtros. Use o coração nas propostas para começar.</p>')
+}
+function resetSelection(){selectedBook.clear();comparing=false}
+async function shelfAction(action){
+ const status=$('shelfStatus')
+ try{
+  const visible=visiblePicks(),checked=visible.filter(a=>selectedBook.has(a)),items=checked.length?checked:visible
+  if(action==='import')return $('restorePicks').click()
+  if(action==='compare'){
+   if(!comparing&&checked.length<2){status.textContent='Selecione pelo menos duas propostas.';return}
+   comparing=!comparing;return render()
+  }
+  if(!items.length){status.textContent='Nenhuma proposta para compartilhar.';return}
+  if(action==='export'){
+   const a=document.createElement('a')
+   a.download='Recanto-favoritas.json'
+   a.href=URL.createObjectURL(new Blob([JSON.stringify({version:2,items})],{type:'application/json'}))
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return
+  }
+  const text='Minhas favoritas no Caderno de marcas\n'+items.map(a=>'• '+names[a.i-1].replace('&amp;','&')+' · '+sections[a.type]+' · '+shortName(a)).join('\n')
+  if(action==='copy'){await navigator.clipboard.writeText(text);status.textContent='Resumo copiado.';return}
+  if(encodeURIComponent(text).length>6000){status.textContent='Selecione menos propostas ou use Copiar resumo.';return}
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener,noreferrer')
+ }catch{status.textContent='Não foi possível concluir. Confira as permissões do navegador.'}
+}
+async function importPicks(input){
+ const status=$('shelfStatus'),file=input.files[0]
+ if(!file)return
+ try{
+  checkBook(file.size<5000000)
+  const raw=JSON.parse(await file.text(),(k,v)=>{checkBook(!['__proto__','constructor','prototype'].includes(k));return v})
+  checkBook(raw.version===2&&Array.isArray(raw.items)&&raw.items.length<=1000)
+  const valid=raw.items.map(validatePick),next=savedBook.slice()
+  for(const a of valid)if(!next.some(x=>samePick(x,a)))next.push(a)
+  const count=next.length-savedBook.length
+  if(storeBook(next)){resetSelection();category='all';$('brand').selectedIndex=0;render();$('shelfStatus').textContent=count+' novas favoritas importadas.'}
+ }catch{status.textContent='Use um JSON válido de favoritas do caderno, até 5 MB. Nenhuma escolha foi substituída.'}
+ input.value=''
+}
+function bindBook(view,editing){
+ if(view==='favoritas'){
+  const input=$('restorePicks')
+  if(input)input.onchange=()=>importPicks(input)
+ }
+ if(editing||view==='etiquetas'){
+  const node=$(editing?'cardFields':'tagFields')
+  if(node?.addEventListener)node.addEventListener('input',()=>queueMicrotask(updateMarks))
+ }
+ if(view==='filmes'&&mode==='som'&&soundPick){
+  const id=soundPick;soundPick=''
+  const b=main.querySelector?.('[data-som="'+id+'"]')
+  if(b){
+   const box=b.closest('.som')
+   box.querySelector('video').src=root+'sons/'+id+'.mp4'
+   box.querySelector('aside').innerHTML=linksSom(id)
+   for(const btn of box.querySelectorAll('[data-som]'))btn.setAttribute('aria-pressed',String(btn===b))
+  }
+ }
+}
+
 const modelLabel=l=>({H:'H1',I:'H2',E:'E1',J:'E2',C:'C1',K:'C2'})[l]||l
 const printModels={
  H:['Cascata de seda','Uma faixa de curvas douradas envolve a marca em diagonal.'],
@@ -1163,7 +1488,7 @@ function printGallery(){
  out+='<div class="tools printTabs">'+tabs+'<a href="#cartoes/todos" '+(choice==='todos'?'aria-current="page"':'')+'>Comparar todos</a></div><div class="pills">'+buttons({ambas:'Frente e verso',frente:'Frente',verso:'Verso'},printFace,'face')+'</div>'
  out+='<div class="tools"><a href="#cartoes/editor">Personalizar cartão →</a></div>'
  const keys=full('R'),compare=compareThemes&&series.length===1
- out+=themeBar(galleryTheme,keys,compare)
+ out+=themeBar(galleryTheme,keys,compare)+sharedBar('cards',galleryTheme)
  if(series.length===1)out+='<div class="tools"><button data-comparetones="yes" aria-pressed="'+compare+'">'+(compare?'Voltar à paleta selecionada':'Comparar paletas')+'</button></div>'
  if(series.length===1)out+='<p class="muted">'+printModels[choice][1]+'</p>'
  const cells=[]
@@ -1177,7 +1502,7 @@ function printGallery(){
    content+='<div class="printFace"><button data-study="1" aria-label="Ampliar '+caption+'"><img src="'+url+'" alt="'+caption+'" loading="lazy"></button><div class="links seasonal"><a href="'+url+'" download="'+name.replace('-'+l+'-','-'+modelLabel(l)+'-')+'">'+(f==='frente'?'Frente':'Verso')+' em SVG ↓</a></div></div>'
   }
   content+='<button class="small" data-picktheme="'+theme+'" data-personal="'+l+k+'">Usar este modelo</button>'
-  cells.push(content+'</article>')
+  cells.push(content+mark('card:'+digit(k)+':'+l+':'+theme)+'</article>')
  }
  return out+'<div class="printGrid">'+cells.join('')+'</div>'
 }
@@ -14353,7 +14678,7 @@ function profileFor(k){
    const obj=JSON.parse(localStorage.getItem(cardKey(k)))
    if(obj&&Object.hasOwn(printModels,obj.front)&&Object.hasOwn(printModels,obj.back)&&Array.isArray(obj.people)&&obj.people.every(p=>Array.isArray(p)&&p.length===2&&p.every(t=>typeof t==='string'))&&['heading','ig','street','city','url','cta'].every(key=>typeof obj[key]==='string'))Object.assign(d,obj)
   }catch{}
-  if(!cardThemes.includes(d.theme))d.theme='R'
+  restoreTheme(d)
   migrateQR(d)
   for(const [key,options] of Object.entries(finishOptions))if(!Object.hasOwn(options,d[key]))d[key]=Object.keys(options)[0]
   draftCards[k]=d
@@ -14367,7 +14692,7 @@ function editorPage(){
  const row=(r,i)=>'<div class="staff">'+input('name'+i,'Nome ou função',r[0],'Atendimento')+input('phone'+i,'Telefone',r[1],'(61) 99999-9999')+'<div class="staffActions">'+(i?'<button type="button" data-up="'+i+'" aria-label="Subir contato '+(i+1)+'">↑</button>':'')+'<button type="button" data-drop="'+i+'" aria-label="Remover contato '+(i+1)+'">×</button></div></div>'
  return head('Personalizar cartão','Escolha a marca e combine qualquer frente com o verso que preferir. Campos vazios ficam fora da arte.')+
  '<div class="tools">'+buttons({R1:names[0],R2:names[1],R3:names[2]},k,'profile')+'<a href="#cartoes/todos">Ver coleção</a></div>'+
- themeBar(p.theme,[k])+
+ themeBar(p.theme,[k])+sharedBar('cards',p.theme)+mark('card:'+digit(k))+
  '<div class="studio"><div id="cardFields"><div class="pair"><label>Frente<select data-field="front">'+options('front')+'</select></label><label>Verso<select data-field="back">'+options('back')+'</select></label></div>'+
  compositionButton(k,p)+finishPanel(p)+input('heading','Título do verso')+p.people.map(row).join('')+'<button type="button" data-addperson="yes">+ Adicionar contato</button>'+
  input('ig','Instagram',p.ig,'@perfil')+input('street','Endereço comercial')+input('city','Bairro ou cidade')+
@@ -14584,7 +14909,7 @@ try{
  if(saved?.layouts&&typeof saved.layouts==='object'&&!Array.isArray(saved.layouts))tagData.layouts=saved.layouts
  if(saved?.foil&&typeof saved.foil==='object'&&!Array.isArray(saved.foil))tagData.foil=saved.foil
  for(const [key,options] of Object.entries(finishOptions))if(!Object.hasOwn(options,tagData[key]))tagData[key]=tagDefaults[key]
- if(!cardThemes.includes(tagData.theme))tagData.theme='R'
+ restoreTheme(tagData)
  if(!hangTags[tagData.design])tagData.design=0
 }catch{}
 migrateQR(tagData)
@@ -14697,7 +15022,7 @@ function tagView(){
  const field=(key,title,tip='')=>'<label>'+title+'<input data-tagfield="'+key+'" placeholder="'+tip+'" '+(key==='price'?'inputmode="decimal" ':'')+'value="'+escapeText(p[key])+'"></label>'
  const check=(key,title)=>'<label class="checkSite"><input type="checkbox" data-tagfield="'+key+'" '+(p[key]?'checked':'')+'>'+title+'</label>'
  return head('Etiquetas · Le’Rose Boutique','Cada modelo começa com seu corte original, 50 × 90 mm e furo de 3,5 mm. Compare as medidas no papel antes de encomendar.')+
- tagChoices(p)+
+ tagChoices(p)+sharedBar('tag',p.theme)+mark('tag:1')+
  '<div class="studio tagStudio"><div id="tagFields">'+tagControls(p)+compositionButton('tag',p)+finishPanel(tagFinish(p),true)+'<h3>Dados da peça</h3>'+field('product','Peça')+check('useRef','Mostrar referência')+'<div class="pair">'+field('size','Tamanho opcional','À mão se vazio')+field('ref','Referência')+'</div><p class="muted" id="sizeHint"></p>'+
  field('price','Preço em reais','129,90')+check('sticker','Reservar espaço para adesivo de 30 × 10 mm')+field('ig','Instagram opcional','@perfil')+qrFields(p,'tagfield')+
  '<div class="tools"><button data-tagaction="brand">Usar dados do cartão</button><button class="primary" data-tagaction="save">Salvar neste navegador</button></div><p id="tagStatus" role="status"></p><p class="muted">Os dados iniciais são exemplos. O botão de salvar substitui a última etiqueta salva neste navegador.</p></div>'+
@@ -14796,7 +15121,7 @@ function salaSonora(){
  const i=digit(k),nome=$('brand').options[i].text
  return '<section class="som" style="--tinta:'+['','#70263c','#12584d','#63316c'][i]+'"><small>'+k+'　 /　 04 s</small><h3>'+nome+'</h3>'+
  '<video aria-label="Jardim lunar · '+nome+'" controls playsinline preload="metadata" src="'+root+'vinhetas/'+k+'-4.mp4"></video>'+
- faixas[k].map(([title,desc],n)=>'<button data-som="'+k+'-'+'ABC'[n]+'" aria-pressed="false"><small>▶　'+'ABC'[n]+'</small>　'+title+'<span>'+desc+'</span></button>').join('')+
+ faixas[k].map(([title,desc],n)=>'<button data-som="'+k+'-'+'ABC'[n]+'" aria-pressed="false"><small>▶　'+'ABC'[n]+'</small>　'+title+'<span>'+desc+'</span></button>'+mark('sound:'+i+':'+k+'-'+'ABC'[n])).join('')+
  '<button data-som="'+k+'-4" aria-pressed="true">▷　Sem áudio</button><aside aria-live="polite">'+linksSom(k+'-4')+'</aside></section>'
  }).join('')+'</div><a href="#filmes/4">Ver Jardim lunar sem áudio →</a>'
 }
@@ -14811,7 +15136,7 @@ function ligarSom(){
   e.stopPropagation()
   const box=b.closest('.som'),v=box.querySelector('video'),id=b.dataset.som
   for(const player of players)player.pause()
-  for(const choice of box.querySelectorAll('button'))choice.setAttribute('aria-pressed',String(choice===b))
+  for(const choice of box.querySelectorAll('[data-som]'))choice.setAttribute('aria-pressed',String(choice===b))
   box.querySelector('aside').innerHTML=linksSom(id)
   v.src=root+(id.endsWith('-4')?'vinhetas/':'sons/')+id+'.mp4'
   v.play().catch(err=>{if(err.name!=='AbortError')box.querySelector('aside').append(' Use o controle de reprodução do vídeo.')})
@@ -14820,7 +15145,11 @@ function ligarSom(){
 function render(){
  if(main.querySelectorAll)main.querySelectorAll('.som video').forEach(v=>v.pause())
  movieUrls.forEach(u=>URL.revokeObjectURL(u));movieUrls=[]
- let view=location.hash.slice(1)||'marcas'
+ let view=location.hash.slice(1)||'identidade'
+ if(view==='identidade')view='cores'
+ const identityOpen=['cores','paletas','pb','marcas'].includes(view)
+ $('chapters').classList?.remove('open')
+ $('navToggle').setAttribute('aria-expanded','false')
  if(view==='datas/natividade')view='datas/natal/presepio'
  if(view==='filmes/natividade')view='filmes/tematicas/natal/presepio'
  if(view.startsWith('filmes/tematicas')){
@@ -14844,7 +15173,7 @@ function render(){
  if(/^cartoes(?:\/(?:[CEH][12]|[A-K]|todos|editor))?$/.test(view))view='cartoes'
  if(view==='pb'){view='paletas';filter='Z'}
  if(!['paletas','cores','marcas','filmes','datas','cartoes','etiquetas','calendario','acervo','favoritas'].includes(view))view='paletas'
- for(const b of document.querySelectorAll('nav a')){if(b.hash==='#'+(view==='calendario'?'datas':view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ for(const b of document.querySelectorAll('nav a')){if(b.hash==='#'+(identityOpen?'identidade':view==='calendario'?'datas':view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
  favoriteCount()
  let out=''
  const editing=location.hash==='#cartoes/editor'
@@ -14857,16 +15186,16 @@ function render(){
  else if(view==='calendario')out=yearView()
  else if(view==='paletas'){
   out=bar()
-  for(const [t,n] of Object.entries(palette))if(filter==='Todas'||filter===t)out+=group('<i>'+t[0]+'</i>　'+n,full(t),t==='R'?'Clique na arte para ampliar ou abra as camadas para separar o nome e o símbolo.':'','completa')
+  for(const [t,n] of Object.entries(palette))if(filter==='Todas'||filter===t)out+='<div class="tools"><button data-editpalette="'+t+'">Editar '+n+'</button></div>'+group('<i>'+t[0]+'</i>　'+n,full(t),t==='R'?'Clique na arte para ampliar ou abra as camadas para separar o nome e o símbolo.':'','completa')
  }else if(view==='cores'){
- out=head('Laboratório de cores','Ajuste cada marca pelo seletor ou pelo código HEX. Trocar a paleta de partida redefine as três marcas. Salve a combinação das três marcas neste navegador e endereço.')+'<div class="tools">'+buttons(palette,baseLab,'base')+'</div><div class="pills">'+buttons(kinds,partLab,'partlab')+'</div>'+library(true)+'<p>O fundo serve de apoio na prévia. Só a versão completa inclui o fundo no arquivo.</p><div class="labgrid">'+full('R').map(labPanel).join('')+'</div>'
+ out=labView()
  }else if(view==='marcas'){
-  out=head('Referências em camadas','Escolha a paleta e a parte que deseja baixar. As prévias usam a cor de fundo da marca para mostrar os traços claros.')+'<div class="tools">'+buttons(palette,tone,'tone')+'</div><div class="pills">'+buttons(kinds,kind,'kind')+'</div><div class="grid">'+full(tone).map(k=>card(k,kind)).join('')+'</div><p class="muted">O nome e o símbolo têm fundo transparente. O arquivo completo mantém as camadas editáveis. Cada SVG usa os traços refinados da série R.</p>'
+  out=head('Referências em camadas','Escolha a paleta e a parte que deseja baixar. As prévias usam a cor de fundo da marca para mostrar os traços claros.')+'<div class="tools">'+buttons(palette,tone,'tone')+'</div><div class="pills">'+buttons(kinds,kind,'kind')+'<button data-editpalette="'+tone+'" data-editpart="'+kind+'">Editar esta camada</button></div><div class="grid">'+full(tone).map(k=>card(k,kind)).join('')+'</div><p class="muted">O nome e o símbolo têm fundo transparente. O arquivo completo mantém as camadas editáveis. Cada SVG usa os traços refinados da série R.</p>'
  }else if(view==='filmes'){
   if(mode==='brand'&&!brand())mode='1'
   out=gallery()
  }else if(view==='favoritas'){
-  out=group('Favoritas',Array.from(fav).filter(match),'Seleção válida até recarregar esta página.','completa')||head('Favoritas',fav.size?'Troque o filtro de marca para ver as outras favoritas.':'Marque o coração nas artes que deseja comparar.')
+  out=favoritePage()
  }else{
   out='<details class="archive"><summary>Vídeos arquivados · '+full('R').length+'</summary>' +'<div class="tools"><button id="play">Reproduzir '+(brand()?'vinheta':'as três')+'</button></div><div class="grid">'+full('R').map(k=>{const p=root+'vinhetas/'+k;return '<article><video controls playsinline preload="none" aria-label="'+names[digit(k)-1]+'" poster="'+p+'.png" src="'+p+'.mp4"></video><h3>'+names[digit(k)-1]+'</h3><a download href="'+p+'.mp4">Baixar MP4 ↓</a></article>'}).join('')+'</div>'+ '</details>'
   const options={ativas:'Todas',art:'Art Nouveau',estudos:'Estudos A–N'}
@@ -14877,7 +15206,10 @@ function render(){
   for(const t of order)out+=group('<i>'+t+'</i>　'+groups[t],arr.filter(k=>k[0]===t))
  }
  $('brand').hidden=view==='etiquetas'
+ if(identityOpen)out=identity(view)+out
+ if(view==='datas')out=sharedBar('campaign')+out
  main.innerHTML=out
+ bindBook(view,editing)
  if(view==='filmes'&&mode==='som')ligarSom()
 
  if(view==='etiquetas')bindTag()
@@ -14901,10 +15233,22 @@ function openArt(k,a){
 main.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
+ if(d.mark)return togglePick(d.mark)
+ if(d.master)return masterColors()
+ if(d.sharecolors)return useShared(d.sharecolors,b)
+ if(d.category){category=d.category;resetSelection();return render()}
+ if(d.shelf)return shelfAction(d.shelf)
+ if(d.forget!==undefined){
+  const a=savedBook[+d.forget]
+  if(storeBook(savedBook.filter(x=>x!==a))){selectedBook.delete(a);if(selectedBook.size<2)comparing=false;render()}
+  return
+ }
+ if(d.recall!==undefined)return recall(savedBook[+d.recall])
+ if(d.editpalette){resetLab(d.editpalette);partLab=d.editpart||'completa';location.hash='cores';return}
  if(d.compose)return openComposition(d.compose)
  if(d.simple){Object.assign(d.simple==='tag'?tagData:profileFor(currentCard),{paper:'plain',finish:'plain',area:'custom'});return render()}
  if(d.tagseries){tagData.design=d.tagseries==='new'?5:0;return render()}
- if(d.tagtone){tagData.theme=d.tagtone;return render()}
+ if(d.tagtone){setTheme(tagData,d.tagtone);return render()}
  if(d.tagaction==='compare'){tagCompare=!tagCompare;return render()}
  if(d.design!==undefined){tagData.design=+d.design;return render()}
  if(d.tagaction==='save'){
@@ -14923,7 +15267,7 @@ main.onclick=e=>{
  if(d.nativity!==undefined){natIndex=+d.nativity;return render()}
  if(d.cardtone){
   if(location.hash==='#cartoes/editor'){
-   profileFor(currentCard).theme=d.cardtone
+   setTheme(profileFor(currentCard),d.cardtone)
    galleryTheme=d.cardtone
   }else galleryTheme=d.cardtone
   compareThemes=false
@@ -14933,7 +15277,7 @@ main.onclick=e=>{
  if(d.personal){
   currentCard=d.personal.slice(1)
   const model=d.personal[0],profile=profileFor(currentCard)
-  profile.theme=galleryTheme=d.picktheme||galleryTheme
+  galleryTheme=d.picktheme||galleryTheme;setTheme(profile,galleryTheme)
   profile.front=baseFront(model);profile.back=model
   $('brand').selectedIndex=digit(currentCard)
   location.hash='cartoes/editor';return
@@ -14965,9 +15309,8 @@ main.onclick=e=>{
  if(d.mode){mode=d.mode;history.replaceState(null,'',mode==='brand'?'#filmes':'#filmes/'+mode);if(mode==='brand'&&!brand())$('brand').selectedIndex=1;return render()}
  if(d.one){$('brand').selectedIndex=+d.one;return render()}
  if(d.zoom)return openArt(d.zoom,d.part)
- if(d.fav){const k=d.fav;if(fav.has(k))fav.delete(k);else fav.add(k);favoriteCount()
- if(location.hash!=='#favoritas'){b.textContent=fav.has(k)?'♥':'♡';b.setAttribute('aria-pressed',fav.has(k));return}
- }else if(d.layer){tone=family(d.layer);kind='completa';if(location.hash!=='#marcas'){location.hash='marcas';return}}
+ if(d.fav)return togglePick('art:'+digit(d.fav)+':'+d.fav)
+ else if(d.layer){tone=family(d.layer);kind='completa';if(location.hash!=='#marcas'){location.hash='marcas';return}}
  else if(d.filter){filter=d.filter;if(location.hash==='#pb')history.replaceState(null,'','#paletas')}
  else if(d.base)resetLab(d.base)
  else if(d.reset){const i=d.reset,p=db.colors[id(baseLab,i)];mix[i]=mix[i].map((_,j)=>p[j]||p[1])}
@@ -14978,7 +15321,16 @@ main.onclick=e=>{
  else return
  render()
 }
-$('brand').onchange=()=>{render();scrollTo(0,0)}
+restoreBook()
+ $('chapters').onclick=e=>{
+  if(e.target.closest('a')){$('chapters').classList.remove('open');$('navToggle').setAttribute('aria-expanded','false')}
+ }
+ if($('navToggle'))$('navToggle').onclick=()=>{
+  const state=$('chapters').classList.toggle('open')
+  $('navToggle').setAttribute('aria-expanded',state)
+ }
+ main.onchange=e=>{const n=e.target.dataset.choose;if(n!==undefined){if(e.target.checked)selectedBook.add(savedBook[+n]);else selectedBook.delete(savedBook[+n])}}
+ $('brand').onchange=()=>{resetSelection();render();scrollTo(0,0)}
 $('close').onclick=()=>$('pop').close()
 $('top').onclick=e=>{e.preventDefault();scrollTo(0,0)}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)})
