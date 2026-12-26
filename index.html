@@ -204,7 +204,27 @@ body:has(#cinema[open]){overflow:hidden}
  #modelPreview+.printGrid h3{font-size:16px;margin-bottom:6px}
  #modelPreview+.printGrid .printFace button{margin:auto;max-width:max(205px,calc((100dvh - 171px)*1.8))}
 }
-#chapters>div:has(a[href="#sacolas"]){grid-template-columns:auto auto auto}
+.streetBar,.streetLine{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;justify-content:space-between}
+.streetLine{font-size:14px;margin:10px 0 18px;gap:7px 12px}
+.streetLine span{margin-right:auto}
+.streetLine a{color:var(--wine);text-underline-offset:4px}
+.streetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px);margin:25px 0}
+.streetGrid article{min-width:0}
+.streetGrid article:only-child{grid-column:1/-1;width:min(100%,1024px);margin:auto}
+.streetGrid.vertical .streetOpen{max-width:385px;margin:auto}
+.streetGrid.vertical article:only-child{max-width:385px}
+.streetOpen{display:block;cursor:zoom-in;border:1px solid #37201520;border-radius:6px;background:transparent;padding:0;overflow:hidden;width:100%}
+.streetOpen img{display:block;width:100%;height:auto}
+#streetDialog{border:none;background:#211b20;color:white;padding:16px;width:96vw;max-width:96vw;max-height:96dvh;border-radius:12px}
+#streetDialog::backdrop{background:#170c16df}
+#streetDialog form{text-align:right;margin-bottom:10px}
+#streetDialog form{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+#streetDialog form button{background:#fff8ef;color:#421327}
+#streetDialog>div{height:75dvh;overflow:auto;overscroll-behavior:contain}
+#streetDialog img{display:block;max-width:none;max-height:none;object-fit:contain}
+body:has(#streetDialog[open]){overflow:hidden}
+@media(max-width:900px){.streetGrid{grid-template-columns:1fr}.streetGrid article{width:100%;max-width:680px;margin:auto}.streetGrid.vertical article{max-width:385px}.streetBar .pills{flex-wrap:wrap}.streetBar button{font-size:14px}.streetLine{font-size:13px}.street>p{font-size:15px}}
+
 .bagGrid article:focus{outline:2px solid var(--wine);outline-offset:6px}
 .bagGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,34px);margin:22px 0 44px}
 .bagGrid article{min-width:0;text-align:left}
@@ -318,7 +338,7 @@ body:has(#cinema[open]){overflow:hidden}
 <nav class="nav" aria-label="Seções"><button class="compactNav" aria-controls="chapters" aria-expanded="false" id="navToggle">☰ Seções</button><div id="chapters">
 <div><small>Marca</small><a href="#identidade">Identidade visual</a></div>
 <div><small>Digital</small><a href="#filmes">Vinhetas</a><a href="#datas">Campanhas</a></div>
-<div><small>Impressos</small><a href="#cartoes">Cartões</a><a href="#etiquetas">Etiquetas</a><a href="#sacolas">Sacolas</a></div>
+<div><small>Impressos</small><a href="#cartoes">Cartões</a><a href="#etiquetas">Etiquetas</a><a href="#sacolas">Sacolas</a><a href="#fachadas">Fachadas</a></div>
 <div><small>Explorar</small><a href="#acervo">Acervo</a><a href="#favoritas" id="fav">♡ Favoritas</a></div>
 </div><select id="brand" aria-label="Filtrar marca"><option>Três marcas</option><option>Le’Rose Boutique</option><option>Estúdio Ísis</option><option>Linda &amp; Leve</option></select></nav>
 <main id="main"></main><footer class="foot"><span>66 propostas</span><a href="#top" id="top">Voltar ao início ↑</a></footer>
@@ -1429,7 +1449,7 @@ function labView(){
 }
 // A chave de cada seleção inclui a configuração no momento da escolha.
 const shelfKey='recanto.favoritas.v2'
-const sections={art:'Acervo',lab:'Paletas e camadas',film:'Vinhetas',sound:'Som',date:'Campanhas',card:'Cartões',tag:'Etiquetas',bag:'Sacolas'}
+const sections={art:'Acervo',lab:'Paletas e camadas',film:'Vinhetas',sound:'Som',date:'Campanhas',card:'Cartões',tag:'Etiquetas',bag:'Sacolas',street:'Fachadas'}
 let savedBook=[],category='all',comparing=false,selectedBook=new Set(),soundPick=''
 const samePick=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const checkBook=ok=>{if(!ok)throw Error('Arquivo inválido ou incompatível com este caderno.')}
@@ -1448,6 +1468,7 @@ function validPrint(p,isTag){
 }
 function validatePick(a){
  checkBook(a&&Object.hasOwn(sections,a.type)&&[1,2,3].includes(a.i))
+ if(a.type==='street')checkBook(typeof a.code==='string'&&Object.hasOwn(streetSeries,a.code)&&typeof a.kind==='string'&&Object.hasOwn(streetTypes,a.kind))
  if(a.type==='bag')checkBook((a.paperMode===undefined||['design','eco'].includes(a.paperMode))&&(a.paperGroup===undefined||(typeof a.paperGroup==='string'&&Object.hasOwn(bagStock,a.paperGroup)))&&a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle)&&(a.spec===undefined||validBag(a.spec)))
  if(a.type==='art')checkBook(typeof a.code==='string'&&db.ids.includes(a.code)&&digit(a.code)===a.i)
  if(a.type==='tag'||a.type==='card')validPrint(a.p,a.type==='tag')
@@ -1480,6 +1501,7 @@ function storeBook(next){
 }
 function capturePick(token){
  const [type,num,key,theme]=token.split(':'),i=+num
+ if(type==='street')return {type,i,code:key,kind:theme}
  if(type==='bag'&&theme==='paper')return {type,i:1,code:key,angle:'front',spec:groupBag(key),paperGroup,paperMode}
  if(type==='bag'&&theme==='studio')return {type,i:1,code:key,angle:'front',spec:{...bagCurrent()},...(paperGroup==='base'?{}:{paperGroup,paperMode})}
  if(type==='bag')return {type,i:1,code:key,angle:bagAngle}
@@ -1529,6 +1551,7 @@ function togglePick(token){
 }
 function shortName(a){
  const p=a.p,k='R'+a.i
+ if(a.type==='street')return streetTypes[a.kind]+' · '+a.code+a.i+' · '+streetSeries[a.code][0]
  if(a.type==='bag')return a.code+' · '+bags[a.code][0]+' · '+(a.spec?bagDesc(a.code,a.spec):bagAngles[a.angle])
  if(a.type==='art')return label(a.code)+' · '+(groups[family(a.code)]||'Estudo')
  if(a.type==='lab')return palette[a.base]+' · '+kinds[a.part]+' · '+a.mix[a.i].join(' ')
@@ -1545,6 +1568,7 @@ function soundPreload(){
 function pickPreview(a){
  const k='R'+a.i,p=a.p
  const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
+ if(a.type==='street')return pic(streetArt(a.i,a.code,a.kind))
  if(a.type==='bag')return pic(a.spec?bagFace(a.code,a.spec,'front'):bagSVG(a.code,a.angle))
  if(a.type==='art')return art(a.code,'original')
  if(a.type==='tag'){
@@ -1572,6 +1596,7 @@ function recall(a){
  const k='R'+a.i
  $('brand').selectedIndex=a.i
  let route='cores'
+ if(a.type==='street'){streetCode=a.code;streetKind=a.kind;route='fachadas'}
  if(a.type==='bag'){
   paperGroup=a.paperGroup||'base';bagCode=a.code
   paperMode=a.paperMode==='design'?'design':a.paperGroup?'eco':'design'
@@ -1663,6 +1688,116 @@ function bindBook(view,editing){
    for(const btn of box.querySelectorAll('[data-som]'))btn.setAttribute('aria-pressed',String(btn===b))
   }
  }
+}
+
+// Estudos de rua. Coordenadas de composição, sem escala de fabricação.
+const streetSeries={
+ A:['Jardim de esquina','Fundo claro, moldura botânica e o nome em primeiro plano. Uma opção para comparar a leitura à luz do dia.'],
+ B:['Luz de joia','Painéis profundos, arcos concêntricos e filetes cor de metal. A simulação de luz sugere letras em relevo.'],
+ C:['Papel recortado','Uma faixa de cor une a fachada. O símbolo ocupa uma cartela recortada e os banners exploram detalhes ampliados.']
+}
+const streetTypes={sign:'Letreiros',flag:'Banners'}
+let streetCode='A',streetKind='sign',streetNight=false
+const streetPalette=[
+ ['#fff1de','#70112b','#bb3851','#e5a178','#ffe2da'],
+ ['#fff9e9','#004f43','#b8501c','#dea259','#c4e3d5'],
+ ['#fff4fc','#561244','#933b8c','#d9a7d0','#eed1ea']
+]
+const streetInfo=[
+ ['MODA FEMININA','Um toque','seu.','Conheça a boutique'],
+ ['SALÃO DE BELEZA','Seu tempo,','seu estilo.','Conheça o estúdio'],
+ ['ESPAÇO DE BELEZA','Um instante','para você.','Conheça o espaço']
+]
+function streetArt(i,c,type){
+ const [paper,deep,flower,brass,pastel]=streetPalette[i-1]
+ const flag=type==='flag',b=c==='B',cut=c==='C',W=flag?600:1200,H=flag?960:390
+ const bg=b?deep:cut?pastel:paper,ink=b?paper:deep,trim=b?brass:flower
+ const [category,one,two,call]=streetInfo[i-1]
+ const txt=(s,x,y,z,spacing=0,serif=false,col=ink)=>`<text text-anchor="middle" x="${x}" y="${y}" font-family="${serif?'Georgia,serif':'Arial,sans-serif'}" font-size="${z}" letter-spacing="${spacing}" fill="${col}">${s}</text>`
+ const part=(kind,x,y,w,h,mono=false)=>data['R'+i+'-'+kind].replace(/width="\d+" height="\d+"/,`x="${x}" y="${y}" width="${w}" height="${h}"`).replace(/#[a-f0-9]{6}/ig,v=>mono?paper:(v.toLowerCase()===db.colors['R'+i][1]?ink:trim))
+ const name=(...args)=>part('nome',...args),symbol=(...args)=>part('simbolo',...args)
+ const star=(x,y,r)=>`<path transform="translate(${x} ${y}) scale(${r})" fill="${trim}" d="M0-1Q.08-.08.72 0Q.08.08 0 1Q-.08.08-.72 0Q-.08-.08 0-1"/>`
+ const bud=[
+  'M0 0Q-33-24-23-48Q-10-48-6-42Q-7-58 0-64Q8-56 7-41Q18-49 24-47Q29-23 0 0M-14-38Q-9-15 0-8L-4-28Z',
+  'M0 0C-62-4-41-39-15-24C-46-68-7-75 0-36C10-73 45-62 15-24C46-41 57-5 0 0',
+  'M0 0C-49-6-36-31-19-21C-58-61-22-67-4-23L0-6L5-25C21-65 57-62 18-21C37-33 49-5 0 0'
+ ][i-1]
+ const corner=`<g fill="${trim}"><path fill="none" stroke="${trim}" stroke-width="3" d="M24 160Q24 26 172 26M34 132Q70 43 140 36M40 116Q9 60 65 60C91 60 71 85 60 74"/><path d="M33 158Q9 120 20 87Q43 137 33 158M65 62Q97 9 146 17Q116 44 65 62M42 113Q67 69 103 85Q81 85 42 113"/><path transform="translate(98 93) rotate(129) scale(.77)" fill-rule="evenodd" d="${bud}"/></g>`
+ const frame=`<rect x="17" y="17" width="${W-34}" height="${H-34}" rx="17" stroke="${trim}" stroke-width="2" fill="none"/>`
+ const corners=[0,1,2,3].map(n=>`<g transform="translate(${n%2?W:0} ${n>1?H:0}) scale(${n%2?-1:1} ${n>1?-1:1})">${corner}</g>`).join('')
+ const arch=(x,y,rx,ry)=>[0,9,23].map((d,j)=>`<ellipse cx="${x}" cy="${y}" rx="${rx-d}" ry="${ry-d}" fill="none" stroke="${trim}" stroke-width="${j===1?3:1.4}"/>`).join('')
+ let art=''
+ if(!flag){
+  if(c==='A')art=frame+corners+symbol(117,79,302,232)+name(450,54,615,219)+txt(category,760,319,32,6)
+  if(b)art=frame+arch(236,195,181,161)+symbol(95,88,282,214)+name(462,38,656,246)+txt(category,790,326,32,6)+star(1130,66,22)+star(454,323,18)+star(1095,323,18)
+  if(cut)art=`<path fill="${deep}" d="M0 0H400C482 138 316 259 428 390H0Z"/><path fill="none" stroke="${brass}" stroke-width="6" d="M375 0C457 138 291 259 403 390"/>`+symbol(32,66,325,258,true)+name(476,44,666,238)+txt(category,808,325,32,6)+star(1150,320,16)
+ }else{
+  if(c==='A')art=frame+corners+symbol(135,85,330,218)+name(62,301,476,159)+txt(category,300,501,18,5)+star(300,568,23)+txt(one,300,673,65,0,true)+txt(two,300,749,65,0,true)+txt(call,300,852,23,1)
+  if(b)art=frame+arch(300,290,236,224)+symbol(100,122,400,329)+star(300,66,28)+star(300,514,28)+name(43,549,514,179)+txt(category,300,776,20,5)+txt(call,300,878,31,0,true)+star(78,868,12)+star(522,868,12)
+  if(cut)art=`<path fill="${deep}" d="M0 0H600V409C340 302 254 584 0 433Z"/><path stroke="${brass}" stroke-width="6" fill="none" d="M0 451C254 602 340 320 600 427"/>`+symbol(48,32,504,350,true)+txt(category,300,562,20,5)+name(39,612,522,189)+txt(call,300,884,29,0,true)+star(86,875,16)+star(514,875,16)
+ }
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="${bg}"/>${art}</svg>`
+}
+function streetScene(){
+ const night=streetNight
+ const wall=night?'#393548':'#e3d5c2',metal=night?'#151623':'#493d38'
+ const shops=[3,2,1].map((i,n)=>{
+  const panel=streetArt(i,streetCode,'sign').replace('width="1200" height="390"','x="0" y="57" width="458" height="149"').replace(/id="([^"]+)"/g,(_,id)=>'id="store'+i+id+'"').replace(/url\(#/g,'url(#store'+i)
+  const windows=[0,1,2,3].map(j=>`<rect x="${17+j*107}" y="241" width="101" height="139" fill="url(#glass)"/><path d="M${18+j*107} 244h100l-100 88Z" fill="white" opacity=".07"/>`).join('')
+  return `<g transform="translate(${20+466*n})"><rect x="-3" y="55" width="464" height="159" fill="${metal}"/>${panel}<rect x="9" y="232" width="440" height="155" fill="${metal}"/>${windows}<rect y="213" width="458" height="12" fill="black" opacity=".15"/>${[110,348].map(x=>`<path d="M${x} 8v23" stroke="${metal}" stroke-width="6"/><path transform="translate(${x} 29)" d="M-12 0H12L25 14H-25Z" fill="${metal}"/>${night?`<ellipse cx="${x}" cy="46" rx="24" ry="4" fill="#ffdf96"/><path d="M${x-24} 46h48l90 238h-228Z" fill="url(#lamp)"/>`:''}`).join('')}</g>`
+ }).join('')
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="1430" height="345" viewBox="0 0 1430 345"><defs><linearGradient id="glass" x2="0" y2="1"><stop stop-color="${night?'#503946':'#384647'}"/><stop offset="1" stop-color="${night?'#c78354':'#83908a'}"/></linearGradient><linearGradient id="lamp" x2="0" y2="1"><stop stop-color="#ffe6b4" stop-opacity=".38"/><stop offset="1" stop-color="#fff2cd" stop-opacity="0"/></linearGradient></defs><rect width="1430" height="345" fill="${wall}"/><rect width="1430" height="9" fill="${metal}"/>${shops}</svg>`
+}
+function streetView(){
+ const flag=streetKind==='flag'
+ const heading=streetSeries[streetCode]
+ const scene=seasonalUrl(streetScene())
+ const cards=[1,2,3].filter(i=>!brand()||brand()===i).map(i=>{
+  const url=seasonalUrl(streetArt(i,streetCode,streetKind)),code=streetCode+i
+  return `<article><button class="streetOpen" data-large-sign="${url}" aria-label="Ampliar ${names[i-1]}"><img src="${url}" alt="${names[i-1]}"></button>
+  <div class="streetLine"><span>${code}　${names[i-1]}</span>${mark('street:'+i+':'+streetCode+':'+streetKind)}<a download="Recanto-${code}-${flag?'banner':'letreiro'}.svg" href="${url}">SVG ↓</a></div></article>`
+ }).join('')
+ return `<section class="street"><h2>Banners e letreiros</h2>
+ <div class="streetBar"><div class="pills">${buttons(Object.fromEntries(Object.entries(streetSeries).map(([k,v])=>[k,k+' · '+v[0]])),streetCode,'sline')}</div>
+ <div class="pills">${buttons(streetTypes,streetKind,'stype')}</div></div>
+ <p>${heading[1]}</p>
+ ${flag?'':`<button class="streetOpen" data-large-sign="${scene}" aria-label="Ampliar fachada ilustrada"><img alt="Fachada ilustrada com Linda e Leve, Estúdio Ísis e Le’Rose" src="${scene}"></button>
+ <div class="streetLine"><span>Fachada ilustrada · três lojas</span><button class="small" data-night="1" aria-pressed="${streetNight}">${streetNight?'Ver de dia':'Ver à noite'}</button><a href="${scene}" download="Recanto-fachada-${streetCode}.svg">Fachada SVG ↓</a></div>`}
+ <div class="streetGrid ${flag?'vertical':''}">${cards}</div>
+ <p class="muted">${flag?'Banners verticais · proporção 5:8. Textos sugeridos para apresentação.':'Letreiros · proporção 40:13. A vista em conjunto usa três vãos iguais e iluminação ilustrativa.'} Selecione uma imagem para ampliar. Estudos sem escala de fabricação. Confirme as medidas e revise a arte antes de produzir.</p>
+ <dialog id="streetDialog"><form method="dialog"><button type="button" data-scale="-1" aria-label="Reduzir">−</button><output>100%</output><button type="button" data-scale="1" aria-label="Ampliar">+</button><button>Fechar ×</button></form><div><img alt="Estudo ampliado"></div></dialog></section>`
+}
+function streetAction(b){
+ const d=b.dataset
+ if(d.largeSign){
+  const dialog=$('streetDialog')
+  const image=dialog.querySelector('img')
+  image.src=d.largeSign
+  const area=image.parentElement
+  let zoom=1
+  const resize=()=>{
+   image.style.width=(zoom*100)+'%'
+   image.style.height=(zoom*100)+'%'
+   dialog.querySelector('output').textContent=Math.round(zoom*100)+'%'
+   dialog.querySelector('[data-scale="-1"]').disabled=zoom===1
+   dialog.querySelector('[data-scale="1"]').disabled=zoom===4
+  }
+  for(const step of dialog.querySelectorAll('[data-scale]'))step.onclick=()=>{
+   const x=(area.scrollLeft+area.clientWidth/2)/zoom,y=(area.scrollTop+area.clientHeight/2)/zoom
+   zoom=Math.max(1,Math.min(4,zoom+.5*Number(step.dataset.scale)))
+   resize()
+   area.scrollTo(x*zoom-area.clientWidth/2,y*zoom-area.clientHeight/2)
+  }
+  resize()
+  dialog.showModal()
+  return
+ }
+ if(d.sline)streetCode=d.sline
+ if(d.stype)streetKind=d.stype
+ if(d.night)streetNight=!streetNight
+ const attr=d.sline?'sline':d.stype?'stype':'night'
+ render()
+ main.querySelector('[data-'+attr+'="'+d[attr]+'"]')?.focus({preventScroll:true})
 }
 
 // Estudos visuais em unidades de desenho, sem escala industrial.
@@ -16170,7 +16305,7 @@ function render(){
  const inBags=view==='sacolas/lab'
  if(inBags)view='sacolas'
  if(view==='pb'){view='paletas';filter='Z'}
- if(!['paletas','cores','marcas','filmes','datas','cartoes','etiquetas','sacolas','calendario','acervo','favoritas'].includes(view))view='paletas'
+ if(!['paletas','cores','marcas','filmes','datas','cartoes','etiquetas','sacolas','fachadas','calendario','acervo','favoritas'].includes(view))view='paletas'
  for(const b of document.querySelectorAll('nav a')){if(b.hash==='#'+(identityOpen?'identidade':view==='calendario'?'datas':view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
  favoriteCount()
  let out=''
@@ -16178,6 +16313,7 @@ function render(){
  if(editing){if(brand())currentCard='R'+brand();out=editorPage()}
  else if(view==='cartoes')out=printGallery()
  else if(view==='etiquetas')out=tagView()
+ else if(view==='fachadas')out=streetView()
  else if(view==='sacolas')out=inBags?bagLab():bagView()
 
 
@@ -16236,6 +16372,7 @@ function openArt(k,a){
 main.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
+ if(d.sline||d.stype||d.night||d.largeSign){streetAction(b);return}
  if(d.custombag){bagCode=d.custombag;location.hash='sacolas/lab';return}
  if(d.bstep){
   const list=$('bagJump')?Object.keys(bags):bagKeys
