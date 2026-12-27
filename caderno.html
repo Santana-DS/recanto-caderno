@@ -204,6 +204,23 @@ body:has(#cinema[open]){overflow:hidden}
  #modelPreview+.printGrid h3{font-size:16px;margin-bottom:6px}
  #modelPreview+.printGrid .printFace button{margin:auto;max-width:max(205px,calc((100dvh - 171px)*1.8))}
 }
+.pnDesk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(16px,3vw,56px);align-items:start;margin-top:22px}
+.pnDesk article{position:sticky;top:125px;min-width:0}
+.pnDesk .streetOpen img{height:clamp(260px,50vh,620px);object-fit:contain}
+.pnDesk .pills{margin:6px 0;flex-wrap:wrap}
+.pnDesk .pills button{font-size:14px;padding:7px 10px}
+.pnControls,.pnPair,.pnDimensions{display:grid;gap:12px;min-width:0}
+.pnPair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.pnDimensions{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.pnControls fieldset{min-width:0;display:grid;gap:10px;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fffcf6}
+.pnControls legend,.pnPrint h3{font:23px Georgia,serif;color:var(--wine)}
+.pnControls label,.pnPrint label{display:block;font-size:14px;min-width:0}
+.pnControls select,.pnControls input,.pnPrint input{display:block;width:100%;max-width:none;min-width:0;margin:4px 0 0;accent-color:var(--wine);height:38px}
+.pnControls select,.pnControls input[type=color],.pnPrint input{border:1px solid #cdb9a7;background:white;color:var(--ink);border-radius:7px;padding:6px;font-size:16px}
+.pnControls output{float:right;color:var(--wine)}
+.pnPrint{margin:30px 0;border-top:1px solid var(--line);padding-top:20px}
+.pnPrint .tools{margin:18px 0}
+@media(max-width:900px){.pnDesk{grid-template-columns:1fr}.pnDesk article{position:static}.pnDimensions{grid-template-columns:1fr 1fr}.backdrop .pnDesk .streetOpen img{height:43vh}.pnControls fieldset{padding:8px}.pnControls legend{font-size:18px}.pnControls select{font-size:15px}.pnDesk .streetLine{justify-content:center}}
 .bpTune{margin:14px 0;border-block:1px solid var(--line);padding:12px 0}
 .bpTune label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:14px;gap:1px 10px;margin-bottom:7px}
 .bpTune output{font-variant-numeric:tabular-nums;color:var(--wine)}
@@ -1493,7 +1510,7 @@ function validPrint(p,isTag){
 }
 function validatePick(a){
  checkBook(a&&Object.hasOwn(sections,a.type)&&[1,2,3].includes(a.i))
- if(a.type==='backdrop')checkBook(a.i===2&&typeof a.code==='string'&&Object.hasOwn(backdropLines,a.code)&&typeof a.tone==='string'&&Object.hasOwn(backdropInks,a.tone)&&validBackdrop(a.code,a.settings))
+ if(a.type==='backdrop')checkBook(a.i===2&&typeof a.code==='string'&&Object.hasOwn(backdropLines,a.code)&&typeof a.tone==='string'&&Object.hasOwn(backdropInks,a.tone)&&validBackdrop(a.code,a.settings)&&validPanelSize(a.format))
  if(a.type==='street')checkBook(typeof a.code==='string'&&Object.hasOwn(streetSeries,a.code)&&typeof a.kind==='string'&&Object.hasOwn(streetTypes,a.kind)&&validStreet(a))
  if(a.type==='bag')checkBook((a.paperMode===undefined||['design','eco'].includes(a.paperMode))&&(a.paperGroup===undefined||(typeof a.paperGroup==='string'&&Object.hasOwn(bagStock,a.paperGroup)))&&a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle)&&(a.spec===undefined||validBag(a.spec)))
  if(a.type==='art')checkBook(typeof a.code==='string'&&db.ids.includes(a.code)&&digit(a.code)===a.i)
@@ -1578,7 +1595,7 @@ function togglePick(token){
 }
 function shortName(a){
  const p=a.p,k='R'+a.i
- if(a.type==='backdrop')return backdropLines[a.code][0]+' · '+backdropInks[a.tone][0]+(a.settings?' · '+(a.settings.cols?a.settings.cols+' por linha · ':'')+'contraste '+a.settings.contrast+'% · marca '+a.settings.logo+'%':'')
+ if(a.type==='backdrop')return (a.code==='J'?'Xadrez':backdropLines[a.code][0])+' · '+backdropInks[a.tone][0]+(a.format?' · '+a.format.w+' × '+a.format.h+' cm':'')+(a.settings?.first?' · '+panelElements[a.settings.first]+' / '+panelElements[a.settings.second]:'')
  if(a.type==='street')return streetTypes[a.kind]+' · '+a.code+a.i+' · '+streetSeries[a.code][0]+' · '+streetColors[a.color||'base']
  if(a.type==='bag')return a.code+' · '+bags[a.code][0]+' · '+(a.spec?bagDesc(a.code,a.spec):bagAngles[a.angle])
  if(a.type==='art')return label(a.code)+' · '+(groups[family(a.code)]||'Estudo')
@@ -1596,7 +1613,7 @@ function soundPreload(){
 function pickPreview(a){
  const k='R'+a.i,p=a.p
  const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
- if(a.type==='backdrop')return pic(backdropArt(a.code,a.tone,'off',false,a.settings))
+ if(a.type==='backdrop')return pic(backdropArt(a.code,a.tone,'off',false,a.settings,a.format))
  if(a.type==='street')return pic(streetArt(a.i,a.code,a.kind,a.color||'base',a.fields||{}))
  if(a.type==='bag')return pic(a.spec?bagFace(a.code,a.spec,'front'):bagSVG(a.code,a.angle))
  if(a.type==='art')return art(a.code,'original')
@@ -1625,7 +1642,7 @@ function recall(a){
  const k='R'+a.i
  $('brand').value=a.i
  let route='cores'
- if(a.type==='backdrop'){bpDrafts[a.code]={...(a.settings||bpDefaults(a.code))};bpTone=a.tone;bpCrop=false;bpHair='off';route='backdrop';setTimeout(()=>$('fundo-'+a.code)?.scrollIntoView({block:'center'}),80)}
+ if(a.type==='backdrop'){openPanelPick(a);route='backdrop'}
  if(a.type==='street'){streetCode=a.code;streetKind=a.kind;streetColor=a.color||'base';streetDraft[a.i]={...streetDraft[a.i],...(a.kind==='flag'?{title:'',sub:'',cta:''}:{enabled:false,phone:'',ig:'',info:''}),...a.fields};route='fachadas'}
  if(a.type==='bag'){
   paperGroup=a.paperGroup||'base';bagCode=a.code
@@ -1725,11 +1742,18 @@ const backdropLines={
  J:['Noite de cobre','Xadrez com medalhão','A marca completa alterna com o perfil emoldurado. Estrelas de cobre marcam os encontros dos quadrados.'],
  G:['Tabuleiro','Xadrez clássico','Nome e símbolo se alternam em quadrados de alto contraste, como nos painéis de eventos.'],
  H:['Tom sobre tom','Xadrez suave','Uma diferença sutil de cor separa os quadrados e deixa o cabelo em primeiro plano.'],
- I:['Vichy','Xadrez retrô','Faixas translúcidas se cruzam como fios de tecido. Uma única assinatura ocupa a cartela no alto.'],
+ I:['Vichy','Xadrez retrô','Faixas translúcidas se cruzam como fios de tecido. O nome se repete em quadrados alternados.'],
  F:['Jardim em série','Art Nouveau + institucional','As assinaturas se repetem entre as flores e o cabelo. O nome no alto continua visível no recorte vertical.'],
  A:['Assinatura em série','Institucional','A marca se repete em linhas alternadas. Observe quantas assinaturas ficam visíveis ao fotografar de perto.'],
 }
 const backdropInks={
+ inkGold:['Ônix e ouro','#151514','#fff5e3','#deb25b','#756447'],
+ plum:['Ameixa e rosa','#462135','#ffeade','#f493a3','#95576b'],
+ lagoon:['Lagoa','#d2f4eb','#093c50','#b4583a','#91bbb9'],
+ ivory:['Marfim e café','#fff8eb','#452b26','#b05229','#c6aa91'],
+ clay:['Argila','#6e3024','#fff1d2','#edb270','#a86145'],
+ violet:['Lavanda','#e9e2fd','#392858','#92447f','#b6a5d8'],
+ steel:['Aço e prata','#233540','#f6f8f8','#a4c8da','#567486'],
  linen:['Linho','#f4ecdf','#164e42','#ad542d','#d7ba91'],
  blush:['Pétala','#f8e6e1','#613345','#a5444a','#dfb8ab'],
  sage:['Sálvia','#ccdbcf','#123d37','#80512d','#91aa96'],
@@ -1738,72 +1762,68 @@ const backdropInks={
 }
 const backdropHair={off:'Só painel',dark:'Cabelo escuro',gold:'Cabelo claro',red:'Acobreado'}
 let bpTone='night',bpHair='off',bpCrop=false
+const panelModels={J:'Xadrez',A:'Assinatura em série',F:'Jardim em série'}
+const panelElements={full:'Marca completa',name:'Só nome',icon:'Só símbolo',initial:'Inicial Í',empty:'Sem marca'}
+const panelPaint={duo:'Duas cores',mono:'Monocromático',accent:'Só destaque'}
+const panelShapes={none:'Sem contorno',medal:'Medalhão',ring:'Círculo duplo',arch:'Arco',frame:'Moldura chanfrada',petal:'Quatro pétalas',diamond:'Losango curvo'}
+const panelNodes={star:'Estrela',gem:'Diamante',pearl:'Pérola',off:'Sem ligação'}
+const panelPresets={J:'Noite de cobre',G:'Tabuleiro',H:'Tom sobre tom',I:'Vichy'}
+let panelKey='J'
 const bpDrafts={}
 function bpDefaults(k){
- return {cols:k==='I'?18:'GHJ'.includes(k)?5:0,contrast:({G:100,H:10.5,I:12,J:91,F:42,A:100})[k],logo:100}
+ const base={cols:k==='I'?18:'GHJ'.includes(k)?5:0,contrast:({G:100,H:10.5,I:12,J:91,F:42,A:100})[k],logo:100}
+ if(k!=='J')return base
+ return {...base,texture:'check',node:'star',accent:'',first:'full',second:'icon',firstZoom:100,secondZoom:100,firstFrame:'none',secondFrame:'medal',firstPaint:'duo',secondPaint:'duo'}
 }
+function panelPreset(key,v={}){
+ const x=bpDefaults('J')
+ if(key==='G'||key==='H')Object.assign(x,{first:key==='G'?'name':'full',secondPaint:'mono',secondFrame:'none',node:'off',contrast:key==='G'?100:10.5})
+ if(key==='I')Object.assign(x,{texture:'weave',cols:6,contrast:23,second:'empty',secondFrame:'none',first:'name',node:'off'})
+ if(v.cols)x.cols=key==='I'?Math.min(12,Math.max(3,Math.round(v.cols/3))):v.cols
+ if(v.contrast!==undefined)x.contrast=v.contrast
+ if(v.logo)x.firstZoom=x.secondZoom=Math.min(115,v.logo)
+ return x
+}
+function bpSettings(k){return bpDrafts[k]??=bpDefaults(k)}
 function bpLimits(k){
  const limits={contrast:[0,100,.5],logo:[55,({A:108,F:110,I:120})[k]||115,1]}
- if('GHJ'.includes(k))limits.cols=[3,9,1]
+ if('GHJ'.includes(k))limits.cols=[3,k==='J'?12:9,1]
  if(k==='I')limits.cols=[8,30,1]
  return limits
 }
 function validBackdrop(k,v){
  if(v===undefined)return true
+ if(!v||typeof v!=='object'||Array.isArray(v))return false
  const limits=bpLimits(k)
- return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===3&&
-  (limits.cols||v.cols===0)&&Object.entries(limits).every(([key,[lo,hi,step]])=>Number.isFinite(v[key])&&v[key]>=lo&&v[key]<=hi&&Number.isInteger(v[key]/step))
+ if(!((limits.cols||v.cols===0)&&Object.entries(limits).every(([key,[lo,hi,step]])=>Number.isFinite(v[key])&&v[key]>=lo&&v[key]<=hi&&Number.isInteger(v[key]/step))))return false
+ if(Object.keys(v).length===3)return true
+ if(k!=='J'||Object.keys(v).length!==Object.keys(bpDefaults(k)).length)return false
+ const ok=(set,key)=>typeof key==='string'&&Object.hasOwn(set,key)
+ return ['check','weave'].includes(v.texture)&&ok(panelNodes,v.node)&&typeof v.accent==='string'&&/^(#[0-9a-f]{6})?$/i.test(v.accent)&&['first','second'].every(p=>ok(panelElements,v[p])&&ok(panelPaint,v[p+'Paint'])&&ok(panelShapes,v[p+'Frame'])&&Number.isInteger(v[p+'Zoom'])&&v[p+'Zoom']>=35&&v[p+'Zoom']<=115)
 }
-function bpSettings(k){return bpDrafts[k]??=bpDefaults(k)}
-function bpConfig(k){
- const v=bpSettings(k),d=bpDefaults(k)
- return Object.keys(d).some(key=>v[key]!==d[key])?{settings:{...v}}:{}
+function bpConfig(k){return {settings:{...bpSettings(k)},format:{...panelFormat}}}
+function openPanelPick(a){
+ const k=panelKey=['G','H','I'].includes(a.code)?'J':a.code
+ bpDrafts[k]=k==='J'&&!a.settings?.first?panelPreset(a.code,a.settings):{...(a.settings||bpDefaults(k))}
+ bpTone=a.tone;bpCrop=false;bpHair='off'
+ Object.assign(panelFormat,a.format||panelInitial)
 }
-function bpCaption(k,key,v){
- if(key==='cols')return v+' por linha'
- return v.toLocaleString('pt-BR')+'%'
+function panelCell(v,p,fg,accent,icon,title){
+ const shape=v[p+'Frame'],paint=v[p+'Paint']
+ const outline={
+ none:'',
+ medal:'M90 14Q159 17 165 90Q159 163 90 166Q21 163 15 90Q21 17 90 14ZM37 47Q90 4 143 47M37 133Q90 176 143 133',
+ ring:'M90 14a76 76 0 1 0 .01 0ZM90 19a71 71 0 1 0 .01 0Z',
+ arch:'M19 161V85A71 71 0 0 1 161 85V161ZM26 151H154',
+ frame:'M34 19H146L161 34V146L146 161H34L19 146V34ZM37 25H143L155 37V143L143 155H37L25 143V37Z',
+ petal:'M47 47C47 1 133 1 133 47C179 47 179 133 133 133C133 179 47 179 47 133C1 133 1 47 47 47Z',
+ diamond:'M90 7Q119 61 173 90Q119 119 90 173Q61 119 7 90Q61 61 90 7Z'
+ }[shape]
+ const size=({none:1,medal:.7,ring:.68,arch:.69,frame:.75,petal:.61,diamond:.48})[shape]*v[p+'Zoom']/100
+ const art={full:icon(40,41,100)+title(16,96,148),name:title(14,69,152),icon:icon(25,57,130),initial:'<path fill="#035440" d="M64 55Q90 59 116 55V59C96 60 98 67 98 86V110C98 126 99 130 116 132V136Q90 132 64 136V132C82 130 82 125 82 110V82C82 65 82 61 64 59Z"/><path fill="#ce672c" d="M84 49Q86 33 108 30Q106 44 84 49ZM58 97Q74 96 76 81Q79 101 58 97ZM122 94Q106 95 104 110Q101 90 122 94Z"/>',empty:''}[v[p]]
+ const colored=art.replace(/#[0-9a-f]{6}/ig,c=>paint==='accent'?accent:paint==='mono'?fg:c.toLowerCase()==='#035440'?fg:accent)
+ return (outline?`<path d="${outline}" fill="none" stroke="${fg}" stroke-width="1.8" stroke-linejoin="round"/>`:'')+`<g transform="translate(90 90) scale(${size}) translate(-90 -90)">${colored}</g>`
 }
-function bpSliders(k){
- const limits=bpLimits(k),v=bpSettings(k)
- const titles={cols:'Quadrados',contrast:k==='F'?'Contraste lateral':k==='A'?'Contraste da marca':'Contraste do fundo',logo:'Tamanho da marca'}
- return `<div class="bpTune">${['cols','contrast','logo'].filter(key=>limits[key]).map(key=>{
-  const [lo,hi,step]=limits[key]
-  return `<label>${titles[key]}<output>${bpCaption(k,key,v[key])}</output><input type="range" data-bp="${key}" min="${lo}" max="${hi}" step="${step}" value="${v[key]}"></label>`
- }).join('')}<button class="small" data-bpreset="${k}">Restaurar ajustes</button></div>`
-}
-function bindBackdrops(){
- for(const card of main.querySelectorAll('.bpTune')){
-  const reset=card.querySelector('button'),k=reset.dataset.bpreset
-  const article=card.closest('article'),open=article.querySelector('.streetOpen'),link=article.querySelector('a[download]')
-  const redraw=()=>{
-   const old=new Set([link.href,open.dataset.largeSign])
-   const art=seasonalUrl(backdropArt(k,bpTone,'off',false,bpSettings(k)))
-   const preview=bpHair==='off'&&!bpCrop?art:seasonalUrl(backdropArt(k,bpTone,bpHair,bpCrop,bpSettings(k)))
-   link.href=art
-   open.dataset.largeSign=preview
-   open.querySelector('img').src=preview
-   movieUrls=movieUrls.filter(url=>!old.has(url))
-   for(const url of old)URL.revokeObjectURL(url)
-   updateMarks()
-  }
-  const sync=input=>{
-   const key=input.dataset.bp
-   const caption=bpCaption(k,key,+input.value)
-   input.setAttribute('aria-valuetext',caption)
-   input.parentElement.querySelector('output').value=caption
-  }
-  for(const input of card.querySelectorAll('input')){
-   sync(input)
-   input.oninput=()=>{bpSettings(k)[input.dataset.bp]=+input.value;sync(input);redraw()}
-  }
-  reset.onclick=()=>{
-   bpDrafts[k]=bpDefaults(k)
-   for(const input of card.querySelectorAll('input')){input.value=bpSettings(k)[input.dataset.bp];sync(input)}
-   redraw()
-  }
- }
-}
-
 function backdropFigure(t){
  const [base,mid,light]={dark:['#1b1318','#49302c','#92674e'],gold:['#795335','#dbb279','#fff0bf'],red:['#43191a','#9e4025','#f99c58']}[t]
  const locks=Array.from({length:42},(_,i)=>{
@@ -1813,7 +1833,8 @@ function backdropFigure(t){
  const hair="M449 340C327 339 289 429 294 534C302 631 250 679 273 778Q286 835 263 870Q301 851 304 791Q319 902 382 937L363 883Q410 969 495 959L473 938Q530 930 564 864L552 905Q612 854 605 766Q612 830 635 851Q617 805 631 740C647 663 606 625 610 511C614 414 557 337 449 340Z"
  return `<defs><linearGradient id="cape"><stop stop-color="#413c40"/><stop offset=".55" stop-color="#24232a"/><stop offset="1" stop-color="#48434a"/></linearGradient><linearGradient id="locks" x2=".91" y2=".2"><stop stop-color="${base}"/><stop offset=".4" stop-color="${mid}"/><stop offset=".64" stop-color="${light}"/><stop offset="1" stop-color="${base}"/></linearGradient><clipPath id="silhouette"><path d="${hair}"/></clipPath></defs><path fill="url(#cape)" d="M102 1100Q114 793 198 750Q449 600 702 750Q788 793 798 1100"/><path d="${hair}" fill="url(#locks)"/><g clip-path="url(#silhouette)">${locks}</g>`
 }
-function backdropArt(code,tone,hair='off',crop=false,options=bpDefaults(code)){
+function backdropArt(code,tone,hair='off',crop=false,options=bpDefaults(code),fmt=null){
+ const height=fmt?900*fmt.h/fmt.w:1100
  const [,paper,ink,copper,soft]=backdropInks[tone]
  const mark=(part,x,y,w,h,color=ink)=>data['R2-'+part].replace(/width="\d+" height="\d+"/,`x="${x}" y="${y}" width="${w}" height="${h}"`).replace(/ id="[^"]*"/g,'').replace(/#[0-9a-f]{6}/ig,v=>v.toLowerCase()==='#035440'?color:copper)
  const title=(x,y,w)=>mark('nome',x,y,w,w*.27)
@@ -1823,28 +1844,25 @@ function backdropArt(code,tone,hair='off',crop=false,options=bpDefaults(code)){
  const scaleAt=(x,y,part)=>zoom===1?part:`<g transform="translate(${x} ${y}) scale(${zoom}) translate(${-x} ${-y})">${part}</g>`
  let art=''
  if('GHJ'.includes(code)){
-  const rich=code==='J',bold=code==='G'
-  const color=opacity>=.55?paper:ink
-  const solid=(part,fill)=>part.replace(/#[a-f0-9]{6}/gi,fill)
-  const medallion=`<g fill="none" stroke="${color}" opacity=".8" stroke-width="1.5"><path d="M90 18Q156 21 163 90Q156 159 90 162Q24 159 17 90Q24 21 90 18Z"/><path d="M37 48Q90 5 143 48M37 132Q90 175 143 132"/></g>`+solid(icon(34,61,112),color)
-  const light=solid(icon(30,60,120),color)
-  const seal=icon(41,45,98)+title(16,99,148)
-  const motif=rich?medallion:bold?light:'<g opacity=".65">'+solid(icon(41,65,98),color)+'</g>'
-  const word=bold?title(14,69,152):seal
-  const cols=options.cols,side=900/cols,rows=Math.round(1100/side),pad=(1100-side*rows)/2
-  art=`<defs><g id="motif">${scaleAt(90,90,motif)}</g><g id="word">${scaleAt(90,90,word)}</g></defs>`
-  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-   const alt=(row+col)%2,y=pad+row*side
-   art+=`<g transform="translate(${col*side} ${y})">`
-   const bleed=Math.max(0,pad)
-   if(alt)art+=`<rect y="${row===0?-bleed:0}" width="${side}" height="${side+(row===0||row===rows-1?bleed:0)}" fill="${ink}" opacity="${opacity}"/>`
-   art+=`<use href="#${alt?'motif':'word'}" transform="scale(${side/180})"/></g>`
+  const v=options.first?options:panelPreset(code,options)
+  const accent=v.accent||copper
+  const raw=(part,x,y,w,h)=>data['R2-'+part].replace(/width="\d+" height="\d+"/,`x="${x}" y="${y}" width="${w}" height="${h}"`).replace(/ id="[^"]*"/g,'')
+  const cell=(key,color)=>panelCell(v,key,color,accent,(x,y,w)=>raw('simbolo',x,y,w,w*.505),(x,y,w)=>raw('nome',x,y,w,w*.27))
+  const cols=v.cols,side=900/cols,rows=Math.max(1,Math.ceil(height/side-1e-9)),pad=(height-side*rows)/2
+  const weave=v.texture==='weave',secondInk=opacity>=.55?paper:ink
+  const box=fill=>weave?`<path d="M0 0H90V180H0ZM90 0H180V90H90Z" fill="${fill}" opacity="${opacity*.26}"/>`:''
+  art=`<defs><g id="first">${cell('first',ink)}</g><g id="second">${cell('second',secondInk)}</g></defs>`
+  for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+   const alt=(r+col)%2,edge=r===0||r===rows-1
+   const top=r===0?0:pad+r*side,bottom=r===rows-1?height:pad+(r+1)*side
+   const x=col*side,scale=side/180
+   if(alt)art+=`<rect x="${x}" y="${top}" width="${side}" height="${bottom-top}" fill="${ink}" opacity="${opacity}"/>`
+   if(weave)art+=`<g transform="translate(${x} ${top}) scale(${scale} ${(bottom-top)/180})">${box(alt?paper:ink)}</g>`
+   const f=scale*(edge?Math.min(1,(bottom-top)/side):1)
+   art+=`<use href="#${alt?'second':'first'}" transform="translate(${x+side/2} ${(top+bottom)/2}) scale(${f}) translate(-90 -90)"/>`
   }
-  if(rich){
-   art+='<g fill="'+copper+'">'
-   for(let y=1;y<rows;y++)for(let x=1;x<cols;x++)art+=`<path transform="translate(${x*side} ${pad+y*side}) scale(${side/180})" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10"/>`
-   art+='</g>'
-  }
+  const join={star:'M0-12Q1-1 11 0Q1 1 0 12Q-1 1-11 0Q-1-1 0-12',gem:'M0-10L7 0L0 10L-7 0Z',pearl:'M0-6a6 6 0 1 0 .01 0Z'}[v.node]
+  if(join)for(let r=1;r<rows;r++)for(let x=1;x<cols;x++)art+=`<path fill="${accent}" transform="translate(${x*side} ${pad+r*side}) scale(${side/180})" d="${join}"/>`
  }else if(code==='I'){
   art=`<defs><pattern id="vichy" patternTransform="scale(${18/options.cols})" patternUnits="userSpaceOnUse" width="100" height="100" x="25" y="25">
   <path d="M0 0H50V100H0Z" fill="${ink}" opacity="${opacity}"/>
@@ -1880,34 +1898,169 @@ function backdropArt(code,tone,hair='off',crop=false,options=bpDefaults(code)){
      scaleAt(450,172,icon(345,68,210)+title(278,183,344))+'<g opacity="'+opacity+'">'+repeat+'</g>'
   }
  }
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${crop?'141 0 618.75 1100':'0 0 900 1100'}" width="${crop?619:900}" height="1100"><rect width="900" height="1100" fill="${paper}"/>${art}${hair==='off'?'':backdropFigure(hair)}</svg>`
+ const grid='GHJ'.includes(code)
+ const factor=grid?1:Math.min(1,height/1100)
+ if(!grid)art=`<g transform="translate(${450*(1-factor)} ${(height-1100*factor)/2}) scale(${factor})">${art}</g>`
+ const viewW=crop?Math.min(900,height*9/16):900
+ const viewH=crop?Math.min(height,900*16/9):height
+ const w=fmt&&!crop?Math.round(fmt.w*10)+'mm':viewW
+ const h=fmt&&!crop?Math.round(fmt.h*10)+'mm':viewH
+ const photoScale=Math.min(viewH/1100,viewW/600)
+ const figure=hair==='off'?'':`<g transform="translate(${450*(1-photoScale)} ${(height+viewH)/2-1100*photoScale}) scale(${photoScale})">${backdropFigure(hair)}</g>`
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(900-viewW)/2} ${(height-viewH)/2} ${viewW} ${viewH}" width="${w}" height="${h}"><rect width="900" height="${height}" fill="${paper}"/>${art}${figure}</svg>`
+}
+const panelInitial={w:180,h:220,safe:5}
+const panelFormat={...panelInitial}
+const panelOrder={qty:1,material:'Solicitar sugestão de material fosco',finish:'Definir com a gráfica',notes:'',deadline:''}
+function validPanelSize(v){
+ return v===undefined||!!v&&Object.keys(v).length===3&&['w','h','safe'].every(key=>Number.isFinite(v[key])&&v[key]*10===Math.round(v[key]*10)&&v[key]>=(key==='safe'?0:30)&&v[key]<=(key==='safe'?50:1000))&&v.safe*2<Math.min(v.w,v.h)&&Math.max(v.w/v.h,v.h/v.w)<=5
+}
+function panelChoice(key,title,list,value){
+ return `<label>${title}<select data-panel="${key}">${Object.entries(list).map(([k,t])=>`<option value="${k}" ${value===k?'selected':''}>${t}</option>`).join('')}</select></label>`
+}
+function panelRange(key,title,range,v){
+ const [min,max,step]=range
+ return `<label class="pnRange">${title}<output>${v}${key==='cols'?'':'%'}</output><input type="range" data-panel="${key}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`
+}
+function panelControls(){
+ const k=panelKey,v=bpSettings(k),limits=bpLimits(k)
+ const tile=(p,n)=>`<fieldset><legend>Quadrado ${n}</legend>
+ ${panelChoice(p,'Elemento',panelElements,v[p])}
+ ${panelRange(p+'Zoom','Zoom',[35,115,1],v[p+'Zoom'])}
+ ${panelChoice(p+'Paint','Cor da marca',panelPaint,v[p+'Paint'])}
+ ${panelChoice(p+'Frame','Contorno',panelShapes,v[p+'Frame'])}</fieldset>`
+ return `<div class="pnControls">
+ ${k==='J'?`<label>Partir de um modelo <select id="pnStart"><option value="">Escolher configuração</option>${Object.entries(panelPresets).map(([id,name])=>`<option value="${id}">${id} · ${name}</option>`).join('')}</select></label>
+ <div class="pnPair">${panelRange('cols','Quadrados por linha',limits.cols,v.cols)}${panelRange('contrast','Contraste',limits.contrast,v.contrast)}</div>
+ <div class="pnPair">${tile('first',1)}${tile('second',2)}</div>
+ <div class="pnPair">${panelChoice('node','Ligação dos vértices',panelNodes,v.node)}${panelChoice('texture','Fundo',{check:'Liso',weave:'Trama Vichy'},v.texture)}</div>
+ <div class="pnPair"><label>Terceira cor<input type="color" data-panel="accent" value="${v.accent||backdropInks[bpTone][3]}"></label><button id="pnAuto">Usar destaque da paleta</button></div>`:
+ panelRange('logo','Tamanho da marca',limits.logo,v.logo)+panelRange('contrast',k==='F'?'Contraste lateral':'Contraste da marca',limits.contrast,v.contrast)}
+ <button id="pnReset">Restaurar modelo</button></div>`
+}
+function panelField(key,title,value,type='text',extra=''){
+ return `<label>${title}<input data-prod="${key}" type="${type}" value="${escapeText(String(value))}" ${extra}></label>`
+}
+function panelProduction(){
+ const o=panelOrder
+ return `<section id="pnPrint" class="pnPrint"><h3>Produção gráfica</h3>
+ <div class="pnDimensions">${['w','h','safe'].map((key,j)=>panelField(key,['Largura (cm)','Altura (cm)','Recuo de segurança (cm)'][j],panelFormat[key],'number','required min="'+(j===2?0:30)+'" max="'+(j===2?50:1000)+'" step="0.1"')).join('')}${panelField('qty','Quantidade',o.qty,'number','required min="1" max="100000" step="1"')}</div>
+ <p id="pnSize" role="status"></p>
+ <div class="pnPair">${panelField('material','Material',o.material,'text','maxlength="80"')}${panelField('finish','Acabamento e fixação',o.finish,'text','maxlength="90"')}${panelField('deadline','Prazo desejado',o.deadline,'text','maxlength="42"')}${panelField('notes','Observações',o.notes,'text','maxlength="200"')}</div>
+ <div class="tools"><button class="primary" id="pnZip">Baixar pacote ZIP</button><button id="pnPDF">Baixar ficha PDF</button><a id="pnGuide" download="Isis-guia.svg">Guia SVG ↓</a></div>
+ <small>O pacote inclui ficha ilustrada, pedido em texto, arte SVG na medida final e guia separado. Medidas iniciais sugeridas. Confirme a parede, o material, as emendas, a fixação e a sangria com a gráfica antes de produzir.</small><p id="pnMsg" role="status"></p></section>`
 }
 function backdropView(){
- const tones=Object.entries(backdropInks).map(([k,[title,paper,ink]])=>`<button data-btone="${k}" aria-pressed="${bpTone===k}"><i style="background:linear-gradient(110deg,${paper} 54%,${ink} 54%)"></i>${title}</button>`).join('')
- const tiles=keys=>keys.map(key=>{
-  const [title,label,desc]=backdropLines[key]
-  const svg=seasonalUrl(backdropArt(key,bpTone,'off',false,bpSettings(key)))
-  const url=bpHair==='off'&&!bpCrop?svg:seasonalUrl(backdropArt(key,bpTone,bpHair,bpCrop,bpSettings(key)))
-  return `<article id="fundo-${key}"><small>${key}　/　${label}</small><h3>${title}</h3>
-  <button class="streetOpen" data-large-sign="${url}" aria-label="Ampliar ${title}"><img alt="Painel ${title}" src="${url}"></button>
-  ${bpSliders(key)}<div class="streetLine">${mark('backdrop:2:'+key)}<a href="${svg}" download="Estudio-Isis-${key}-${bpTone}.svg">Baixar painel SVG ↓</a></div>
-  <p>${desc}</p></article>`
- }).join('')
- return `<section class="street backdrop"><small>ESTÚDIO ÍSIS　 /　 FOTOGRAFIA</small><h2>Fundos para fotografar cabelos</h2>
+ const tones=Object.entries(backdropInks).map(([k,[title,paper,ink,copper]])=>`<button data-btone="${k}" aria-pressed="${bpTone===k}"><i style="background:linear-gradient(110deg,${paper} 42%,${copper} 42% 58%,${ink} 58%)"></i>${title}</button>`).join('')
+ return `<section class="street backdrop"><small>ESTÚDIO ÍSIS　 /　 FOTOGRAFIA</small><h2>Backdrops</h2>
+ <div class="pills">${buttons(panelModels,panelKey,'bmodel')}</div>
  <div class="streetTones">${tones}</div>
- <div class="streetBar"><div class="pills">${buttons(backdropHair,bpHair,'bhair')}</div><div class="pills">${buttons({full:'Painel inteiro',story:'Recorte 9:16'},bpCrop?'story':'full','bcrop')}</div></div>
- <p class="muted">Ajuste cada painel separadamente. Menos quadrados por linha deixam o xadrez maior. Salve uma favorita para guardar os ajustes. O SVG contém apenas o painel inteiro. O recorte simula uma foto vertical.</p>
- <div class="streetGrid">${tiles(['G','J','H'])}</div>
- <h3>Vichy e assinaturas</h3><div class="streetGrid">${tiles(['I','A','F'])}</div><p class="muted">Estudos sem escala. Antes de imprimir, meça a parede e teste uma amostra fosca sob a luz usada nas fotos.</p>
- ${streetDialogMarkup()}</section>`
+ <div class="pnDesk"><article id="fundo-${panelKey}"><button class="streetOpen" data-large-sign="" aria-label="Ampliar painel"><img alt="Prévia do painel ${panelModels[panelKey]}"></button>
+ <div class="streetLine">${mark('backdrop:2:'+panelKey)}<a id="pnSVG" download="Isis-painel.svg">Baixar arte SVG ↓</a><button id="pnJump">Produção gráfica ↓</button></div>
+ <div class="pills">${buttons(backdropHair,bpHair,'bhair')}</div><div class="pills">${buttons({full:'Painel inteiro',story:'Recorte 9:16'},bpCrop?'story':'full','bcrop')}</div>
+ <small id="pnHint"></small></article>${panelControls()}</div>
+ ${panelProduction()}${streetDialogMarkup()}</section>`
 }
 function backdropAction(d){
- if(d.btone)bpTone=d.btone
+ if(d.bmodel)panelKey=d.bmodel
+ if(d.btone){bpTone=d.btone;if(panelKey==='J')bpSettings('J').accent=''}
  if(d.bhair)bpHair=d.bhair
  if(d.bcrop)bpCrop=d.bcrop==='story'
  render()
- const key=d.btone?'btone':d.bhair?'bhair':'bcrop'
+ const key=d.bmodel?'bmodel':d.btone?'btone':d.bhair?'bhair':'bcrop'
  main.querySelector('[data-'+key+'="'+d[key]+'"]')?.focus({preventScroll:true})
+}
+function panelGuide(svg,fmt){
+ const height=900*fmt.h/fmt.w,m=900*fmt.safe/fmt.w
+ return svg.replace(/<\/svg>$/, `<g id="guia-nao-imprimir" fill="none" stroke-width="2"><rect x="1" y="1" width="898" height="${height-2}" stroke="#cf2654"/><rect x="${m}" y="${m}" width="${900-2*m}" height="${height-2*m}" stroke="#089c94" stroke-dasharray="9 6"/></g></svg>`)
+}
+function panelReport(k,tone,v,fmt,o){
+ const art=backdropArt(k,tone,'off',false,v,fmt),guide=panelGuide(art,fmt)
+ const files=['01-ficha.pdf','02-pedido.txt','03-painel.svg','04-guia.svg']
+ const stamp=new Date().toLocaleDateString('pt-BR'),brand='Estúdio Ísis',amount=o.qty+' un.',product='Backdrop fotográfico'
+ const [palette,paper,ink,copper]=backdropInks[tone]
+ const rows=[['Modelo',panelModels[k]],['Medida final',Math.round(fmt.w*10)+' × '+Math.round(fmt.h*10)+' mm (largura × altura)'],['Material',o.material||'Sugerir material fosco'],['Acabamento',o.finish||'A definir'],['Cores',palette+' · RGB '+[paper,ink,v.accent||copper].join(' / ')],['Contraste',v.contrast+'%']]
+ if(k==='J'){
+  rows.push(['Malha',v.cols+' por linha · lado '+(fmt.w*10/v.cols).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mm · '+(v.texture==='weave'?'Vichy':'Liso')],['Vértices',panelNodes[v.node]])
+  for(const [n,p] of ['first','second'].entries())rows.push(['Quadrado '+(n+1),[panelElements[v[p]],v[p+'Zoom']+'%',panelPaint[v[p+'Paint']],panelShapes[v[p+'Frame']]].join(' · ')])
+ }else rows.push(['Marca',v.logo+'%'])
+ rows.push(['Arquivo','SVG 1:1 em RGB, sem sangria. Guia separado, não imprimir.'],['Guia','Rosa = limite final. Verde = recuo de '+Math.round(fmt.safe*10)+' mm. Conferir a posição das marcas.'])
+ if(o.deadline)rows.push(['Prazo',o.deadline])
+ if(o.notes)rows.push(['Observações',o.notes])
+ const request='Cotar prova, impressão, acabamento, frete, prazo, preço unitário e total. Confirmar gabarito e emendas antes de produzir.'
+ const text=[brand,product,stamp,amount,...rows.map(r=>r.join(' · ')),request,...files,'Somente orçamento.'].join('\r\n')
+ return {stamp,brand,amount,product,files,rows,text,request,figures:[['03 · Arte final sem guias',art],['04 · Limites e recuo de segurança',guide]]}
+}
+async function panelFile(report,zip){
+ const pdf=await quotePDF(report),enc=new TextEncoder()
+ if(!zip)return new Blob([pdf],{type:'application/pdf'})
+ return zipEntries(report.files,[pdf,enc.encode(report.text),...report.figures.map(f=>enc.encode(f[1]))])
+}
+function bindBackdrops(){
+ const k=panelKey,v=bpSettings(k),open=main.querySelector('.backdrop .streetOpen')
+ const fields=[...main.querySelectorAll('[data-prod]')]
+ let urls=[]
+ function draw(){
+  const draft={...panelFormat}
+  for(const input of fields){
+   const key=input.dataset.prod
+   if(Object.hasOwn(draft,key))draft[key]=+input.value
+   else panelOrder[key]=key==='qty'?+input.value:input.value.trim()
+  }
+  const valid=validPanelSize(draft)&&fields.every(x=>x.validity.valid)
+  for(const id of ['pnZip','pnPDF'])$(id).disabled=!valid
+  for(const id of ['pnSVG','pnGuide'])$(id).hidden=!valid
+  main.querySelector('.backdrop [data-mark]').disabled=!valid
+  $('pnMsg').textContent=''
+  if(!valid){
+   $('pnSize').textContent='Confira as medidas e a quantidade. Use de 30 a 1.000 cm, proporção máxima 5:1 e recuo menor que metade do menor lado. A prévia mantém o último formato válido.'
+   return
+  }
+  Object.assign(panelFormat,draft)
+  const {w,h,safe}=draft
+  const side=(w/v.cols).toLocaleString('pt-BR',{maximumFractionDigits:2})
+  $('pnSize').textContent=w+' × '+h+' cm · área dentro do recuo '+(w-2*safe).toFixed(1)+' × '+(h-2*safe).toFixed(1)+' cm'+(k==='J'?' · quadrado de '+side+' cm. Confira os módulos nas bordas.':' · composição centralizada, sem deformar a marca.')
+  $('pnHint').textContent=w+' × '+h+' cm · '+(k==='J'?side+' cm por quadrado. ':'')+'Cabelo e recorte só aparecem na prévia.'
+  const art=backdropArt(k,bpTone,'off',false,v,draft)
+  const old=urls
+  urls=[seasonalUrl(art),seasonalUrl(panelGuide(art,draft))]
+  if(bpHair!=='off'||bpCrop)urls.push(seasonalUrl(backdropArt(k,bpTone,bpHair,bpCrop,v,draft)))
+  $('pnSVG').href=urls[0];$('pnGuide').href=urls[1]
+  open.dataset.largeSign=urls[2]||urls[0]
+  open.querySelector('img').src=open.dataset.largeSign
+  movieUrls=movieUrls.filter(u=>!old.includes(u))
+  old.forEach(u=>URL.revokeObjectURL(u))
+  updateMarks()
+ }
+ for(const el of main.querySelectorAll('[data-panel]'))el.oninput=()=>{
+  const key=el.dataset.panel
+  v[key]=el.type==='range'?+el.value:el.value
+  if(el.type==='range')el.parentElement.querySelector('output').value=el.value+(key==='cols'?'':'%')
+  draw()
+ }
+ for(const el of fields)el.oninput=draw
+ $('pnReset').onclick=()=>{bpDrafts[k]=bpDefaults(k);render()}
+ if(k==='J'){
+  $('pnStart').onchange=e=>{if(e.target.value){bpDrafts.J=panelPreset(e.target.value);render()}}
+  $('pnAuto').onclick=()=>{v.accent='';render()}
+ }
+ $('pnJump').onclick=()=>$('pnPrint').scrollIntoView({block:'center'})
+ const download=async zip=>{
+  if($('pnZip').disabled)return
+  const status=$('pnMsg')
+  try{
+   const report=panelReport(k,bpTone,v,panelFormat,panelOrder)
+   status.textContent='Preparando arquivos…'
+   const a=document.createElement('a')
+   a.download='Isis-'+k+'-'+bpTone+'-'+panelFormat.w+'x'+panelFormat.h+(zip?'.zip':'.pdf')
+   a.href=URL.createObjectURL(await panelFile(report,zip))
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   status.textContent='Arquivo gerado. Revise as medidas e a arte antes de enviar.'
+  }catch(e){status.textContent='Falha ao gerar o arquivo. '+e.message}
+ }
+ $('pnZip').onclick=()=>download(true)
+ $('pnPDF').onclick=()=>download(false)
+ draw()
 }
 
 // Estudos de rua. Coordenadas de composição, sem escala de fabricação.
@@ -16715,7 +16868,7 @@ function openArt(k,a){
 main.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
- if(d.btone||d.bhair||d.bcrop){backdropAction(d);return}
+ if(d.bmodel||d.btone||d.bhair||d.bcrop){backdropAction(d);return}
  if(d.sline||d.stype||d.night||d.largeSign||d.scolor){streetAction(b);return}
  if(d.custombag){bagCode=d.custombag;location.hash='sacolas/lab';return}
  if(d.bstep){
