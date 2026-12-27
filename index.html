@@ -1762,9 +1762,21 @@ function bindBook(view,editing){
 const monoSeries={
  A:['Laços','Curvas Art Nouveau e iniciais desenhadas à mão.'],
  B:['Herbário','Selos ovais com motivos botânicos para etiquetas e embalagens.'],
- C:['Vitrais','Traços geométricos para aplicações compactas e impressão em uma cor.']
+ C:['Vitrais','Traços geométricos para aplicações compactas e impressão em uma cor.'],
+ D:['Alta-costura','Serifas finas e hastes largas. As iniciais se cruzam em alturas diferentes, como fios num tecido.'],
+ E:['Rubricas','Letras de gesto contínuo, com voltas inspiradas no movimento de cada marca.'],
+ F:['Relicários','Iniciais em traço duplo e molduras abertas, inspiradas em pequenas joias.']
 }
 const monoTitles={
+ D1:['Cauda de seda','A perna do R se abre sobre a barra do L e termina em uma curva de tecido.'],
+ D2:['Mecha de perfil','O S de Ísis envolve o Í como uma mecha que contorna o rosto.'],
+ D3:['Passo a dois','Os dois L descem em degraus e cruzam as barras na base.'],
+ E1:['Linha de prova','O L faz uma laçada alta. A volta do R atravessa a haste como a linha pelo fundo da agulha.'],
+ E2:['Onda de salão','O í e o s se unem por uma curva baixa. O acento acompanha a inclinação da escrita.'],
+ E3:['Laço leve','Dois L cursivos formam laçadas de alturas diferentes, como asas em movimento.'],
+ F1:['Fecho de ouro','O L encaixa no R dentro de uma moldura inspirada no fecho de uma bolsa.'],
+ F2:['Pendente','A curva do S passa sob a base do Í. O acento ocupa a abertura do medalhão.'],
+ F3:['Asas de filigrana','Os dois L se encontram no centro de uma borboleta de fio duplo.'],
  A3:['Duas asas','Os dois L se cruzam como fitas. As asas retomam a borboleta de Linda & Leve.'],
  A2:['Acento em folha','A inicial Í do backdrop. Uma folha substitui o acento e dois brotos acompanham a haste.'],
  A1:['Rosa de cetim','O pé do L passa sob o R como uma fita de presente. Uma rosa fecha a composição.'],
@@ -1794,6 +1806,45 @@ function monoDrawing(code,[bg,ink,accent],paper=false){
  const oval=`<ellipse cx="120" cy="120" rx="82" ry="103" fill="none" stroke="${ink}" stroke-width="3"/>`+
  pair(line('M92 32C29 64 29 176 92 208',1.6,accent))+spark(120,208,.65)
  let art=''
+ if(code[0]==='D'){
+  const stem=fill('M0 0H66V3Q42 3 42 16V117Q42 130 66 130V133H0V130Q24 130 24 117V16Q24 3 0 3Z')
+  if(code==='D1')art=fill('M29 35H105V38Q76 38 76 54V168H109Q146 168 155 132H158L151 173H29V170Q55 170 55 153V54Q55 38 29 38Z')+
+   fill('M89 64H144C209 64 211 125 151 128C181 132 173 203 211 185Q199 204 178 196C150 186 164 130 136 130H131V147Q131 154 139 154L134 158H91V155Q111 155 111 144V80Q111 67 89 67ZM131 68V126H139C181 126 178 68 143 68Z',accent)+
+   line('M27 110C14 85 52 74 88 103S156 126 160 98',2.8,accent)
+  if(code==='D2')art=group('translate(75 63) scale(1.19 .99)',stem)+
+   fill('M109 52L134 24Q149 15 149 27Q149 33 140 36L112 54Z',accent)+
+   fill('M178 67L182 109H178C164 59 87 72 87 97C87 121 183 111 183 153C183 189 113 194 77 179L69 187H66L62 143H66C81 192 168 186 168 161C168 134 72 146 72 102C72 76 116 60 165 76L175 67Z',accent)
+  if(code==='D3'){
+   const ell=c=>fill('M0 0H76V3Q47 3 47 17V121H82Q109 121 120 89H123L117 126H0V123Q26 123 26 106V17Q26 3 0 3Z',c)
+   art=group('translate(33 37)',ell(ink))+group('translate(86 77)',ell(accent))+line('M50 188Q79 185 93 151C105 118 138 108 173 128',3)
+  }
+ }
+ if(code[0]==='E'){
+  const loop=c=>fill('M0 135C29 118 40 93 51 53C61 15 93 -13 105 3C123 28 59 90 21 94C5 96 0 86 7 79C10 76 16 78 15 83C12 100 67 80 94 32C117 -10 84 -4 70 48C57 96 38 124 0 135Z',c)
+  if(code==='E1')art=group('translate(27 32)',loop(ink))+
+   fill('M26 166C66 127 124 210 178 185C125 224 68 150 26 174C13 183 10 170 26 166Z')+
+   fill('M93 165Q115 144 133 93Q140 74 155 72Q136 133 93 165ZM132 124C185 110 213 52 172 57C131 61 82 111 110 111C95 116 90 101 112 81C195 9 246 83 145 123C179 125 162 194 219 150C182 199 163 173 154 146Q146 122 132 124Z',accent)
+  if(code==='E2')art=fill('M39 141Q68 119 86 92Q105 83 110 88C105 102 51 182 93 160Q111 150 154 95L158 97C88 202 38 182 68 124L84 99Q63 132 39 141Z')+
+   fill('M81 185C134 215 232 162 186 97C154 52 198 36 182 68C155 120 115 151 117 167C118 189 169 173 167 147C158 170 127 180 124 168C120 153 218 58 180 52C166 50 155 69 160 91C164 114 198 150 156 177C133 192 103 191 81 185Z',accent)+
+   fill('M94 73Q110 57 129 37C143 26 151 41 133 51L96 76Z',accent)
+  if(code==='E3')art=group('translate(18 35) scale(.97)',loop(ink))+
+   group('translate(92 60) scale(1 .87)',loop(accent))+
+   fill('M27 162C75 134 133 204 189 181C147 219 68 151 27 170C10 184 6 173 27 162Z')+
+   fill('M93 174C125 132 186 192 222 138C205 195 127 145 93 174Z',accent)
+ }
+ if(code[0]==='F'){
+  const wire=(d,w=6)=>line(d,w)
+  if(code==='F1')art=pair(line('M105 32H85Q83 57 49 57V172Q80 172 85 201H105M96 42Q88 62 59 66V163Q85 166 94 191',3,accent))+
+   wire('M82 80H106M94 81V157H145V145M118 170V76H141A25 25 0 0 1 141 126H118M136 126L161 160')+
+   wire('M102 82V149H110M126 117V84H140A16.5 16.5 0 0 1 140 117Z',2.5)+spark(120,32)+spark(120,202,.65)
+  if(code==='F2')art=pair(line('M93 36C15 71 37 174 110 205M88 49C38 82 50 161 106 192',3,accent))+
+   wire('M77 69H119M98 70V155M79 156H119M161 95C157 73 110 76 111 100C112 121 163 112 162 138C161 166 118 185 92 164')+
+   wire('M89 73V153M119 100C120 111 156 106 167 125M153 138C153 152 134 165 120 164',2.6)+
+   fill('M98 59Q101 34 136 21Q132 44 98 59Z',accent)+spark(120,208,.75)
+  if(code==='F3')art=pair(line('M114 108C82 20 7 32 38 97Q47 113 67 120C22 144 63 215 111 168M95 94C64 38 21 62 75 110M74 136C53 156 77 186 99 162',4,accent))+
+   pair(wire('M77 86H107M92 86V144Q93 157 109 157H115V141')+wire('M101 89V143Q101 149 107 149',2.4)+line('M120 111Q120 73 100 57',3))+
+   spark(120,121,1.12)+spark(120,181,.65)
+ }
  if(code==='A3'){
   const wing=fill('M116 84C98 43 65 28 48 41C34 56 57 78 84 78C63 88 87 108 104 88Q90 94 88 86Q91 77 110 83C85 46 43 39 62 62Q69 70 85 74C55 71 34 43 62 44Q95 48 116 84Z',accent)
   art=pair(wing)+pair(line('M118 76Q117 59 107 54Q98 52 103 58',2.6,accent))+
@@ -1824,7 +1875,7 @@ function monoView(){
  const list=monoFocus==='all'?Object.keys(monoSeries):[monoFocus]
  const controls=(title,options,value,key)=>`<div><small>${title}</small><div class="pills">${buttons(options,value,key)}</div></div>`
  return `<section class="monos"><div class="monoBar">
- ${controls('Coleção',{all:'Todas',A:'Laços',B:'Herbário',C:'Vitrais'},monoFocus,'mseries')}
+ ${controls('Coleção',{all:'Todas',...Object.fromEntries(Object.entries(monoSeries).map(([k,v])=>[k,v[0]]))},monoFocus,'mseries')}
  ${controls('Acabamento',monoStyles,monoStyle,'mstyle')}
  ${controls('Paleta',{...palette,lab:'Laboratório'},monoSaved?'':monoTone,'mtone')}
  </div>${monoSaved?'<p>Cores da favorita. Escolha uma paleta para experimentar outras cores.</p>':''}
