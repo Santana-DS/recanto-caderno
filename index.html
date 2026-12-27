@@ -250,6 +250,22 @@ body:has(#cinema[open]){overflow:hidden}
 .streetLine span{margin-right:auto}
 .streetLine a{color:var(--wine);text-underline-offset:4px}
 .streetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px);margin:25px 0}
+.monoBar,.monoHead,.monoFoot{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center}
+.monoBar{border-block:1px solid var(--line);padding:15px 0}
+.monoBar .pills{margin:5px 0}
+.monoHead{margin:36px 0 16px}
+.monoHead h3,.monoGrid h3{font:30px Georgia,serif;margin:0;color:var(--wine)}
+.monoHead p,.monoGrid p{font-size:16px;line-height:1.45;margin:0}
+.monoGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:36px 24px}
+.monoGrid article{display:flex;flex-direction:column;min-width:0}
+.monoGrid article:only-child{width:min(100%,480px);margin:auto}
+.monoGrid .streetOpen img{width:min(100%,380px);margin:auto}
+.monoGrid h3{font-size:25px;margin-bottom:6px}
+.monoGrid .streetLine{margin:10px 0}
+.monoGrid p{margin-bottom:16px}
+.monoFoot{margin-top:auto;gap:12px;font-size:14px;color:var(--wine)}
+.monoFoot img{border:1px solid var(--line);border-radius:50%}
+.monoFoot a{color:inherit;text-underline-offset:4px}
 .streetGrid article{min-width:0}
 .streetGrid article:only-child{grid-column:1/-1;width:min(100%,1024px);margin:auto}
 .streetGrid.vertical .streetOpen{max-width:385px;margin:auto}
@@ -1482,7 +1498,7 @@ function masterColors(){
 }
 function identity(view){
  const current=view==='cores'?'cores':view
- return '<div class="sectionLine"><h2>Identidade <i>visual</i></h2><div class="switches">'+Object.entries({cores:'Criar e editar',paletas:'Comparar paletas',marcas:'Camadas originais'}).map(([id,t])=>'<a href="#'+id+'" '+(id===current?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div></div>'
+ return '<div class="sectionLine"><h2>Identidade <i>visual</i></h2><div class="switches">'+Object.entries({cores:'Criar e editar',paletas:'Comparar paletas',marcas:'Camadas originais',monogramas:'Monogramas'}).map(([id,t])=>'<a href="#'+id+'" '+(id===current?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div></div>'
 }
 function labView(){
  return '<div class="bench"><div><small>01　 Paleta de partida</small><div class="tools">'+buttons(palette,baseLab,'base')+'</div></div><div><small>02　 Camada</small><div class="pills">'+buttons(kinds,partLab,'partlab')+'</div></div></div>'+
@@ -1491,7 +1507,7 @@ function labView(){
 }
 // A chave de cada seleção inclui a configuração no momento da escolha.
 const shelfKey='recanto.favoritas.v2'
-const sections={art:'Acervo',lab:'Paletas e camadas',film:'Vinhetas',sound:'Som',date:'Campanhas',card:'Cartões',tag:'Etiquetas',bag:'Sacolas',street:'Fachadas',backdrop:'Backdrop'}
+const sections={mono:'Monogramas',art:'Acervo',lab:'Paletas e camadas',film:'Vinhetas',sound:'Som',date:'Campanhas',card:'Cartões',tag:'Etiquetas',bag:'Sacolas',street:'Fachadas',backdrop:'Backdrop'}
 let savedBook=[],category='all',comparing=false,selectedBook=new Set(),soundPick=''
 const samePick=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const checkBook=ok=>{if(!ok)throw Error('Arquivo inválido ou incompatível com este caderno.')}
@@ -1510,6 +1526,7 @@ function validPrint(p,isTag){
 }
 function validatePick(a){
  checkBook(a&&Object.hasOwn(sections,a.type)&&[1,2,3].includes(a.i))
+ if(a.type==='mono')checkBook(typeof a.code==='string'&&Object.hasOwn(monoTitles,a.code)&&digit(a.code)===a.i&&typeof a.style==='string'&&Object.hasOwn(monoStyles,a.style)&&Array.isArray(a.colors)&&a.colors.length===3&&a.colors.every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)))
  if(a.type==='backdrop')checkBook(a.i===2&&typeof a.code==='string'&&Object.hasOwn(backdropLines,a.code)&&typeof a.tone==='string'&&Object.hasOwn(backdropInks,a.tone)&&validBackdrop(a.code,a.settings)&&validPanelSize(a.format))
  if(a.type==='street')checkBook(typeof a.code==='string'&&Object.hasOwn(streetSeries,a.code)&&typeof a.kind==='string'&&Object.hasOwn(streetTypes,a.kind)&&validStreet(a))
  if(a.type==='bag')checkBook((a.paperMode===undefined||['design','eco'].includes(a.paperMode))&&(a.paperGroup===undefined||(typeof a.paperGroup==='string'&&Object.hasOwn(bagStock,a.paperGroup)))&&a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle)&&(a.spec===undefined||validBag(a.spec)))
@@ -1544,6 +1561,7 @@ function storeBook(next){
 }
 function capturePick(token){
  const [type,num,key,theme]=token.split(':'),i=+num
+ if(type==='mono')return {type,i,code:key,style:monoStyle,colors:monoColors(i)}
  if(type==='backdrop')return {type,i:2,code:key,tone:bpTone,...bpConfig(key)}
  if(type==='street')return {type,i,code:key,kind:theme,...streetPick(i,theme)}
  if(type==='bag'&&theme==='paper')return {type,i:1,code:key,angle:'front',spec:groupBag(key),paperGroup,paperMode}
@@ -1595,6 +1613,7 @@ function togglePick(token){
 }
 function shortName(a){
  const p=a.p,k='R'+a.i
+ if(a.type==='mono')return a.code+' · '+monoTitles[a.code][0]+' · '+monoStyles[a.style]
  if(a.type==='backdrop')return (a.code==='J'?'Xadrez':backdropLines[a.code][0])+' · '+backdropInks[a.tone][0]+(a.format?' · '+a.format.w+' × '+a.format.h+' cm':'')+(a.settings?.first?' · '+panelElements[a.settings.first]+' / '+panelElements[a.settings.second]:'')
  if(a.type==='street')return streetTypes[a.kind]+' · '+a.code+a.i+' · '+streetSeries[a.code][0]+' · '+streetColors[a.color||'base']+(a.format?' · '+a.format.w+' × '+a.format.h+' cm':'')
  if(a.type==='bag')return a.code+' · '+bags[a.code][0]+' · '+(a.spec?bagDesc(a.code,a.spec):bagAngles[a.angle])
@@ -1613,6 +1632,7 @@ function soundPreload(){
 function pickPreview(a){
  const k='R'+a.i,p=a.p
  const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
+ if(a.type==='mono')return pic(monoDrawing(a.code,a.colors,true))
  if(a.type==='backdrop')return pic(backdropArt(a.code,a.tone,'off',false,a.settings,a.format))
  if(a.type==='street')return pic(streetArt(a.i,a.code,a.kind,a.color||'base',a.fields||{},a.format))
  if(a.type==='bag')return pic(a.spec?bagFace(a.code,a.spec,'front'):bagSVG(a.code,a.angle))
@@ -1642,6 +1662,7 @@ function recall(a){
  const k='R'+a.i
  $('brand').value=a.i
  let route='cores'
+ if(a.type==='mono'){monoSaved={i:a.i,p:a.style==='reverse'?[a.colors[1],a.colors[0],a.colors[0]]:a.colors.slice()};monoFocus=a.code[0];monoStyle=a.style;route='monogramas'}
  if(a.type==='backdrop'){openPanelPick(a);route='backdrop'}
  if(a.type==='street'){streetCode=a.code;streetKind=a.kind;streetTarget=a.i;if(a.kind!=='blade')Object.assign(streetOrderFor(a.i),a.format||streetDefaults[a.kind]);streetColor=a.color||'base';streetDraft[a.i]={...streetDraft[a.i],...(a.kind==='flag'?{title:'',sub:'',cta:'',bannerIg:''}:{enabled:false,phone:'',ig:'',info:'',services:''}),...a.fields};route='fachadas'}
  if(a.type==='bag'){
@@ -1735,6 +1756,87 @@ function bindBook(view,editing){
    for(const btn of box.querySelectorAll('[data-som]'))btn.setAttribute('aria-pressed',String(btn===b))
   }
  }
+}
+
+// Desenhos autorais em uma grade de 240 unidades, sem dependência de fontes.
+const monoSeries={
+ A:['Laços','Curvas Art Nouveau e iniciais desenhadas à mão.'],
+ B:['Herbário','Selos ovais com motivos botânicos para etiquetas e embalagens.'],
+ C:['Vitrais','Traços geométricos para aplicações compactas e impressão em uma cor.']
+}
+const monoTitles={
+ A3:['Duas asas','Os dois L se cruzam como fitas. As asas retomam a borboleta de Linda & Leve.'],
+ A2:['Acento em folha','A inicial Í do backdrop. Uma folha substitui o acento e dois brotos acompanham a haste.'],
+ A1:['Rosa de cetim','O pé do L passa sob o R como uma fita de presente. Uma rosa fecha a composição.'],
+ B3:['Lírios gêmeos','Dois L espelhados formam o vaso de um lírio aberto.'],
+ B2:['Ondas de Ísis','O acento se curva sobre o Í. As mechas onduladas contornam a letra.'],
+ B1:['Roseira','O R é a haste da roseira. Folhas e botão completam a moldura da boutique.'],
+ C3:['Dobra dupla','Dois L espelhados deixam um losango de luz no centro.'],
+ C2:['Pente de luz','O Í central é ladeado por traços que lembram um pente e o brilho do cabelo.'],
+ C1:['Lapela','O L desenha uma lapela e acompanha a perna diagonal do R.']
+}
+let monoTone='R',monoStyle='duo',monoFocus='all',monoSaved=null
+const monoStyles={duo:'Duas cores',ink:'Uma cor',reverse:'Invertido'}
+function monoColors(i){
+ const p=monoSaved?.i===i?monoSaved.p:(monoTone==='lab'?mix[i]:db.colors[id(monoTone,i)])
+ const [bg,ink,accent]=p
+ return monoStyle==='reverse'?[ink,bg,bg]:[bg,ink,monoStyle==='ink'?ink:accent||ink]
+}
+function monoDrawing(code,[bg,ink,accent],paper=false){
+ const fill=(d,c=ink)=>`<path fill="${c}" fill-rule="evenodd" d="${d}"/>`
+ const line=(d,w=3,c=ink)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+ const group=(t,s)=>`<g transform="${t}">${s}</g>`
+ const pair=s=>s+group('translate(240 0) scale(-1 1)',s)
+ const spark=(x,y,k=1)=>group(`translate(${x} ${y}) scale(${k})`,fill('M0-15Q2-2 11 0Q2 2 0 15Q-2 2-11 0Q-2-2 0-15Z',accent))
+ const rose=(x,y,k)=>group(`translate(${x} ${y}) scale(${k})`,
+ fill('M-24-8Q-23-22-8-21Q5-33 16-20Q32-18 26-1Q32 10 16 18Q10 27-5 23Q-22 24-23 10Q-33 2-24-8Z',accent)+
+ line('M-20-7Q-10-14 1-4Q9 4 17-3Q22-14 8-17Q-4-19-9-12M-1-10Q5-15 11-9M-21 2Q-6 17 11 5L20 0M-13 15Q1 22 17 10',2.8,bg))
+ const oval=`<ellipse cx="120" cy="120" rx="82" ry="103" fill="none" stroke="${ink}" stroke-width="3"/>`+
+ pair(line('M92 32C29 64 29 176 92 208',1.6,accent))+spark(120,208,.65)
+ let art=''
+ if(code==='A3'){
+  const wing=fill('M116 84C98 43 65 28 48 41C34 56 57 78 84 78C63 88 87 108 104 88Q90 94 88 86Q91 77 110 83C85 46 43 39 62 62Q69 70 85 74C55 71 34 43 62 44Q95 48 116 84Z',accent)
+  art=pair(wing)+pair(line('M118 76Q117 59 107 54Q98 52 103 58',2.6,accent))+
+  fill('M110 89C92 104 97 142 66 163C45 178 24 160 38 148C49 139 62 149 56 156C52 143 32 155 46 163C69 174 82 132 89 111Q99 92 110 89Z')+
+  fill('M46 169C98 121 170 212 200 164C217 138 182 134 184 153C189 146 200 151 194 160C174 193 90 111 46 169Z')+
+  fill('M162 104C143 123 146 137 122 157C141 152 154 132 161 113Q166 101 176 101Q189 101 183 115C206 99 180 77 162 104Z')+
+  line('M80 190C117 154 151 213 182 187',4,accent)+spark(121,87,.6)
+ }
+ if(code==='A2')art=group('translate(-15 -2) scale(1.5)',fill('M64 55Q90 59 116 55V59C96 60 98 67 98 86V110C98 126 99 130 116 132V136Q90 132 64 136V132C82 130 82 125 82 110V82C82 65 82 61 64 59Z')+fill('M84 49Q86 33 108 30Q106 44 84 49ZM58 97Q74 96 76 81Q79 101 58 97ZM122 94Q106 95 104 110Q101 90 122 94Z',accent))
+ if(code==='A1')art=fill('M34 62Q67 55 96 60V64Q74 66 74 83V155Q74 173 55 179L40 178Q57 173 57 154V82Q57 63 34 66Z')+
+ fill('M89 73Q173 55 174 98Q174 125 136 129C155 135 168 181 199 165Q213 156 200 148Q222 150 207 169C176 196 145 164 133 140Q127 130 118 132V155Q118 164 129 169H90Q102 164 102 153V90Q102 76 89 77ZM118 76V126Q155 123 155 98Q155 70 118 76Z')+
+ fill('M35 181C74 146 176 208 189 177C183 219 77 165 35 187Z',accent)+line('M86 53C112 15 131 56 157 56M45 191Q70 178 95 190',2.5,accent)+rose(177,57,.81)+fill('M150 54Q128 40 143 23Q156 33 150 54M186 83Q195 68 209 72Q201 86 186 83',accent)
+ if(code==='B3')art=oval+pair(fill('M66 95H109V99Q99 99 99 111V162Q99 171 116 171V177H83V111Q83 99 66 99Z')+line('M91 164Q63 155 70 128Q87 136 82 146',3,accent))+
+ fill('M120 41Q97 65 120 88Q143 65 120 41ZM114 89Q84 91 79 63Q103 64 114 89ZM126 89Q156 91 161 63Q137 64 126 89Z',accent)+line('M120 95V160',2,accent)+line('M97 186Q120 193 143 186',3)
+ if(code==='B2')art=oval+fill('M96 79Q121 82 144 79V83Q128 83 128 99V158Q128 174 144 175V179H96V175Q112 174 112 158V99Q112 83 96 83Z')+
+ fill('M109 70Q117 48 139 49Q134 65 109 70',accent)+
+ pair(fill('M92 66C36 114 113 145 81 173C126 141 51 113 92 66Z',accent)+line('M69 94C54 129 89 142 72 160',3,accent))
+ if(code==='B1')art=oval+fill('M77 76H123C175 76 175 129 133 133Q143 136 152 155Q162 177 173 156Q167 196 144 172C129 154 133 134 110 134V161Q110 174 124 174V178H77V174Q94 174 94 161V94Q94 80 77 80ZM110 82V128Q146 130 146 104Q146 79 110 82Z')+
+ rose(120,50,.72)+pair(fill('M94 66Q81 64 78 50Q94 51 94 66',accent))+line('M77 185Q96 201 135 187',2.5,accent)+fill('M124 190Q134 177 151 182Q143 194 124 190',accent)
+ if(code==='C3')art=pair(line('M44 75V152L112 191',14)+line('M44 57L94 28',5,accent))+
+ line('M84 81V130L120 151L156 130V81',11)+fill('M120 66L137 96L120 126L103 96Z',accent)
+ if(code==='C2')art=pair(line('M42 101V142L88 188H101',6)+line('M65 98V135L88 158M87 98V126',7,accent))+
+ fill('M107 81H133V183H107ZM79 194H161V202H79Z')+fill('M106 62L127 30H154L119 62Z',accent)+line('M78 80H162',9)
+ if(code==='C1')art=line('M51 52V174H115',15)+line('M99 144V52H147A37 37 0 0 1 147 126H130L188 184',15)+line('M73 46V153H120L156 189',4,accent)+spark(136,90,1.5)
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 240 240">${paper?'<rect width="240" height="240" fill="'+bg+'"/>':''}${art}</svg>`
+}
+function monoView(){
+ const list=monoFocus==='all'?Object.keys(monoSeries):[monoFocus]
+ const controls=(title,options,value,key)=>`<div><small>${title}</small><div class="pills">${buttons(options,value,key)}</div></div>`
+ return `<section class="monos"><div class="monoBar">
+ ${controls('Coleção',{all:'Todas',A:'Laços',B:'Herbário',C:'Vitrais'},monoFocus,'mseries')}
+ ${controls('Acabamento',monoStyles,monoStyle,'mstyle')}
+ ${controls('Paleta',{...palette,lab:'Laboratório'},monoSaved?'':monoTone,'mtone')}
+ </div>${monoSaved?'<p>Cores da favorita. Escolha uma paleta para experimentar outras cores.</p>':''}
+ ${list.map(key=>`<div class="monoHead"><h3><i>${key}</i>　${monoSeries[key][0]}</h3><p>${monoSeries[key][1]}</p></div>
+ <div class="monoGrid">${streetOrder.filter(i=>!brand()||brand()===i).map(i=>{
+ const code=key+i,p=monoColors(i),name=monoTitles[code][0],url=seasonalUrl(monoDrawing(code,p,true)),clear=seasonalUrl(monoDrawing(code,p))
+ return `<article><button class="streetOpen" data-large-sign="${url}" aria-label="Ampliar ${name}" style="background:${p[0]}"><img src="${url}" alt="${name}"></button>
+ <div class="streetLine"><small>${code} · ${names[i-1]}</small>${mark('mono:'+i+':'+code)}</div>
+ <h3>${name}</h3><p>${monoTitles[code][1]}</p>
+ <div class="monoFoot"><img width="36" height="36" title="Teste em 36 px" src="${url}" alt="Miniatura"><a download="Monograma-${code}-transparente.svg" href="${clear}">SVG sem fundo ↓</a><a download="Monograma-${code}.svg" href="${url}">Com fundo ↓</a></div></article>`
+ }).join('')}</div>`).join('')}
+ <p class="muted">Estudos independentes das assinaturas oficiais. A miniatura ao lado de cada download mostra a leitura em 36 px.</p>${streetDialogMarkup()}</section>`
 }
 
 // Estudos para fotografia do Estúdio Ísis. As figuras de teste nunca entram no arquivo de impressão.
@@ -16922,7 +17024,7 @@ function render(){
  movieUrls.forEach(u=>URL.revokeObjectURL(u));movieUrls=[]
  let view=location.hash.slice(1)||'identidade'
  if(view==='identidade')view='cores'
- const identityOpen=['cores','paletas','pb','marcas'].includes(view)
+ const identityOpen=['cores','paletas','pb','marcas','monogramas'].includes(view)
  $('chapters').classList?.remove('open')
  $('navToggle').setAttribute('aria-expanded','false')
  if(view==='datas/natividade')view='datas/natal/presepio'
@@ -16949,7 +17051,7 @@ function render(){
  const inBags=view==='sacolas/lab'
  if(inBags)view='sacolas'
  if(view==='pb'){view='paletas';filter='Z'}
- if(!['paletas','cores','marcas','filmes','datas','cartoes','etiquetas','sacolas','fachadas','backdrop','calendario','acervo','favoritas'].includes(view))view='paletas'
+ if(!['paletas','cores','marcas','monogramas','filmes','datas','cartoes','etiquetas','sacolas','fachadas','backdrop','calendario','acervo','favoritas'].includes(view))view='paletas'
  for(const b of document.querySelectorAll('nav a')){if(b.hash==='#'+(identityOpen?'identidade':view==='calendario'?'datas':view))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
  favoriteCount()
  let out=''
@@ -16957,6 +17059,7 @@ function render(){
  if(editing){if(brand())currentCard='R'+brand();out=editorPage()}
  else if(view==='cartoes')out=printGallery()
  else if(view==='etiquetas')out=tagView()
+ else if(view==='monogramas')out=monoView()
  else if(view==='fachadas')out=streetView()
  else if(view==='backdrop')out=backdropView()
  else if(view==='sacolas')out=inBags?bagLab():bagView()
@@ -17019,6 +17122,12 @@ function openArt(k,a){
 main.onclick=e=>{
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
+ if(d.mseries||d.mstyle||d.mtone){
+  if(d.mseries)monoFocus=d.mseries
+  if(d.mstyle)monoStyle=d.mstyle
+  if(d.mtone){monoSaved=null;monoTone=d.mtone}
+  render();return
+ }
  if(d.bmodel||d.btone||d.bhair||d.bcrop){backdropAction(d);return}
  if(d.sline||d.stype||d.night||d.largeSign||d.scolor){streetAction(b);return}
  if(d.custombag){bagCode=d.custombag;location.hash='sacolas/lab';return}
