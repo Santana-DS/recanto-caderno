@@ -1596,7 +1596,7 @@ function togglePick(token){
 function shortName(a){
  const p=a.p,k='R'+a.i
  if(a.type==='backdrop')return (a.code==='J'?'Xadrez':backdropLines[a.code][0])+' · '+backdropInks[a.tone][0]+(a.format?' · '+a.format.w+' × '+a.format.h+' cm':'')+(a.settings?.first?' · '+panelElements[a.settings.first]+' / '+panelElements[a.settings.second]:'')
- if(a.type==='street')return streetTypes[a.kind]+' · '+a.code+a.i+' · '+streetSeries[a.code][0]+' · '+streetColors[a.color||'base']
+ if(a.type==='street')return streetTypes[a.kind]+' · '+a.code+a.i+' · '+streetSeries[a.code][0]+' · '+streetColors[a.color||'base']+(a.format?' · '+a.format.w+' × '+a.format.h+' cm':'')
  if(a.type==='bag')return a.code+' · '+bags[a.code][0]+' · '+(a.spec?bagDesc(a.code,a.spec):bagAngles[a.angle])
  if(a.type==='art')return label(a.code)+' · '+(groups[family(a.code)]||'Estudo')
  if(a.type==='lab')return palette[a.base]+' · '+kinds[a.part]+' · '+a.mix[a.i].join(' ')
@@ -1614,7 +1614,7 @@ function pickPreview(a){
  const k='R'+a.i,p=a.p
  const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
  if(a.type==='backdrop')return pic(backdropArt(a.code,a.tone,'off',false,a.settings,a.format))
- if(a.type==='street')return pic(streetArt(a.i,a.code,a.kind,a.color||'base',a.fields||{}))
+ if(a.type==='street')return pic(streetArt(a.i,a.code,a.kind,a.color||'base',a.fields||{},a.format))
  if(a.type==='bag')return pic(a.spec?bagFace(a.code,a.spec,'front'):bagSVG(a.code,a.angle))
  if(a.type==='art')return art(a.code,'original')
  if(a.type==='tag'){
@@ -1643,7 +1643,7 @@ function recall(a){
  $('brand').value=a.i
  let route='cores'
  if(a.type==='backdrop'){openPanelPick(a);route='backdrop'}
- if(a.type==='street'){streetCode=a.code;streetKind=a.kind;streetColor=a.color||'base';streetDraft[a.i]={...streetDraft[a.i],...(a.kind==='flag'?{title:'',sub:'',cta:''}:{enabled:false,phone:'',ig:'',info:''}),...a.fields};route='fachadas'}
+ if(a.type==='street'){streetCode=a.code;streetKind=a.kind;streetTarget=a.i;if(a.kind!=='blade')Object.assign(streetOrderFor(a.i),a.format||streetDefaults[a.kind]);streetColor=a.color||'base';streetDraft[a.i]={...streetDraft[a.i],...(a.kind==='flag'?{title:'',sub:'',cta:'',bannerIg:''}:{enabled:false,phone:'',ig:'',info:'',services:''}),...a.fields};route='fachadas'}
  if(a.type==='bag'){
   paperGroup=a.paperGroup||'base';bagCode=a.code
   paperMode=a.paperMode==='design'?'design':a.paperGroup?'eco':'design'
@@ -2094,16 +2094,18 @@ const streetSwatches={
 }
 let streetColor='base'
 const streetDraft={1:{},2:{},3:{}}
-const streetLimits={phone:29,ig:32,services:52,info:49,title:22,sub:22,cta:33}
+const streetLimits={phone:29,bannerIg:65,ig:65,services:52,info:49,title:22,sub:22,cta:33}
 function validStreet(a){
+ if(!validPanelSize(a.format))return false
  if(a.color!==undefined&&!(typeof a.color==='string'&&Object.hasOwn(streetColors,a.color)))return false
  if(a.fields===undefined)return true
  return !!a.fields&&typeof a.fields==='object'&&!Array.isArray(a.fields)&&Object.entries(a.fields).every(([k,v])=>k==='enabled'?typeof v==='boolean':Object.hasOwn(streetLimits,k)&&typeof v==='string'&&v.length<=streetLimits[k]&&!/[\x00-\x1f]/.test(v))
 }
 function streetPick(i,kind){
  const d=streetDraft[i],result={}
+ if(kind!=='blade')result.format=streetSize(i,kind)
  if(streetColor!=='base')result.color=streetColor
- const keys=kind==='flag'?['title','sub','cta']:d.enabled?['phone','ig','services','info']:[]
+ const keys=kind==='flag'?['title','sub','cta','bannerIg']:d.enabled?['phone','ig','services','info']:[]
  const fields=Object.fromEntries(keys.filter(k=>d[k]).map(k=>[k,d[k]]))
  if(Object.keys(fields).length)result.fields=kind==='flag'?fields:{enabled:true,...fields}
  return result
@@ -2114,12 +2116,13 @@ function streetForm(){
  return `<details class="streetFields"><summary>${flag?'Personalizar chamadas dos banners':'Contatos, informações e serviços nos letreiros'}</summary>
  <small>Alterações nesta aba. As favoritas guardam os dados exibidos. Revise os textos antes de compartilhar o SVG ou exportar favoritas.</small>
  <div class="streetForms">${streetOrder.filter(i=>!brand()||brand()===i).map(i=>`<fieldset><legend>${names[i-1]}</legend>${flag?
- input(i,'title','Chamada',streetInfo[i-1][1])+input(i,'sub','Segunda linha',streetInfo[i-1][2])+input(i,'cta','Convite',streetInfo[i-1][3]):
+ input(i,'title','Chamada',streetInfo[i-1][1])+input(i,'sub','Segunda linha',streetInfo[i-1][2])+input(i,'cta','Convite',streetInfo[i-1][3])+input(i,'bannerIg','Instagram opcional','@perfil'):
  `<label><input type="checkbox" data-field="enabled" data-store="${i}" ${streetDraft[i].enabled?'checked':''}> Exibir informações</label>`+
  input(i,'phone','Telefone ou WhatsApp','DDD e número')+input(i,'ig','Instagram','@perfil')+input(i,'services','Serviços ou produtos','Lista breve, separada por pontos')+input(i,'info','Informações','Horários ou informação breve')}</fieldset>`).join('')}</div>
  <button type="button" id="applyStreet" class="primary">Aplicar e ver prévia</button></details>`
 }
 function bindStreet(){
+ const redraw=bindStreetProduction()
  const form=main.querySelector('.streetFields')
  form.oninput=e=>{
   const {store,field}=e.target.dataset
@@ -2130,29 +2133,38 @@ function bindStreet(){
    d.enabled=true
    e.target.closest('fieldset').querySelector('[type=checkbox]').checked=true
   }
-  const urls=movieUrls
-  movieUrls=[]
-  const fresh=document.createElement('template')
-  fresh.innerHTML=streetView()
-  const old=main.querySelectorAll('.streetOpen')
-  fresh.content.querySelectorAll('.streetOpen').forEach((button,n)=>{
-   old[n].dataset.largeSign=button.dataset.largeSign
-   old[n].querySelector('img').src=button.dataset.largeSign
-   old[n].nextElementSibling.querySelector('a').href=button.dataset.largeSign
+  const buttons=[...main.querySelectorAll('.streetOpen:not(#stPreview)')]
+  const list=streetOrder.filter(i=>!brand()||brand()===i).map(i=>streetArt(i,streetCode,streetKind,streetColor,streetDraft[i],streetKind==='blade'?null:streetSize(i)))
+  if(streetKind==='sign')list.unshift(streetScene())
+  buttons.forEach((button,n)=>{
+   const old=button.dataset.largeSign
+   const url=seasonalUrl(list[n])
+   button.querySelector('img').src=button.dataset.largeSign=button.nextElementSibling.querySelector('a').href=url
+   movieUrls=movieUrls.filter(u=>u!==old)
+   URL.revokeObjectURL(old)
   })
+  redraw?.()
   updateMarks()
-  urls.forEach(u=>URL.revokeObjectURL(u))
  }
  $('applyStreet').onclick=()=>{render();main.querySelector('.streetOpen').scrollIntoView({block:'center'})}
 }
 const streetMeter=document.createElement("canvas").getContext("2d")
-function streetArt(i,c,type,color=streetColor,draft=streetDraft[i]){
+function streetArt(i,c,type,color=streetColor,draft=streetDraft[i],fmt=null){
  const [paper,deep,flower,brass,pastel]=streetSwatches[color]||streetPalette[i-1]
  const flag=type==='flag',b=['B','D','E'].includes(c),cut=c==='C',W=flag?600:1200,H=flag?960:390
  const bg=b?deep:cut?pastel:paper,ink=b?paper:deep,trim=b?brass:flower
  const [category,first,second,invite]=streetInfo[i-1]
  const one=draft.title||first,two=draft.sub||second,call=draft.cta||invite
- const contact=[draft.phone,draft.ig].filter(Boolean).join('  •  ')
+ const handle=igHandle(flag?draft.bannerIg:draft.ig)
+ const contact=handle?{handle}:draft.phone
+ const social=(x,y,z,w)=>{
+  const phone=!flag&&draft.phone?draft.phone.trim()+'  ·  ':''
+  const len=t=>textWidth(t,'Arial',1)
+  const size=Math.min(z,w/(len(phone)+len(handle)+1.24))
+  const start=x-(len(phone)+len(handle)+1.24)*size/2
+  return (phone?plainText(escapeText(phone),start+len(phone)*size/2,y,size):'')+
+   igCamera(start+len(phone)*size,y-size*.86,size,ink)+plainText(escapeText(handle),x+(len(phone)+1.24)*size/2,y,size)
+ }
  const lines=!flag&&draft.enabled?[draft.services,contact,draft.info].filter(Boolean):[]
  const block=lines.length>0
  const center={A:751,B:774,C:791,D:600,E:755,F:785}[c]
@@ -2160,14 +2172,24 @@ function streetArt(i,c,type,color=streetColor,draft=streetDraft[i]){
  const bottom=c==='F'?280:338
  const baseline=bottom-38*lines.length
  const sized=(value,x,y,z,w,col=ink)=>{
+  if(handle&&value===contact)return social(x,y,z,w)
   const ctx=streetMeter
   ctx.font=z+'px Arial'
-  const size=Math.min(z,z*w/Math.max(1,ctx.measureText(value).width))
+  const size=Math.min(z,z*w/Math.max(1,ctx.measureText(value).width,textWidth(value,'Arial',z)))
   return plainText(escapeText(value),x,y,size,0,false,col)
  }
  const txt=(s,...args)=>s===category&&block?
   plainText(category,center,baseline,23,5,false,trim)+lines.map((v,n)=>sized(v,center,baseline+38*(n+1),v===contact?33:29,span)).join(''):plainText(s,...args)
- const plainText=(s,x,y,z,spacing=0,serif=false,col=ink)=>`<text text-anchor="middle" x="${x}" y="${y}" font-family="${serif?'Georgia,serif':'Arial,sans-serif'}" font-size="${z}" letter-spacing="${spacing}" fill="${col}">${s}</text>`
+ const plainText=(s,x,y,z,spacing=0,serif=false,col=ink)=>{
+  if(fmt){
+   const font=serif?'Georgia':'Arial'
+   const t=s.replace(/&(amp|lt|gt|quot|apos|#39|#039|#x27);/g,(_,key)=>({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"}[key]||"'")).normalize('NFC')
+   if([...t].every(ch=>Object.hasOwn(printAssets.fonts[font].chars,ch))){
+    return tagLetters({t,a:x,b:y,z,c:col,font,spacing})
+   }
+  }
+  return `<text text-anchor="middle" x="${x}" y="${y}" font-family="${serif?'Georgia,serif':'Arial,sans-serif'}" font-size="${z}" letter-spacing="${spacing}" fill="${col}">${s}</text>`
+ }
  const part=(kind,x,y,w,h,mono=false)=>data['R'+i+'-'+kind].replace(/width="\d+" height="\d+"/,`x="${x}" y="${y}" width="${w}" height="${h}"`).replace(/#[a-f0-9]{6}/ig,v=>mono?paper:(v.toLowerCase()===db.colors['R'+i][1]?ink:trim))
  const name=(...args)=>block&&type==='sign'?
   part('nome',center-span/2,35,span,baseline-77):part('nome',...args),symbol=(...args)=>part('simbolo',...args)
@@ -2181,7 +2203,7 @@ function streetArt(i,c,type,color=streetColor,draft=streetDraft[i]){
  const frame=`<rect x="17" y="17" width="${W-34}" height="${H-34}" rx="17" stroke="${trim}" stroke-width="2" fill="none"/>`
  const corners=[0,1,2,3].map(n=>`<g transform="translate(${n%2?W:0} ${n>1?H:0}) scale(${n%2?-1:1} ${n>1?-1:1})">${corner}</g>`).join('')
  const arch=(x,y,rx,ry)=>[0,9,23].map((d,j)=>`<ellipse cx="${x}" cy="${y}" rx="${rx-d}" ry="${ry-d}" fill="none" stroke="${trim}" stroke-width="${j===1?3:1.4}"/>`).join('')
- const fit=(s,x,y,z,width,col=ink,serif=false)=>txt(escapeText(s),x,y,Math.min(z,width/(Math.max(1,s.length)*.77)),0,serif,col)
+ const fit=(s,x,y,z,width,col=ink,serif=false)=>txt(escapeText(s),x,y,Math.min(z,width/Math.max(1,s.length*.77,textWidth(s,serif?'Georgia':'Arial',1))),0,serif,col)
  let art=''
  if(!flag){
   if(c==='A')art=frame+corners+symbol(117,79,302,232)+name(450,54,615,219)+txt(category,760,319,32,6)
@@ -2220,7 +2242,13 @@ function streetArt(i,c,type,color=streetColor,draft=streetDraft[i]){
   const base=color==='mono'?paper:'#f9edda'
   art=`<rect width="1200" height="390" fill="${base}"/><rect width="1200" height="20" fill="${color==='mono'?deep:'#312a26'}"/><path d="M0 343Q200 300 400 343T800 343T1200 343V390H0Z" fill="${deep}"/><path d="M0 326Q200 283 400 326T800 326T1200 326" fill="none" stroke="${color==='mono'?deep:'#aa743a'}" stroke-width="4"/>`+symbol(70,47,358,242)+name(467,37,668,188)+txt(category,799,278,30,8)
  }
+ if(flag&&handle)art+=social(300,912,20,400)
  const width=blade?600:W,height=blade?650:H
+ if(fmt&&!blade){
+  const {W,H,x,y,scale}=streetFit(type,fmt)
+  const fill=united&&!flag?(color==='mono'?paper:'#f9edda'):bg
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${fill}"/><g transform="translate(${x} ${y}) scale(${scale})">${art}</g></svg>`
+ }
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${blade?'':`<rect width="100%" height="100%" fill="${bg}"/>`}${art}</svg>`
 }
 function streetScene(){
@@ -2238,9 +2266,9 @@ function streetView(){
  const blade=streetKind==='blade',heading=streetSeries[streetCode]
  const scene=seasonalUrl(streetScene())
  const cards=streetOrder.filter(i=>!brand()||brand()===i).map(i=>{
-  const url=seasonalUrl(streetArt(i,streetCode,streetKind)),code=streetCode+i
+  const url=seasonalUrl(streetArt(i,streetCode,streetKind,streetColor,streetDraft[i],blade?null:streetSize(i))),code=streetCode+i
   return `<article><button class="streetOpen" data-large-sign="${url}" aria-label="Ampliar ${names[i-1]}"><img src="${url}" alt="${names[i-1]}"></button>
-  <div class="streetLine"><span>${code}　${names[i-1]}</span>${mark('street:'+i+':'+streetCode+':'+streetKind)}<a download="Recanto-${code}-${flag?'banner':blade?'suspensa':'letreiro'}.svg" href="${url}">SVG ↓</a></div></article>`
+  <div class="streetLine"><span>${code}　${names[i-1]}</span>${mark('street:'+i+':'+streetCode+':'+streetKind)}${blade?'':`<button data-stchoose="${i}">Produção ↓</button>`}<a data-stlink="${i}" download="Recanto-${code}-${flag?'banner':blade?'suspensa':'letreiro'}.svg" href="${url}">SVG ↓</a></div></article>`
  }).join('')
  return `<section class="street"><h2>Banners e letreiros</h2>
  <div class="streetBar"><div class="pills">${buttons(Object.fromEntries(Object.entries(streetSeries).map(([k,v])=>[k,k+' · '+v[0]])),streetCode,'sline')}</div>
@@ -2254,8 +2282,8 @@ function streetView(){
  ${flag||blade?'':`<button class="streetOpen" data-large-sign="${scene}" aria-label="Ampliar fachada ilustrada"><img alt="Fachada ilustrada com Linda e Leve, Estúdio Ísis e Le’Rose" src="${scene}"></button>
  <div class="streetLine"><span>Fachada ilustrada · três lojas</span><button class="small" data-night="1" aria-pressed="${streetNight}">${streetNight?'Ver de dia':'Ver à noite'}</button><a href="${scene}" download="Recanto-fachada-${streetCode}.svg">Fachada SVG ↓</a></div>`}
  <div class="streetGrid ${flag||blade?'vertical':''}">${cards}</div>
- <p class="muted">${flag?'Banners verticais · proporção 5:8. Textos sugeridos para apresentação.':blade?'Placas para leitura lateral.': 'Letreiros · proporção 40:13 fixa. Use textos curtos para preservar a leitura à distância. A vista em conjunto usa três vãos iguais e iluminação ilustrativa.'} Selecione uma imagem para ampliar. Estudos sem escala de fabricação. Confirme as medidas e revise a arte antes de produzir.</p>
- ${streetDialogMarkup()}</section>`
+ <p class="muted">${flag?'Banners · composição original 5:8. Textos sugeridos para apresentação.':blade?'Placas para leitura lateral.': 'Letreiros · composição original 40:13. Use textos curtos para preservar a leitura à distância. A vista conjunta é ilustrativa, com vãos iguais e proporções originais.'} Selecione uma imagem para ampliar. Confirme as medidas e revise a arte antes de produzir.</p>
+ ${blade?'':streetProduction()}${streetDialogMarkup()}</section>`
 }
 function streetAction(b){
  const d=b.dataset
@@ -2292,6 +2320,112 @@ function streetAction(b){
 }
 
 function streetDialogMarkup(){return `<dialog id="streetDialog"><form method="dialog"><button type="button" data-scale="-1" aria-label="Reduzir">−</button><output>100%</output><button type="button" data-scale="1" aria-label="Ampliar">+</button><button>Fechar ×</button></form><div><img alt="Estudo ampliado"></div></dialog>`}
+
+const streetDefaults={sign:{w:240,h:78,safe:2},flag:{w:60,h:96,safe:2}}
+const streetOrders={}
+let streetTarget=3
+function streetOrderFor(i,kind=streetKind){
+ return streetOrders[kind+i]??={...streetDefaults[kind],qty:1,material:'',finish:'',deadline:'',notes:''}
+}
+function streetSize(i,kind=streetKind){
+ const {w,h,safe}=streetOrderFor(i,kind)
+ return {w,h,safe}
+}
+function streetFit(type,{w,h,safe}){
+ const W=w*10,H=h*10,M=safe*10
+ const [a,b]=type==='sign'?[1200,390]:[600,960]
+ const scale=Math.min((W-2*M)/a,(H-2*M)/b)
+ return {W,H,M,scale,x:(W-a*scale)/2,y:(H-b*scale)/2}
+}
+function streetProduction(){
+ const i=brand()||streetTarget,d=streetOrderFor(i)
+ const field=(k,label,n=false)=>`<label>${label}<input data-stprint="${k}" ${n?'type="number" required '+(k==='qty'?'min="1" max="99999" step="1"':'step="0.1" min="'+(k==='safe'?0:30)+'" max="'+(k==='safe'?50:1000)+'"'):'maxlength="'+(k==='notes'?180:65)+'"'} value="${escapeText(String(d[k]))}"></label>`
+ return `<section class="pnPrint" id="stPrint"><h3>Produção gráfica · ${streetKind==='flag'?'Banner':'Letreiro'}</h3>
+ <div class="pills">${streetOrder.filter(j=>!brand()||brand()===j).map(j=>`<button data-stchoose="${j}" aria-pressed="${i===j}">${names[j-1]}</button>`).join('')}</div>
+ <div class="streetForms"><div>
+ ${field('w','Largura (cm)',true)}${field('h','Altura (cm)',true)}${field('safe','Margem interna mínima (cm)',true)}${field('qty','Quantidade',true)}
+ <button id="stRatio">Ajustar altura à largura</button></div>
+ <div>${field('material','Material')}${field('finish','Acabamento e fixação')}${field('deadline','Prazo desejado')}${field('notes','Observações')}</div>
+ <div><button class="streetOpen" id="stPreview" aria-label="Ampliar guia"><img alt="Guia de produção"></button><small id="stSize"></small></div></div>
+ <div class="tools"><button class="primary" id="stZip">Baixar pacote ZIP</button><button id="stPDF">Baixar ficha PDF</button><a id="stArt">Arte SVG ↓</a><a id="stGuide">Guia SVG ↓</a></div>
+ <small>Medidas iniciais sugeridas. A arte é centralizada sem corte e o fundo ocupa a sobra. Rosa indica o limite final e verde, a margem mínima. Confirme as medidas no local, o material, a instalação e a sangria com a gráfica. O pacote inclui apenas a marca selecionada.</small>
+ <p id="stStatus" role="status"></p></section>`
+}
+function streetReport(i){
+ const type=streetKind,d=streetOrderFor(i),{W,H,M,x,y}=streetFit(type,d)
+ const product=type==='flag'?'Banner':'Letreiro',brand=names[i-1],id=streetCode+i
+ const art=streetArt(i,streetCode,type,streetColor,streetDraft[i],d)
+ const stroke=Math.min(W,H)/340
+ const guide=art.replace(/<\/svg>$/,`<g id="guia-nao-imprimir" fill="none" stroke-width="${stroke}"><rect x="${stroke/2}" y="${stroke/2}" width="${W-stroke}" height="${H-stroke}" stroke="#dc2657"/><rect x="${M}" y="${M}" width="${W-2*M}" height="${H-2*M}" stroke="#009b83" stroke-dasharray="${stroke*4} ${stroke*3}"/></g></svg>`)
+ const files=['01-ficha.pdf','02-pedido.txt','03-'+(type==='flag'?'banner':'letreiro')+'.svg','04-guia.svg']
+ const stamp=new Date().toLocaleDateString('pt-BR'),amount=d.qty+' un.'
+ const rows=[['Modelo',id+' · '+streetSeries[streetCode][0]+' · '+streetColors[streetColor]],['Medida final',W+' × '+H+' mm (largura × altura)'],['Margem mínima',M+' mm · guia verde. Rosa indica o limite final.'],['Composição',Math.round(W-2*x)+' × '+Math.round(H-2*y)+' mm, centralizada sobre o fundo'],['Material',d.material||'Solicitar recomendação'],['Acabamento',d.finish||'Confirmar acabamento e fixação'],['Arquivo','SVG RGB 1:1 sem sangria. Não imprimir o guia.']]
+ if(art.includes('<text '))rows.push(['Tipografia','Há caracteres fora das fontes do caderno. Conferir textos e fontes na prova.'])
+ if(streetCode==='D')rows.push(['Iluminação','Halo ilustrativo. Definir iluminação e construção com o fornecedor.'])
+ if(d.deadline)rows.push(['Prazo',d.deadline])
+ if(d.notes)rows.push(['Observações',d.notes])
+ const request='Cotar prova, produção, acabamento, transporte, instalação, prazo, preço unitário e total. Confirmar medidas e gabarito antes da produção.'
+ const text=[brand,product,stamp,amount,...rows.map(r=>r.join(' · ')),request,...files,'Somente orçamento.'].join('\r\n')
+ return {stamp,amount,brand,product,files,rows,text,request,figures:[['03 · Arte sem guias',art],['04 · Guia de conferência',guide]]}
+}
+function bindStreetProduction(){
+ const root=$('stPrint')
+ if(!root)return
+ const i=brand()||streetTarget,d=streetOrderFor(i),fields=[...root.querySelectorAll('[data-stprint]')]
+ for(const b of main.querySelectorAll('[data-stchoose]'))b.onclick=()=>{
+  streetTarget=+b.dataset.stchoose;render();$('stPrint').scrollIntoView({block:'start'})
+ }
+ const link=main.querySelector('[data-stlink="'+i+'"]')
+ let urls=[]
+ function draw(){
+  const temp={...d}
+  for(const f of fields)temp[f.dataset.stprint]=f.type==='number'?+f.value:f.value.trim()
+  const {w,h,safe}=temp
+  const valid=validPanelSize({w,h,safe})&&fields.every(f=>f.validity.valid)
+  $('stPDF').disabled=$('stZip').disabled=!valid
+  $('stArt').hidden=$('stGuide').hidden=!valid
+  $('stStatus').textContent=''
+  if(!valid){
+   $('stSize').textContent='Última prévia válida. Use de 30 a 1.000 cm, proporção até 5:1, margem menor que metade do menor lado e quantidade inteira positiva.'
+   return
+  }
+  Object.assign(d,temp)
+  const report=streetReport(i),{W,H,x,y}=streetFit(streetKind,d)
+  const old=urls
+  urls=report.figures.map(f=>seasonalUrl(f[1]))
+  const button=link.closest('article').querySelector('button.streetOpen')
+  link.href=button.dataset.largeSign=button.querySelector('img').src=urls[0]
+  $('stPreview').dataset.largeSign=$('stPreview').querySelector('img').src=urls[1]
+  for(const [n,id] of ['stArt','stGuide'].entries()){
+   $(id).href=urls[n];$(id).download=streetCode+i+'-'+report.files[n+2]
+  }
+  const extra=offset=>Math.max(0,offset-safe*10).toLocaleString('pt-BR',{maximumFractionDigits:1})
+  $('stSize').textContent=report.brand+' · '+W+' × '+H+' mm. Fundo extra por lado, além da margem · '+extra(x)+' mm na horizontal e '+extra(y)+' mm na vertical.'+(report.figures[0][1].includes('<text ')?' Confira caracteres especiais e fontes na prova.':'')
+  movieUrls=movieUrls.filter(u=>!old.includes(u))
+  old.forEach(u=>URL.revokeObjectURL(u))
+  updateMarks()
+ }
+ for(const f of fields)f.oninput=draw
+ $('stRatio').onclick=()=>{
+  const field=k=>fields.find(f=>f.dataset.stprint===k)
+  const m=+field('safe').value
+  field('h').value=((+field('w').value-2*m)*(streetKind==='flag'?1.6:.325)+2*m).toFixed(1)
+  draw()
+ }
+ for(const zip of [true,false])$(zip?'stZip':'stPDF').onclick=async()=>{
+  const status=$('stStatus')
+  try{
+   const report=streetReport(i),a=document.createElement('a')
+   status.textContent='Preparando arquivos…'
+   a.download=report.product+'-'+streetCode+i+'-'+d.w+'x'+d.h+(zip?'.zip':'.pdf')
+   a.href=URL.createObjectURL(await panelFile(report,zip))
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   status.textContent='Arquivo gerado. Confira o anexo antes de enviar.'
+  }catch(e){status.textContent='Falha ao gerar o arquivo. '+e.message}
+ }
+ draw()
+ return draw
+}
 
 // Estudos visuais em unidades de desenho, sem escala industrial.
 const bags={
@@ -13816,11 +13950,25 @@ function textWidth(t,font,z){
  const f=printAssets.fonts[font]
  return [...t.normalize('NFC')].reduce((v,c)=>v+(f.chars[c]?.[0]||f.em),0)*z/f.em
 }
-function pressText({t,a,b,z,c,font,align}){
+function igHandle(value=''){
+ const s=value.trim().replace(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\//i,'').split(/[/?#]/)[0].replace(/^@+/,'').trim()
+ return s?'@'+s:''
+}
+// Mesmo desenho de câmera para SVG e PDF, em uma grade 24 × 24.
+function igCamera(x,y,size,c,pdf=false){
+ const frame='M8 2 C4 2 2 4 2 8 L2 16 C2 20 4 22 8 22 L16 22 C20 22 22 20 22 16 L22 8 C22 4 20 2 16 2 Z M17 12 C17 5.34 7 5.34 7 12 C7 18.66 17 18.66 17 12 Z'
+ const dot='M19.7 6.3 C19.7 4.4 16.9 4.4 16.9 6.3 C16.9 8.2 19.7 8.2 19.7 6.3 Z'
+ const k=size/24
+ if(!pdf)return `<g data-ig="1" transform="translate(${x} ${y}) scale(${k})"><path d="${frame}" stroke="${c}" stroke-width="2.2" fill="none"/><path d="${dot}" fill="${c}"/></g>`
+ const ops=d=>d.replace(/([MLC])([0-9. ]+)/g,(_,op,n)=>n.trim()+' '+op.toLowerCase()+' ').replaceAll('Z','h')
+ return 'q '+[k,0,0,k,x,y].map(pdfNum).join(' ')+' cm '+c.slice(1).match(/../g).map(v=>pdfNum(parseInt(v,16)/255)).join(' ')+' RG 2.2 w '+ops(frame)+' S '+ops(dot)+' f Q\n'
+}
+function pressText({t,a,b,z,c,font,align,ig}){
  const f=printAssets.fonts[font]
  let x=a-(align==='middle'?textWidth(t,font,z)/2:0)
  const s=z/f.em
  let ops=c.slice(1).match(/../g).map(v=>pdfNum(parseInt(v,16)/255)).join(' ')+' rg\n'
+ if(ig)ops+=igCamera(x-1.24*z,b-.86*z,z,c,true)
  for(const ch of t.normalize('NFC')){
   const glyph=f.chars[ch]
   if(!glyph)throw Error('Caractere não disponível para impressão · '+ch)
@@ -16263,11 +16411,12 @@ function makeBack(k,p,measure){
  let matrix
  const fonts='<style>'+Object.entries(printAssets.fonts).map(([name,f])=>'@font-face{font-family:Recanto'+name+';src:url(data:font/woff;base64,'+f.woff+') format("woff")}').join('')+'text{font-kerning:none;font-variant-ligatures:none}</style>'
  let msg=[],svg='<svg xmlns="http://www.w3.org/2000/svg" width="90mm" height="50mm" viewBox="0 0 540 300" fill-rule="evenodd">'+fonts+colors.apply(templates[n+k])
- function line(t,a,b,max,size,c,font='Arial',align='start'){
+ function line(t,a,b,max,size,c,font='Arial',align='start',ig=false){
   if(!t)return
-  const z=Math.min(size,max/Math.max(.01,measure(t,font,1)))
+  const z=Math.min(size,max/Math.max(.01,measure(t,font,1)+(ig?1.24:0)))
   if(z<15)msg.push('Encurte o texto “'+t.slice(0,28)+'” para manter a leitura.')
-  labels.push({t,a,b,z,c,font,align})
+  if(ig){svg+=igCamera(a,b-.86*z,z,c);a+=1.24*z}
+  labels.push({t,a,b,z,c,font,align,ig})
   svg+='<text x="'+a+'" y="'+b+'" fill="'+c+'" font-family="Recanto'+font+','+font+'" font-size="'+z+'" text-anchor="'+align+'">'+escapeText(t)+'</text>'
  }
  line(p.heading.trim(),x,y,n==='K'?393:w,26,n==='K'?colors.convert('#fff9ed'):color,'Georgia')
@@ -16276,7 +16425,8 @@ function makeBack(k,p,measure){
   const whole=parts.join(' · ')
   return measure(whole,'Arial',15.3)>w?parts:[whole]
  }).filter(Boolean)
- if(p.ig.trim())rows.push('@'+p.ig.trim().replace(/^@+/,''))
+ const igIndex=rows.length,handle=igHandle(p.ig)
+ if(handle)rows.push(handle)
  let url=''
  try{url=qrPayload(p)}catch(e){msg.push(e.message)}
  if(url&&p.show&&p.qrKind==='site')rows.push(url.replace(/^https?:\/\//,'').replace(/\/$/,''))
@@ -16291,7 +16441,7 @@ function makeBack(k,p,measure){
  const top='IJK'.includes(n)?110:102
  const dy=Math.min(36,158/Math.max(1,rows.length-1))
  if(dy<21)msg.push('Há linhas demais. Reduza o texto ou a quantidade de contatos.')
- rows.forEach((t,i)=>line(t,x,top+i*dy,w,17.5,color))
+ rows.forEach((t,i)=>line(t,x,top+i*dy,w,17.5,color,'Arial','start',!!handle&&i===igIndex))
  if(url){
   try{
    const art=qrArtwork(url,q,r,148)
@@ -16482,17 +16632,17 @@ function priceBR(value){
  if(!(num>0))return ''
  return 'R$ '+num.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})
 }
-function tagLetters({t,a,b,z,c,font}){
+function tagLetters({t,a,b,z,c,font,ig,spacing=0}){
  const f=printAssets.fonts[font]
- let x=a-textWidth(t,font,z)/2
- return [...t.normalize('NFC')].map(ch=>{
+ let x=a-(textWidth(t,font,z)+spacing*([...t].length-1))/2
+ return (ig?igCamera(x-1.24*z,b-.86*z,z,c):'')+[...t.normalize('NFC')].map(ch=>{
   const [w,ops]=f.chars[ch]
   const d=ops.split('\n').map(part=>{
    const args=part.split(' '),op=args.pop()
    return op==='h'?'Z':op.toUpperCase()+args.join(' ')
   }).join('')
   const glyph=d?'<path transform="translate('+x+' '+b+') scale('+z/f.em+' '+(-z/f.em)+')" fill="'+c+'" d="'+d+'"/>':''
-  x+=w*z/f.em
+  x+=w*z/f.em+spacing
   return glyph
  }).join('')
 }
@@ -16528,13 +16678,14 @@ function tagProof(p){
  const convert=tagColors(p.theme)
  const model=hangTags[p.design],labels=[],errors=[]
  let matrix=null,qrArt=''
- const add=(s,a,b,width,size,font='Arial')=>{
+ const add=(s,a,b,width,size,font='Arial',ig=false)=>{
   const t=s.trim().normalize('NFC')
   if(!t)return
-  const z=Math.min(size,width/textWidth(t,font,1))
+  const z=Math.min(size,width/(textWidth(t,font,1)+(ig?1.24:0)))
+  if(ig)a+=.62*z
   if([...t].some(c=>!Object.hasOwn(printAssets.fonts[font].chars,c))){errors.push('Use letras e números sem emojis.');return}
   if(z<15){errors.push('Encurte o campo “'+t.slice(0,16)+'” para manter a leitura.');return}
-  labels.push({t,a,b,z,c:convert(b===280&&p.design>=5?'#fffaef':model.ink),font,align:'middle'})
+  labels.push({t,a,b,z,ig,c:convert(b===280&&p.design>=5?'#fffaef':model.ink),font,align:'middle'})
  }
  add(p.product,150,119,186,26,'Georgia')
  const useRef=p.useRef!==false&&!!p.ref.trim()
@@ -16560,7 +16711,7 @@ function tagProof(p){
   add('Le’Rose',150,382,176,32,'Georgia')
   add('B O U T I Q U E',150,407,158,15)
  }
- if(p.ig.trim())add('@'+p.ig.trim().replace(/^@+/,''),150,467,tagSpec(p).idx===2?143:198,17)
+ if(igHandle(p.ig))add(igHandle(p.ig),150,467,tagSpec(p).idx===2?143:198,17,'Arial',true)
  const spec=tagSpec(p),{w,h,rx,ry,cut,hole:opening,ratio}=spec
  const start='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'mm" height="'+h+'mm" preserveAspectRatio="none" viewBox="0 0 300 540" fill-rule="evenodd">'
  const die=start+'<g fill="none" stroke="#ff00a0" stroke-width=".55"><path d="'+cut+'"/><ellipse cx="150" cy="48" rx="'+rx+'" ry="'+ry+'"/></g></svg>'
