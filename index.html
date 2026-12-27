@@ -1765,9 +1765,21 @@ const monoSeries={
  C:['Vitrais','Traços geométricos para aplicações compactas e impressão em uma cor.'],
  D:['Alta-costura','Serifas finas e hastes largas. As iniciais se cruzam em alturas diferentes, como fios num tecido.'],
  E:['Rubricas','Letras de gesto contínuo, com voltas inspiradas no movimento de cada marca.'],
- F:['Relicários','Iniciais em traço duplo e molduras abertas, inspiradas em pequenas joias.']
+ F:['Relicários','Iniciais em traço duplo e molduras abertas, inspiradas em pequenas joias.'],
+ G:['Pluma','Letras cursivas em dois tempos. As curvas finas dão passagem às hastes mais cheias.'],
+ H:['Encaixe','Iniciais com serifas largas que compartilham o espaço de uma única letra.'],
+ I:['Filigrana','Molduras Art Nouveau desenhadas com folhas, fios e pequenas volutas.']
 }
 const monoTitles={
+ G3:['Duo de fitas','Os dois L repetem o mesmo gesto em alturas diferentes. As caudas se cruzam como fitas.'],
+ G2:['Mecha de cobre','O E de Estúdio se apoia na curva do Í. O acento em folha acompanha a inclinação da haste.'],
+ G1:['Linha de seda','A volta do L passa por dentro do R, como um fio pelo olho de uma agulha.'],
+ H3:['Entremeio','Um L gira meia volta sobre o outro. A estrela ocupa o espaço que se abre entre eles.'],
+ H2:['Eixo de luz','O Í atravessa o E como uma coluna. O acento rompe a linha superior da letra.'],
+ H1:['Dobra de alfaiate','O L acolhe o R. A perna do R escapa por cima da barra como a dobra de uma lapela.'],
+ I3:['Asas de renda','Os dois L se entrelaçam na base. Quatro pétalas sugerem uma borboleta no centro.'],
+ I2:['Coroa de folhas','Duas mechas abraçam o Í. A folha no lugar do acento abre a moldura no alto.'],
+ I1:['Coração de rosa','Um R menor repousa sobre o L. A rosa une os dois lados da moldura em forma de coração.'],
  D1:['Cauda de seda','A perna do R se abre sobre a barra do L e termina em uma curva de tecido.'],
  D2:['Mecha de perfil','O S de Ísis envolve o Í como uma mecha que contorna o rosto.'],
  D3:['Passo a dois','Os dois L descem em degraus e cruzam as barras na base.'],
@@ -1787,7 +1799,7 @@ const monoTitles={
  C2:['Pente de luz','O Í central é ladeado por traços que lembram um pente e o brilho do cabelo.'],
  C1:['Lapela','O L desenha uma lapela e acompanha a perna diagonal do R.']
 }
-let monoTone='R',monoStyle='duo',monoFocus='all',monoSaved=null
+let monoTone='R',monoStyle='duo',monoFocus='new',monoSaved=null
 const monoStyles={duo:'Duas cores',ink:'Uma cor',reverse:'Invertido'}
 function monoColors(i){
  const p=monoSaved?.i===i?monoSaved.p:(monoTone==='lab'?mix[i]:db.colors[id(monoTone,i)])
@@ -1845,6 +1857,63 @@ function monoDrawing(code,[bg,ink,accent],paper=false){
    pair(wire('M77 86H107M92 86V144Q93 157 109 157H115V141')+wire('M101 89V143Q101 149 107 149',2.4)+line('M120 111Q120 73 100 57',3))+
    spark(120,121,1.12)+spark(120,181,.65)
  }
+ // Os recortes preservam o espaço negativo nos cruzamentos, mesmo sem fundo.
+ const under=(name,layer,d,w)=>{
+  const uid='trama-'+code+name
+  return `<defs><mask id="${uid}" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><rect width="240" height="240" fill="white"/>${line(d,w,'black')}</mask></defs><g mask="url(#${uid})">${layer}</g>`
+ }
+ const penL=c=>fill('M44 167C91 138 80 47 139 39C160 36 155 67 132 86Q117 100 84 104C37 109 27 72 52 65C65 61 73 72 64 79C65 62 38 72 49 88C59 107 109 105 132 81C148 64 154 36 137 46C105 65 103 151 44 167Z',c)
+ const flourish=(c)=>fill('M42 164C56 144 90 151 121 167C159 187 179 172 173 161C168 150 159 159 163 164C150 156 172 141 178 161C186 192 145 196 110 176C77 158 58 152 43 168C33 178 52 188 66 166C54 193 21 185 42 164Z',c)
+ if(code==='G3'){
+  const first=group('translate(-9 -13) scale(.91)',penL(ink)+flourish(ink))
+  const second=group('translate(46 21) scale(.91)',penL(accent)+flourish(accent))
+  art=under('left',first,'M130 134Q123 149 113 157',19)+second+spark(161,35,.69)
+ }
+ if(code==='G2'){
+  const e=fill('M126 108C43 108 72 46 125 52C167 57 167 94 143 95C132 95 130 86 135 81C140 97 162 82 148 67C122 36 62 79 108 101Q119 105 129 104L126 112C69 109 30 193 103 182C127 179 138 157 120 155C112 154 110 161 113 166C96 158 113 142 127 153C152 175 88 205 54 179C21 154 57 107 99 107Z')
+  const stem=fill('M111 178C152 156 144 67 197 66V70C165 73 170 162 111 182Z',accent)+line('M101 198C128 174 175 202 196 156Q204 136 187 139Q179 141 182 148',4,accent)+fill('M170 54Q176 32 203 28Q195 46 170 54Z',accent)
+  art=e+stem+spark(62,84,.68)
+ }
+ if(code==='G1'){
+  const r=fill('M83 52C115 14 218 33 203 89C197 108 176 117 150 116C176 130 165 175 202 157C188 183 161 172 153 150C146 133 148 119 128 117L128 112C179 116 201 63 171 47C148 35 104 40 83 56Z')+fill('M151 60C123 78 115 144 94 155Q121 154 134 118C145 86 145 74 159 63Z')
+  art=r+group('translate(-16 17) scale(.95)',penL(accent)+flourish(accent))+spark(191,129,.75)
+ }
+ // Ligaduras de alto contraste.
+ const capitalL=c=>fill('M38 47H117V52Q88 52 88 72V178H114Q151 178 156 137H162L158 188H38V183Q61 183 61 166V71Q61 52 38 52Z',c)
+ const serifI=fill('M104 61H183V66Q157 66 157 85V166Q157 184 183 184V189H104V184Q130 184 130 166V85Q130 66 104 66Z')+fill('M133 50L150 21H174L141 50Z',accent)
+ if(code==='H3'){
+  const left=capitalL(ink)
+  const right=group('rotate(180 120 120)',capitalL(accent))
+  art=under('a',left,'M166 119V152',34)+under('b',right,'M74 88V121',34)+spark(120,120,1.25)
+ }
+ if(code==='H2'){
+  const e=fill('M41 48H127V54Q82 54 82 71V113H94Q113 113 113 90H119V145H113Q113 120 94 120H82V163Q82 182 109 182H121V189H41V184Q57 184 57 163V70Q57 54 41 54Z',accent)
+  art=e+serifI+fill('M163 48H192L195 96H190Q188 61 163 54ZM163 189V183Q189 181 195 144H200L195 189Z',accent)
+ }
+ if(code==='H1'){
+  const r=fill('M86 60H143C219 60 216 127 153 131C182 137 173 192 207 184V189Q176 202 163 175C150 149 158 133 128 133V151Q128 161 135 161V166H88V161Q103 161 103 150V80Q103 65 86 65ZM128 66V127Q174 130 174 95Q174 63 128 66Z')
+  art=fill('M29 42H100V47Q76 47 76 66V183H102Q140 183 142 155H147V190H29V185Q52 185 52 165V66Q52 47 29 47Z',accent)+r
+ }
+ // Filigrana botânica.
+ const garden=pair(line('M119 214C109 184 58 193 46 151C33 107 66 96 52 61C47 48 38 53 38 66C38 81 52 90 60 83',3,accent)+
+ fill('M55 164C20 147 31 118 18 104Q44 108 41 136Q43 153 55 164ZM75 182Q49 171 33 180Q47 188 75 182Z',accent)+
+ line('M51 147Q61 171 81 166Q92 162 85 153Q77 147 74 157',2.5,accent))
+ const tiara=pair(line('M62 55Q82 29 108 59Q97 34 70 43',2.6,accent)+fill('M105 44Q91 20 73 26Q82 39 105 44',accent))+spark(120,37,1.1)
+ if(code==='I3'){
+  const l=fill('M68 72Q90 84 113 68V73Q101 77 101 96V134C101 158 132 146 140 131Q139 154 117 162C95 167 84 155 84 136V95Q84 79 68 77Z')
+  const other=group('translate(240 0) scale(-1 1)',l)
+  art=garden+tiara+under('ll',l,'M103 143L127 157',15)+other+pair(fill('M117 114C102 91 106 76 115 84Q122 90 117 114M116 120Q107 110 106 123Q111 134 116 120',accent))+spark(120,180,.8)
+ }
+ if(code==='I2'){
+  art=garden+fill('M89 78Q120 85 151 78V83Q130 85 130 104V151Q130 176 149 177V182Q120 178 91 182V177Q110 176 110 151V104Q110 85 89 83Z')+
+  pair(fill('M104 166C61 141 98 109 65 85C117 104 76 139 104 166Z')+line('M91 141Q91 122 72 110Q60 102 65 95',2,accent))+
+  fill('M109 69Q113 25 156 24Q153 60 109 69Z',accent)+line('M74 67Q97 41 105 64M136 67Q148 52 163 57',3,accent)
+ }
+ if(code==='I1'){
+  const r=fill('M91 73H130C180 73 177 115 140 120C158 124 148 155 166 147C165 162 143 160 139 142Q135 122 121 123V138Q121 146 129 146V150H98V146Q105 146 105 138V88Q105 77 91 77ZM121 78V117Q151 117 151 96Q151 78 121 78Z')
+  art=garden+pair(line('M64 64Q77 38 99 51Q86 58 78 54',3,accent))+rose(120,46,.75)+group('translate(5 2) scale(.93)',r)+
+   fill('M64 87H96V91Q87 92 87 105V142C87 169 126 145 145 173Q120 165 79 173Q73 173 67 170Q73 168 73 152V104Q73 91 64 91Z',accent)
+ }
  if(code==='A3'){
   const wing=fill('M116 84C98 43 65 28 48 41C34 56 57 78 84 78C63 88 87 108 104 88Q90 94 88 86Q91 77 110 83C85 46 43 39 62 62Q69 70 85 74C55 71 34 43 62 44Q95 48 116 84Z',accent)
   art=pair(wing)+pair(line('M118 76Q117 59 107 54Q98 52 103 58',2.6,accent))+
@@ -1872,10 +1941,10 @@ function monoDrawing(code,[bg,ink,accent],paper=false){
  return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 240 240">${paper?'<rect width="240" height="240" fill="'+bg+'"/>':''}${art}</svg>`
 }
 function monoView(){
- const list=monoFocus==='all'?Object.keys(monoSeries):[monoFocus]
+ const list=monoFocus==='all'?Object.keys(monoSeries):monoFocus==='new'?['G','H','I','D','E','F']:[monoFocus]
  const controls=(title,options,value,key)=>`<div><small>${title}</small><div class="pills">${buttons(options,value,key)}</div></div>`
  return `<section class="monos"><div class="monoBar">
- ${controls('Coleção',{all:'Todas',...Object.fromEntries(Object.entries(monoSeries).map(([k,v])=>[k,v[0]]))},monoFocus,'mseries')}
+ ${controls('Coleção',{new:'Segunda rodada',all:'Todas',...Object.fromEntries(Object.entries(monoSeries).map(([k,v])=>[k,k+' · '+v[0]]))},monoFocus,'mseries')}
  ${controls('Acabamento',monoStyles,monoStyle,'mstyle')}
  ${controls('Paleta',{...palette,lab:'Laboratório'},monoSaved?'':monoTone,'mtone')}
  </div>${monoSaved?'<p>Cores da favorita. Escolha uma paleta para experimentar outras cores.</p>':''}
