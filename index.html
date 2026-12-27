@@ -1718,6 +1718,9 @@ function bindBook(view,editing){
 
 // Estudos para fotografia do Estúdio Ísis. As figuras de teste nunca entram no arquivo de impressão.
 const backdropLines={
+ F:['Jardim em série','Art Nouveau + institucional','As assinaturas se repetem entre as flores e o cabelo. O nome no alto continua visível no recorte vertical.'],
+ D:['Assinatura','Clássico','O nome fica acima da cabeça. A área livre ajuda a comparar o antes e o depois.'],
+ E:['Sol de 70','Retrô','As faixas fazem uma curva no alto e deixam as laterais livres para mostrar o comprimento.'],
  A:['Assinatura em série','Institucional','A marca se repete em linhas alternadas. Observe quantas assinaturas ficam visíveis ao fotografar de perto.'],
  B:['Luz de linho','Editorial','Uma assinatura no alto e curvas suaves nas bordas deixam o cabelo ocupar quase todo o quadro.'],
  C:['Jardim de Ísis','Art Nouveau','Flores de cobre, hastes e arcos emolduram o cabelo. O centro fica livre para mostrar o corte e as pontas.']
@@ -1747,7 +1750,13 @@ function backdropArt(code,tone,hair='off',crop=false){
  const icon=(x,y,w)=>mark('simbolo',x,y,w,w*.505)
  const mirror=art=>art+`<g transform="translate(900 0) scale(-1 1)">${art}</g>`
  let art=''
- if(code==='A'){
+ if(code==='D'){
+  art=title(286,139,328)+`<g fill="${copper}"><path d="M350 256H432V258H350ZM468 256H550V258H468Z"/><path d="M450 248L456 257L450 266L444 257Z"/></g>`
+ }else if(code==='E'){
+  const ribbons=[ink,copper,soft].map((fill,n)=>`<path d="M-8 ${121+n*23} H102 Q167 ${121+n*23} ${225+n*18} -10" fill="none" stroke="${fill}" stroke-width="17"/>`).join('')
+  const sun=Array.from({length:9},(_,n)=>`<path d="M450 104V${n%2?92:82}" stroke="${copper}" stroke-width="4" stroke-linecap="round" transform="rotate(${(n-4)*19} 450 151)"/>`).join('')
+  art=mirror(ribbons)+sun+`<path fill="${copper}" d="M414 151a36 36 0 0 1 72 0Z"/>`+title(264,173,372)
+ }else if(code==='A'){
   const tile=icon(49,7,102)+title(10,62,180)
   art=`<defs><g id="tile">${tile}</g></defs><rect x="22" y="22" width="856" height="1056" rx="8" fill="none" stroke="${soft}" stroke-width="2"/>`
   for(let r=0;r<7;r++)for(let j=0;j<4-r%2;j++){
@@ -1766,13 +1775,23 @@ function backdropArt(code,tone,hair='off',crop=false){
   <path fill="${ink}" d="M110 457Q66 283 182 215Q122 270 110 457M127 483Q162 398 226 380Q215 445 127 483M144 508Q229 468 215 419Q230 481 144 508M86 919Q91 827 183 754Q142 856 86 919M64 792Q57 727 88 680Q109 746 64 792M75 969Q104 899 171 880Q139 949 75 969"/>
   <path fill="${soft}" d="M80 354Q131 175 117 318Q102 328 80 354M56 556Q82 584 70 689Q14 747 56 556M175 830Q200 798 212 717Q234 789 175 830"/>
   <use href="#flower" transform="translate(158 192) rotate(9) scale(.87)"/><use href="#flower" transform="translate(107 492) scale(.48)"/><use href="#flower" transform="translate(124 997) scale(.76)"/>`
-  art='<defs>'+flower+'</defs>'+mirror(side)+icon(321,74,258)+title(264,211,372)
+  if(code==='F'){
+   const edge='<g opacity=".85" transform="scale(.56 1)">'+side+'</g>'
+   const small=icon(34,0,76)+title(0,41,144)
+   const repeat=[282,461,640,819,998].map((y,n)=>{
+    const x=n%2?145:160
+    return `<use href="#seal" x="${x}" y="${y}"/><use href="#seal" x="${756-x}" y="${y}"/>`
+   }).join('')
+   art='<defs>'+flower+'<g id="seal">'+small+'</g></defs>'+mirror(edge)+
+     icon(345,68,210)+title(278,183,344)+'<g opacity=".42">'+repeat+'</g>'
+  }else art='<defs>'+flower+'</defs>'+mirror(side)+icon(321,74,258)+title(264,211,372)
  }
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${crop?'141 0 618.75 1100':'0 0 900 1100'}" width="${crop?619:900}" height="1100"><rect width="900" height="1100" fill="${paper}"/>${art}${hair==='off'?'':backdropFigure(hair)}</svg>`
 }
 function backdropView(){
  const tones=Object.entries(backdropInks).map(([k,[title,paper,ink]])=>`<button data-btone="${k}" aria-pressed="${bpTone===k}"><i style="background:linear-gradient(110deg,${paper} 54%,${ink} 54%)"></i>${title}</button>`).join('')
- const tiles=Object.entries(backdropLines).map(([key,[title,label,desc]])=>{
+ const tiles=keys=>keys.map(key=>{
+  const [title,label,desc]=backdropLines[key]
   const svg=seasonalUrl(backdropArt(key,bpTone))
   const url=bpHair==='off'&&!bpCrop?svg:seasonalUrl(backdropArt(key,bpTone,bpHair,bpCrop))
   return `<article id="fundo-${key}"><small>${key}　/　${label}</small><h3>${title}</h3>
@@ -1784,7 +1803,8 @@ function backdropView(){
  <div class="streetTones">${tones}</div>
  <div class="streetBar"><div class="pills">${buttons(backdropHair,bpHair,'bhair')}</div><div class="pills">${buttons({full:'Painel inteiro',story:'Recorte 9:16'},bpCrop?'story':'full','bcrop')}</div></div>
  <p class="muted">Compare o contraste com uma ilustração de cabelo. O SVG contém apenas o painel inteiro. O recorte simula uma foto vertical.</p>
- <div class="streetGrid">${tiles}</div><p class="muted">Estudos sem escala. Antes de imprimir, meça a parede e teste uma amostra fosca sob a luz usada nas fotos.</p>
+ <div class="streetGrid">${tiles(['F','D','E'])}</div>
+ <h3>Outras propostas</h3><div class="streetGrid">${tiles(['A','B','C'])}</div><p class="muted">Estudos sem escala. Antes de imprimir, meça a parede e teste uma amostra fosca sob a luz usada nas fotos.</p>
  ${streetDialogMarkup()}</section>`
 }
 function backdropAction(d){
