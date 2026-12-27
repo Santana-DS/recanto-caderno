@@ -204,6 +204,10 @@ body:has(#cinema[open]){overflow:hidden}
  #modelPreview+.printGrid h3{font-size:16px;margin-bottom:6px}
  #modelPreview+.printGrid .printFace button{margin:auto;max-width:max(205px,calc((100dvh - 171px)*1.8))}
 }
+.bpTune{margin:14px 0;border-block:1px solid var(--line);padding:12px 0}
+.bpTune label{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:14px;gap:1px 10px;margin-bottom:7px}
+.bpTune output{font-variant-numeric:tabular-nums;color:var(--wine)}
+.bpTune input[type=range]{grid-column:1/-1;width:100%;margin:0;height:26px;accent-color:var(--wine);cursor:pointer}
 .backdrop article h3{font:normal clamp(25px,2.1vw,36px) Georgia,serif;margin:6px 0 16px}
 .backdrop article small,.backdrop>small{color:var(--wine);letter-spacing:.09em}
 .backdrop article p{margin:0;line-height:1.5}
@@ -1489,7 +1493,7 @@ function validPrint(p,isTag){
 }
 function validatePick(a){
  checkBook(a&&Object.hasOwn(sections,a.type)&&[1,2,3].includes(a.i))
- if(a.type==='backdrop')checkBook(a.i===2&&typeof a.code==='string'&&Object.hasOwn(backdropLines,a.code)&&typeof a.tone==='string'&&Object.hasOwn(backdropInks,a.tone))
+ if(a.type==='backdrop')checkBook(a.i===2&&typeof a.code==='string'&&Object.hasOwn(backdropLines,a.code)&&typeof a.tone==='string'&&Object.hasOwn(backdropInks,a.tone)&&validBackdrop(a.code,a.settings))
  if(a.type==='street')checkBook(typeof a.code==='string'&&Object.hasOwn(streetSeries,a.code)&&typeof a.kind==='string'&&Object.hasOwn(streetTypes,a.kind)&&validStreet(a))
  if(a.type==='bag')checkBook((a.paperMode===undefined||['design','eco'].includes(a.paperMode))&&(a.paperGroup===undefined||(typeof a.paperGroup==='string'&&Object.hasOwn(bagStock,a.paperGroup)))&&a.i===1&&typeof a.code==='string'&&Object.hasOwn(bags,a.code)&&typeof a.angle==='string'&&Object.hasOwn(bagAngles,a.angle)&&(a.spec===undefined||validBag(a.spec)))
  if(a.type==='art')checkBook(typeof a.code==='string'&&db.ids.includes(a.code)&&digit(a.code)===a.i)
@@ -1523,7 +1527,7 @@ function storeBook(next){
 }
 function capturePick(token){
  const [type,num,key,theme]=token.split(':'),i=+num
- if(type==='backdrop')return {type,i:2,code:key,tone:bpTone}
+ if(type==='backdrop')return {type,i:2,code:key,tone:bpTone,...bpConfig(key)}
  if(type==='street')return {type,i,code:key,kind:theme,...streetPick(i,theme)}
  if(type==='bag'&&theme==='paper')return {type,i:1,code:key,angle:'front',spec:groupBag(key),paperGroup,paperMode}
  if(type==='bag'&&theme==='studio')return {type,i:1,code:key,angle:'front',spec:{...bagCurrent()},...(paperGroup==='base'?{}:{paperGroup,paperMode})}
@@ -1574,7 +1578,7 @@ function togglePick(token){
 }
 function shortName(a){
  const p=a.p,k='R'+a.i
- if(a.type==='backdrop')return backdropLines[a.code][0]+' · '+backdropInks[a.tone][0]
+ if(a.type==='backdrop')return backdropLines[a.code][0]+' · '+backdropInks[a.tone][0]+(a.settings?' · '+(a.settings.cols?a.settings.cols+' por linha · ':'')+'contraste '+a.settings.contrast+'% · marca '+a.settings.logo+'%':'')
  if(a.type==='street')return streetTypes[a.kind]+' · '+a.code+a.i+' · '+streetSeries[a.code][0]+' · '+streetColors[a.color||'base']
  if(a.type==='bag')return a.code+' · '+bags[a.code][0]+' · '+(a.spec?bagDesc(a.code,a.spec):bagAngles[a.angle])
  if(a.type==='art')return label(a.code)+' · '+(groups[family(a.code)]||'Estudo')
@@ -1592,7 +1596,7 @@ function soundPreload(){
 function pickPreview(a){
  const k='R'+a.i,p=a.p
  const pic=(s,color='')=>'<img loading="lazy" alt="Prévia" '+(color?'style="background:'+color+'"':'')+' src="'+seasonalUrl(s)+'">'
- if(a.type==='backdrop')return pic(backdropArt(a.code,a.tone))
+ if(a.type==='backdrop')return pic(backdropArt(a.code,a.tone,'off',false,a.settings))
  if(a.type==='street')return pic(streetArt(a.i,a.code,a.kind,a.color||'base',a.fields||{}))
  if(a.type==='bag')return pic(a.spec?bagFace(a.code,a.spec,'front'):bagSVG(a.code,a.angle))
  if(a.type==='art')return art(a.code,'original')
@@ -1621,7 +1625,7 @@ function recall(a){
  const k='R'+a.i
  $('brand').value=a.i
  let route='cores'
- if(a.type==='backdrop'){bpTone=a.tone;bpCrop=false;bpHair='off';route='backdrop';setTimeout(()=>$('fundo-'+a.code)?.scrollIntoView({block:'center'}),80)}
+ if(a.type==='backdrop'){bpDrafts[a.code]={...(a.settings||bpDefaults(a.code))};bpTone=a.tone;bpCrop=false;bpHair='off';route='backdrop';setTimeout(()=>$('fundo-'+a.code)?.scrollIntoView({block:'center'}),80)}
  if(a.type==='street'){streetCode=a.code;streetKind=a.kind;streetColor=a.color||'base';streetDraft[a.i]={...streetDraft[a.i],...(a.kind==='flag'?{title:'',sub:'',cta:''}:{enabled:false,phone:'',ig:'',info:''}),...a.fields};route='fachadas'}
  if(a.type==='bag'){
   paperGroup=a.paperGroup||'base';bagCode=a.code
@@ -1688,7 +1692,7 @@ async function importPicks(input){
   checkBook(file.size<5000000)
   const raw=JSON.parse(await file.text(),(k,v)=>{checkBook(!['__proto__','constructor','prototype'].includes(k));return v})
   checkBook(raw.version===2&&Array.isArray(raw.items)&&raw.items.length<=1000)
-  const valid=raw.items.map(validatePick),next=savedBook.slice()
+  const valid=raw.items.filter(a=>!(a?.type==='backdrop'&&['B','C','D','E'].includes(a.code))).map(validatePick),next=savedBook.slice()
   for(const a of valid)if(!next.some(x=>samePick(x,a)))next.push(a)
   const count=next.length-savedBook.length
   if(storeBook(next)){resetSelection();category='all';$('brand').selectedIndex=0;render();$('shelfStatus').textContent=count+' novas favoritas importadas.'}
@@ -1718,15 +1722,12 @@ function bindBook(view,editing){
 
 // Estudos para fotografia do Estúdio Ísis. As figuras de teste nunca entram no arquivo de impressão.
 const backdropLines={
+ J:['Noite de cobre','Xadrez com medalhão','A marca completa alterna com o perfil emoldurado. Estrelas de cobre marcam os encontros dos quadrados.'],
  G:['Tabuleiro','Xadrez clássico','Nome e símbolo se alternam em quadrados de alto contraste, como nos painéis de eventos.'],
  H:['Tom sobre tom','Xadrez suave','Uma diferença sutil de cor separa os quadrados e deixa o cabelo em primeiro plano.'],
  I:['Vichy','Xadrez retrô','Faixas translúcidas se cruzam como fios de tecido. Uma única assinatura ocupa a cartela no alto.'],
  F:['Jardim em série','Art Nouveau + institucional','As assinaturas se repetem entre as flores e o cabelo. O nome no alto continua visível no recorte vertical.'],
- D:['Assinatura','Clássico','O nome fica acima da cabeça. A área livre ajuda a comparar o antes e o depois.'],
- E:['Sol de 70','Retrô','As faixas fazem uma curva no alto e deixam as laterais livres para mostrar o comprimento.'],
  A:['Assinatura em série','Institucional','A marca se repete em linhas alternadas. Observe quantas assinaturas ficam visíveis ao fotografar de perto.'],
- B:['Luz de linho','Editorial','Uma assinatura no alto e curvas suaves nas bordas deixam o cabelo ocupar quase todo o quadro.'],
- C:['Jardim de Ísis','Art Nouveau','Flores de cobre, hastes e arcos emolduram o cabelo. O centro fica livre para mostrar o corte e as pontas.']
 }
 const backdropInks={
  linen:['Linho','#f4ecdf','#164e42','#ad542d','#d7ba91'],
@@ -1736,7 +1737,73 @@ const backdropInks={
  night:['Noite','#222536','#fcf1df','#d99779','#61607b']
 }
 const backdropHair={off:'Só painel',dark:'Cabelo escuro',gold:'Cabelo claro',red:'Acobreado'}
-let bpTone='linen',bpHair='off',bpCrop=false
+let bpTone='night',bpHair='off',bpCrop=false
+const bpDrafts={}
+function bpDefaults(k){
+ return {cols:k==='I'?18:'GHJ'.includes(k)?5:0,contrast:({G:100,H:10.5,I:12,J:91,F:42,A:100})[k],logo:100}
+}
+function bpLimits(k){
+ const limits={contrast:[0,100,.5],logo:[55,({A:108,F:110,I:120})[k]||115,1]}
+ if('GHJ'.includes(k))limits.cols=[3,9,1]
+ if(k==='I')limits.cols=[8,30,1]
+ return limits
+}
+function validBackdrop(k,v){
+ if(v===undefined)return true
+ const limits=bpLimits(k)
+ return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===3&&
+  (limits.cols||v.cols===0)&&Object.entries(limits).every(([key,[lo,hi,step]])=>Number.isFinite(v[key])&&v[key]>=lo&&v[key]<=hi&&Number.isInteger(v[key]/step))
+}
+function bpSettings(k){return bpDrafts[k]??=bpDefaults(k)}
+function bpConfig(k){
+ const v=bpSettings(k),d=bpDefaults(k)
+ return Object.keys(d).some(key=>v[key]!==d[key])?{settings:{...v}}:{}
+}
+function bpCaption(k,key,v){
+ if(key==='cols')return v+' por linha'
+ return v.toLocaleString('pt-BR')+'%'
+}
+function bpSliders(k){
+ const limits=bpLimits(k),v=bpSettings(k)
+ const titles={cols:'Quadrados',contrast:k==='F'?'Contraste lateral':k==='A'?'Contraste da marca':'Contraste do fundo',logo:'Tamanho da marca'}
+ return `<div class="bpTune">${['cols','contrast','logo'].filter(key=>limits[key]).map(key=>{
+  const [lo,hi,step]=limits[key]
+  return `<label>${titles[key]}<output>${bpCaption(k,key,v[key])}</output><input type="range" data-bp="${key}" min="${lo}" max="${hi}" step="${step}" value="${v[key]}"></label>`
+ }).join('')}<button class="small" data-bpreset="${k}">Restaurar ajustes</button></div>`
+}
+function bindBackdrops(){
+ for(const card of main.querySelectorAll('.bpTune')){
+  const reset=card.querySelector('button'),k=reset.dataset.bpreset
+  const article=card.closest('article'),open=article.querySelector('.streetOpen'),link=article.querySelector('a[download]')
+  const redraw=()=>{
+   const old=new Set([link.href,open.dataset.largeSign])
+   const art=seasonalUrl(backdropArt(k,bpTone,'off',false,bpSettings(k)))
+   const preview=bpHair==='off'&&!bpCrop?art:seasonalUrl(backdropArt(k,bpTone,bpHair,bpCrop,bpSettings(k)))
+   link.href=art
+   open.dataset.largeSign=preview
+   open.querySelector('img').src=preview
+   movieUrls=movieUrls.filter(url=>!old.has(url))
+   for(const url of old)URL.revokeObjectURL(url)
+   updateMarks()
+  }
+  const sync=input=>{
+   const key=input.dataset.bp
+   const caption=bpCaption(k,key,+input.value)
+   input.setAttribute('aria-valuetext',caption)
+   input.parentElement.querySelector('output').value=caption
+  }
+  for(const input of card.querySelectorAll('input')){
+   sync(input)
+   input.oninput=()=>{bpSettings(k)[input.dataset.bp]=+input.value;sync(input);redraw()}
+  }
+  reset.onclick=()=>{
+   bpDrafts[k]=bpDefaults(k)
+   for(const input of card.querySelectorAll('input')){input.value=bpSettings(k)[input.dataset.bp];sync(input)}
+   redraw()
+  }
+ }
+}
+
 function backdropFigure(t){
  const [base,mid,light]={dark:['#1b1318','#49302c','#92674e'],gold:['#795335','#dbb279','#fff0bf'],red:['#43191a','#9e4025','#f99c58']}[t]
  const locks=Array.from({length:42},(_,i)=>{
@@ -1746,50 +1813,52 @@ function backdropFigure(t){
  const hair="M449 340C327 339 289 429 294 534C302 631 250 679 273 778Q286 835 263 870Q301 851 304 791Q319 902 382 937L363 883Q410 969 495 959L473 938Q530 930 564 864L552 905Q612 854 605 766Q612 830 635 851Q617 805 631 740C647 663 606 625 610 511C614 414 557 337 449 340Z"
  return `<defs><linearGradient id="cape"><stop stop-color="#413c40"/><stop offset=".55" stop-color="#24232a"/><stop offset="1" stop-color="#48434a"/></linearGradient><linearGradient id="locks" x2=".91" y2=".2"><stop stop-color="${base}"/><stop offset=".4" stop-color="${mid}"/><stop offset=".64" stop-color="${light}"/><stop offset="1" stop-color="${base}"/></linearGradient><clipPath id="silhouette"><path d="${hair}"/></clipPath></defs><path fill="url(#cape)" d="M102 1100Q114 793 198 750Q449 600 702 750Q788 793 798 1100"/><path d="${hair}" fill="url(#locks)"/><g clip-path="url(#silhouette)">${locks}</g>`
 }
-function backdropArt(code,tone,hair='off',crop=false){
+function backdropArt(code,tone,hair='off',crop=false,options=bpDefaults(code)){
  const [,paper,ink,copper,soft]=backdropInks[tone]
  const mark=(part,x,y,w,h,color=ink)=>data['R2-'+part].replace(/width="\d+" height="\d+"/,`x="${x}" y="${y}" width="${w}" height="${h}"`).replace(/ id="[^"]*"/g,'').replace(/#[0-9a-f]{6}/ig,v=>v.toLowerCase()==='#035440'?color:copper)
  const title=(x,y,w)=>mark('nome',x,y,w,w*.27)
  const icon=(x,y,w)=>mark('simbolo',x,y,w,w*.505)
  const mirror=art=>art+`<g transform="translate(900 0) scale(-1 1)">${art}</g>`
+ const zoom=options.logo/100,opacity=options.contrast/100
+ const scaleAt=(x,y,part)=>zoom===1?part:`<g transform="translate(${x} ${y}) scale(${zoom}) translate(${-x} ${-y})">${part}</g>`
  let art=''
- if(code==='G'||code==='H'){
-  const bold=code==='G'
-  const lightMark=icon(30,60,120).replace(/#[a-f0-9]{6}/gi,paper)
+ if('GHJ'.includes(code)){
+  const rich=code==='J',bold=code==='G'
+  const color=opacity>=.55?paper:ink
+  const solid=(part,fill)=>part.replace(/#[a-f0-9]{6}/gi,fill)
+  const medallion=`<g fill="none" stroke="${color}" opacity=".8" stroke-width="1.5"><path d="M90 18Q156 21 163 90Q156 159 90 162Q24 159 17 90Q24 21 90 18Z"/><path d="M37 48Q90 5 143 48M37 132Q90 175 143 132"/></g>`+solid(icon(34,61,112),color)
+  const light=solid(icon(30,60,120),color)
   const seal=icon(41,45,98)+title(16,99,148)
-  const motif=bold?lightMark:'<g opacity=".65">'+icon(41,65,98)+'</g>'
+  const motif=rich?medallion:bold?light:'<g opacity=".65">'+solid(icon(41,65,98),color)+'</g>'
   const word=bold?title(14,69,152):seal
-  art=`<defs><g id="motif">${motif}</g><g id="word">${word}</g></defs>`
-  for(let row=0;row<6;row++)for(let col=0;col<5;col++){
-   const alt=(row+col)%2
-   const y=10+row*180
-   art+=`<g transform="translate(${col*180} ${y})">`
-   if(alt)art+=`<rect y="${row===0?-10:0}" width="180" height="${row===0||row===5?190:180}" fill="${ink}" opacity="${bold?1:.105}"/>`
-   art+=`<use href="#${alt?'motif':'word'}"/></g>`
+  const cols=options.cols,side=900/cols,rows=Math.round(1100/side),pad=(1100-side*rows)/2
+  art=`<defs><g id="motif">${scaleAt(90,90,motif)}</g><g id="word">${scaleAt(90,90,word)}</g></defs>`
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+   const alt=(row+col)%2,y=pad+row*side
+   art+=`<g transform="translate(${col*side} ${y})">`
+   const bleed=Math.max(0,pad)
+   if(alt)art+=`<rect y="${row===0?-bleed:0}" width="${side}" height="${side+(row===0||row===rows-1?bleed:0)}" fill="${ink}" opacity="${opacity}"/>`
+   art+=`<use href="#${alt?'motif':'word'}" transform="scale(${side/180})"/></g>`
+  }
+  if(rich){
+   art+='<g fill="'+copper+'">'
+   for(let y=1;y<rows;y++)for(let x=1;x<cols;x++)art+=`<path transform="translate(${x*side} ${pad+y*side}) scale(${side/180})" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10"/>`
+   art+='</g>'
   }
  }else if(code==='I'){
-  art=`<defs><pattern id="vichy" patternUnits="userSpaceOnUse" width="100" height="100" x="25" y="25">
-  <path d="M0 0H50V100H0Z" fill="${ink}" opacity=".12"/>
-  <path d="M0 0H100V50H0Z" fill="${ink}" opacity=".12"/>
-  <path d="M25 0V100M0 25H100" stroke="${copper}" stroke-width="1.6" opacity=".34"/>
+  art=`<defs><pattern id="vichy" patternTransform="scale(${18/options.cols})" patternUnits="userSpaceOnUse" width="100" height="100" x="25" y="25">
+  <path d="M0 0H50V100H0Z" fill="${ink}" opacity="${opacity}"/>
+  <path d="M0 0H100V50H0Z" fill="${ink}" opacity="${opacity}"/>
+  <path d="M25 0V100M0 25H100" stroke="${copper}" stroke-width="1.6" opacity="${Math.min(.75,opacity*2.83)}"/>
   </pattern></defs><rect width="900" height="1100" fill="url(#vichy)"/>
   <rect x="207" y="69" width="486" height="200" rx="100" fill="${paper}"/>
-  <rect x="216" y="78" width="468" height="182" rx="91" fill="none" stroke="${copper}" stroke-width="2"/>`+title(279,123,342)
- }else if(code==='D'){
-  art=title(286,139,328)+`<g fill="${copper}"><path d="M350 256H432V258H350ZM468 256H550V258H468Z"/><path d="M450 248L456 257L450 266L444 257Z"/></g>`
- }else if(code==='E'){
-  const ribbons=[ink,copper,soft].map((fill,n)=>`<path d="M-8 ${121+n*23} H102 Q167 ${121+n*23} ${225+n*18} -10" fill="none" stroke="${fill}" stroke-width="17"/>`).join('')
-  const sun=Array.from({length:9},(_,n)=>`<path d="M450 104V${n%2?92:82}" stroke="${copper}" stroke-width="4" stroke-linecap="round" transform="rotate(${(n-4)*19} 450 151)"/>`).join('')
-  art=mirror(ribbons)+sun+`<path fill="${copper}" d="M414 151a36 36 0 0 1 72 0Z"/>`+title(264,173,372)
+  <rect x="216" y="78" width="468" height="182" rx="91" fill="none" stroke="${copper}" stroke-width="2"/>`+scaleAt(450,169,title(279,123,342))
  }else if(code==='A'){
-  const tile=icon(49,7,102)+title(10,62,180)
-  art=`<defs><g id="tile">${tile}</g></defs><rect x="22" y="22" width="856" height="1056" rx="8" fill="none" stroke="${soft}" stroke-width="2"/>`
+  const tile=scaleAt(100,58,icon(49,7,102)+title(10,62,180))
+  art=`<defs><g id="tile" opacity="${opacity}">${tile}</g></defs><rect x="22" y="22" width="856" height="1056" rx="8" fill="none" stroke="${soft}" stroke-width="2"/>`
   for(let r=0;r<7;r++)for(let j=0;j<4-r%2;j++){
    art+=`<use href="#tile" x="${35+210*j+105*(r%2)}" y="${44+150*r}"/>`
   }
- }else if(code==='B'){
-  art=`<path fill="${soft}" opacity=".48" d="M0 0H246C-15 290 217 532 0 836ZM900 1100H600C918 897 707 681 900 310Z"/><path d="M272 0C-4 318 265 573 0 883M900 248C651 660 907 893 548 1100" fill="none" stroke="${copper}" stroke-width="2.7"/>`+
-   title(254,107,392)+`<path stroke="${copper}" stroke-width="2" d="M321 248H427M473 248H579"/><path fill="${copper}" d="M450 228Q451 247 464 248Q451 250 450 268Q448 250 436 248Q448 247 450 228"/>`
  }else{
   const petals=Array.from({length:7},(_,n)=>`<g transform="rotate(${n*360/7})"><path d="M0 1Q-41-33-5-79Q1-87 7-76Q39-31 0 1" fill="${copper}" stroke="${paper}" stroke-width="3"/><path d="M0-17Q-9-41 0-65Q10-41 0-17" fill="${paper}" opacity=".68"/></g>`).join('')
   const flower=`<g id="flower">${petals}<circle r="17" fill="${ink}" stroke="${paper}" stroke-width="4"/></g>`
@@ -1800,16 +1869,16 @@ function backdropArt(code,tone,hair='off',crop=false){
   <path fill="${ink}" d="M110 457Q66 283 182 215Q122 270 110 457M127 483Q162 398 226 380Q215 445 127 483M144 508Q229 468 215 419Q230 481 144 508M86 919Q91 827 183 754Q142 856 86 919M64 792Q57 727 88 680Q109 746 64 792M75 969Q104 899 171 880Q139 949 75 969"/>
   <path fill="${soft}" d="M80 354Q131 175 117 318Q102 328 80 354M56 556Q82 584 70 689Q14 747 56 556M175 830Q200 798 212 717Q234 789 175 830"/>
   <use href="#flower" transform="translate(158 192) rotate(9) scale(.87)"/><use href="#flower" transform="translate(107 492) scale(.48)"/><use href="#flower" transform="translate(124 997) scale(.76)"/>`
-  if(code==='F'){
+  {
    const edge='<g opacity=".85" transform="scale(.56 1)">'+side+'</g>'
-   const small=icon(34,0,76)+title(0,41,144)
+   const small=scaleAt(72,40,icon(34,0,76)+title(0,41,144))
    const repeat=[282,461,640,819,998].map((y,n)=>{
     const x=n%2?145:160
     return `<use href="#seal" x="${x}" y="${y}"/><use href="#seal" x="${756-x}" y="${y}"/>`
    }).join('')
    art='<defs>'+flower+'<g id="seal">'+small+'</g></defs>'+mirror(edge)+
-     icon(345,68,210)+title(278,183,344)+'<g opacity=".42">'+repeat+'</g>'
-  }else art='<defs>'+flower+'</defs>'+mirror(side)+icon(321,74,258)+title(264,211,372)
+     scaleAt(450,172,icon(345,68,210)+title(278,183,344))+'<g opacity="'+opacity+'">'+repeat+'</g>'
+  }
  }
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${crop?'141 0 618.75 1100':'0 0 900 1100'}" width="${crop?619:900}" height="1100"><rect width="900" height="1100" fill="${paper}"/>${art}${hair==='off'?'':backdropFigure(hair)}</svg>`
 }
@@ -1817,20 +1886,19 @@ function backdropView(){
  const tones=Object.entries(backdropInks).map(([k,[title,paper,ink]])=>`<button data-btone="${k}" aria-pressed="${bpTone===k}"><i style="background:linear-gradient(110deg,${paper} 54%,${ink} 54%)"></i>${title}</button>`).join('')
  const tiles=keys=>keys.map(key=>{
   const [title,label,desc]=backdropLines[key]
-  const svg=seasonalUrl(backdropArt(key,bpTone))
-  const url=bpHair==='off'&&!bpCrop?svg:seasonalUrl(backdropArt(key,bpTone,bpHair,bpCrop))
+  const svg=seasonalUrl(backdropArt(key,bpTone,'off',false,bpSettings(key)))
+  const url=bpHair==='off'&&!bpCrop?svg:seasonalUrl(backdropArt(key,bpTone,bpHair,bpCrop,bpSettings(key)))
   return `<article id="fundo-${key}"><small>${key}　/　${label}</small><h3>${title}</h3>
   <button class="streetOpen" data-large-sign="${url}" aria-label="Ampliar ${title}"><img alt="Painel ${title}" src="${url}"></button>
-  <div class="streetLine">${mark('backdrop:2:'+key)}<a href="${svg}" download="Estudio-Isis-${key}-${bpTone}.svg">Baixar painel SVG ↓</a></div>
+  ${bpSliders(key)}<div class="streetLine">${mark('backdrop:2:'+key)}<a href="${svg}" download="Estudio-Isis-${key}-${bpTone}.svg">Baixar painel SVG ↓</a></div>
   <p>${desc}</p></article>`
  }).join('')
  return `<section class="street backdrop"><small>ESTÚDIO ÍSIS　 /　 FOTOGRAFIA</small><h2>Fundos para fotografar cabelos</h2>
  <div class="streetTones">${tones}</div>
  <div class="streetBar"><div class="pills">${buttons(backdropHair,bpHair,'bhair')}</div><div class="pills">${buttons({full:'Painel inteiro',story:'Recorte 9:16'},bpCrop?'story':'full','bcrop')}</div></div>
- <p class="muted">Compare o contraste com uma ilustração de cabelo. O SVG contém apenas o painel inteiro. O recorte simula uma foto vertical.</p>
- <div class="streetGrid">${tiles(['G','H','I'])}</div>
- <h3>Jardim, clássico e retrô</h3><div class="streetGrid">${tiles(['F','D','E'])}</div></div>
- <h3>Outras propostas</h3><div class="streetGrid">${tiles(['A','B','C'])}</div><p class="muted">Estudos sem escala. Antes de imprimir, meça a parede e teste uma amostra fosca sob a luz usada nas fotos.</p>
+ <p class="muted">Ajuste cada painel separadamente. Menos quadrados por linha deixam o xadrez maior. Salve uma favorita para guardar os ajustes. O SVG contém apenas o painel inteiro. O recorte simula uma foto vertical.</p>
+ <div class="streetGrid">${tiles(['G','J','H'])}</div>
+ <h3>Vichy e assinaturas</h3><div class="streetGrid">${tiles(['I','A','F'])}</div><p class="muted">Estudos sem escala. Antes de imprimir, meça a parede e teste uma amostra fosca sob a luz usada nas fotos.</p>
  ${streetDialogMarkup()}</section>`
 }
 function backdropAction(d){
@@ -16617,6 +16685,7 @@ function render(){
  if(identityOpen)out=identity(view)+out
  if(view==='datas')out=sharedBar('campaign')+out
  main.innerHTML=out
+ if(view==='backdrop')bindBackdrops()
  if(view==='fachadas')bindStreet()
  if(inBags){
   bindBagLab()
