@@ -1718,6 +1718,9 @@ function bindBook(view,editing){
 
 // Estudos para fotografia do Estúdio Ísis. As figuras de teste nunca entram no arquivo de impressão.
 const backdropLines={
+ G:['Tabuleiro','Xadrez clássico','Nome e símbolo se alternam em quadrados de alto contraste, como nos painéis de eventos.'],
+ H:['Tom sobre tom','Xadrez suave','Uma diferença sutil de cor separa os quadrados e deixa o cabelo em primeiro plano.'],
+ I:['Vichy','Xadrez retrô','Faixas translúcidas se cruzam como fios de tecido. Uma única assinatura ocupa a cartela no alto.'],
  F:['Jardim em série','Art Nouveau + institucional','As assinaturas se repetem entre as flores e o cabelo. O nome no alto continua visível no recorte vertical.'],
  D:['Assinatura','Clássico','O nome fica acima da cabeça. A área livre ajuda a comparar o antes e o depois.'],
  E:['Sol de 70','Retrô','As faixas fazem uma curva no alto e deixam as laterais livres para mostrar o comprimento.'],
@@ -1750,7 +1753,29 @@ function backdropArt(code,tone,hair='off',crop=false){
  const icon=(x,y,w)=>mark('simbolo',x,y,w,w*.505)
  const mirror=art=>art+`<g transform="translate(900 0) scale(-1 1)">${art}</g>`
  let art=''
- if(code==='D'){
+ if(code==='G'||code==='H'){
+  const bold=code==='G'
+  const lightMark=icon(30,60,120).replace(/#[a-f0-9]{6}/gi,paper)
+  const seal=icon(41,45,98)+title(16,99,148)
+  const motif=bold?lightMark:'<g opacity=".65">'+icon(41,65,98)+'</g>'
+  const word=bold?title(14,69,152):seal
+  art=`<defs><g id="motif">${motif}</g><g id="word">${word}</g></defs>`
+  for(let row=0;row<6;row++)for(let col=0;col<5;col++){
+   const alt=(row+col)%2
+   const y=10+row*180
+   art+=`<g transform="translate(${col*180} ${y})">`
+   if(alt)art+=`<rect y="${row===0?-10:0}" width="180" height="${row===0||row===5?190:180}" fill="${ink}" opacity="${bold?1:.105}"/>`
+   art+=`<use href="#${alt?'motif':'word'}"/></g>`
+  }
+ }else if(code==='I'){
+  art=`<defs><pattern id="vichy" patternUnits="userSpaceOnUse" width="100" height="100" x="25" y="25">
+  <path d="M0 0H50V100H0Z" fill="${ink}" opacity=".12"/>
+  <path d="M0 0H100V50H0Z" fill="${ink}" opacity=".12"/>
+  <path d="M25 0V100M0 25H100" stroke="${copper}" stroke-width="1.6" opacity=".34"/>
+  </pattern></defs><rect width="900" height="1100" fill="url(#vichy)"/>
+  <rect x="207" y="69" width="486" height="200" rx="100" fill="${paper}"/>
+  <rect x="216" y="78" width="468" height="182" rx="91" fill="none" stroke="${copper}" stroke-width="2"/>`+title(279,123,342)
+ }else if(code==='D'){
   art=title(286,139,328)+`<g fill="${copper}"><path d="M350 256H432V258H350ZM468 256H550V258H468Z"/><path d="M450 248L456 257L450 266L444 257Z"/></g>`
  }else if(code==='E'){
   const ribbons=[ink,copper,soft].map((fill,n)=>`<path d="M-8 ${121+n*23} H102 Q167 ${121+n*23} ${225+n*18} -10" fill="none" stroke="${fill}" stroke-width="17"/>`).join('')
@@ -1803,7 +1828,8 @@ function backdropView(){
  <div class="streetTones">${tones}</div>
  <div class="streetBar"><div class="pills">${buttons(backdropHair,bpHair,'bhair')}</div><div class="pills">${buttons({full:'Painel inteiro',story:'Recorte 9:16'},bpCrop?'story':'full','bcrop')}</div></div>
  <p class="muted">Compare o contraste com uma ilustração de cabelo. O SVG contém apenas o painel inteiro. O recorte simula uma foto vertical.</p>
- <div class="streetGrid">${tiles(['F','D','E'])}</div>
+ <div class="streetGrid">${tiles(['G','H','I'])}</div>
+ <h3>Jardim, clássico e retrô</h3><div class="streetGrid">${tiles(['F','D','E'])}</div></div>
  <h3>Outras propostas</h3><div class="streetGrid">${tiles(['A','B','C'])}</div><p class="muted">Estudos sem escala. Antes de imprimir, meça a parede e teste uma amostra fosca sob a luz usada nas fotos.</p>
  ${streetDialogMarkup()}</section>`
 }
