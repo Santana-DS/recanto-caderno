@@ -23,8 +23,11 @@ window.producaoSeda=function(host,ctx,get){
    return !p.closest('defs')&&(stroke.toLowerCase()===ctx.gold.toLowerCase()||/^url\(#[^)]*(gold|foil)\)/i.test(stroke))
   })
   if(trims.length)areas.trim='Filetes e ornamentos champagne'
+  for(const [key,layers] of Object.entries({fold:[1],main:[0],symbol:[0,1],name:[2,3],full:[0,1,2,3]})){
+   if(!selected.some(n=>layers.includes(+n.getAttribute('data-seda'))))delete areas[key]
+  }
   const series={'Cartão':'cartoes','Etiqueta':'etiquetas','Sacola':'sacolas'}[d.kind]
-  const details=window.sedaDetalhes[series][d.modeloId]
+  const details=window.sedaDetalhes?.[series]?.[d.modeloId]||[]
   const extra={}
   details.forEach((item,i)=>extra['detail'+i]='Especial · '+item.nome)
   Object.assign(areas,extra)
@@ -168,6 +171,8 @@ window.producaoSeda=function(host,ctx,get){
   const qty=Number(o.qty)
   if(!Number.isInteger(qty)||qty<1||qty>1000000)throw Error('Tiragem inválida')
   const files={Frente:d.front,...d.files}
+  if(o.finish!=='plain'&&!mask)throw Error('Confira a área escolhida antes de baixar.')
+  for(const source of Object.values(files))parse(source)
   if(mask){files.Prova=proof;files.Mascara=mask}
   const rows=[['Modelo',d.model+' · '+d.code],['Formato',d.size],['Papel e gramatura',o.paper.trim()||d.stock]]
   if(d.handle)rows.push(['Alça',d.handle])
@@ -176,6 +181,7 @@ window.producaoSeda=function(host,ctx,get){
   if(mask&&o.area.startsWith('detail'))rows.push(['Ornamento','Aplicar somente pela máscara, sem imprimir o ornamento na base.'])
   if(mask)rows.push(['Máscara','Preto = aplicação. Arte de base mantida. Validar reserva, espessuras e registro. '+(o.finish==='gloss'?'Azul na prova simula o brilho.':'Cor metalizada ilustrativa.')])
   rows.push(['Conferência','SVG RGB sem sangria adicional. Validar gabarito e fontes antes da produção.'])
+  if(files.CorteVerso)rows.push(['Corte em viés','CorteVerso.svg espelha o corte frontal. Conferir registro e sentido de virada.'])
   if(o.notes.trim())rows.push(['Observações',o.notes.trim().replace(/\s+/g,' ')])
   const request='Cotar valor unitário, total, frete, prazo e prova. Separar custos de faca e clichê quando houver.'
   const amount=qty.toLocaleString('pt-BR')+' un.',product=d.kind+' · Dobras de Seda',stamp=new Date().toLocaleDateString('pt-BR')
@@ -184,7 +190,7 @@ window.producaoSeda=function(host,ctx,get){
   const pdf=await quotePDF({brand:d.brand,product,amount,stamp,rows,request,figures,files:titles})
   const text=[stamp,d.brand,product,amount,...rows.map(r=>r.join(' — ')),request,...titles,'Somente orçamento. Produção sujeita à aprovação da prova.'].join('\n')
   const blob=zip?zipEntries(titles,[pdf,...['\uFEFF'+text,...Object.values(files)].map(x=>new TextEncoder().encode(x))]):new Blob([pdf],{type:'application/pdf'})
-  const a=document.createElement('a');a.download='Seda-'+ctx.code+'-'+d.kind+'-'+o.finish+(zip?'.zip':'.pdf')
+  const a=document.createElement('a');a.download='Seda-'+ctx.code+'-'+d.kind+'-'+String(d.modeloId||'modelo').replace(/[^a-zA-Z0-9_-]/g,'')+'-'+o.finish+(zip?'.zip':'.pdf')
   a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
  }
  const refresh=window.painelSeda(panel,art,o=>draw(art(),o),download)

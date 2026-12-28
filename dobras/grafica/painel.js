@@ -1,3 +1,4 @@
+const sedaPrintDrafts=new Map()
 window.painelSeda = function (host, read, preview, exportar) {
   if (!host) return function () {};
   var uid = 'ds' + Math.random().toString(36).slice(2, 8);
@@ -432,6 +433,12 @@ window.painelSeda = function (host, read, preview, exportar) {
   btnPdf.addEventListener('click', function () { runExport(false); });
   btnZip.addEventListener('click', function () { runExport(true); });
 
+  let draftKey=''
+  function remember(){
+    if(draftKey)sedaPrintDrafts.set(draftKey,{qty:qtyIn.value,paper:paperIn.value,notes:notesTa.value,finish:state.finish,area:state.area,cleanMask:cleanIn.checked})
+  }
+  formPanel.addEventListener('input',remember)
+  formPanel.addEventListener('change',remember)
   function refresh() {
     var d = {};
     try { d = read() || {}; } catch (err) {
@@ -440,6 +447,18 @@ window.painelSeda = function (host, read, preview, exportar) {
     var brand = d.brand ? String(d.brand) : 'Dobras de Seda';
     var model = d.model ? String(d.model) : '';
     var code = d.code ? String(d.code) : '';
+    const nextKey=JSON.stringify([brand,d.kind])
+    if(nextKey!==draftKey){
+      remember()
+      draftKey=nextKey
+      const draft=sedaPrintDrafts.get(nextKey)||{qty:'100',paper:'',notes:'',finish:'gold',area:'',cleanMask:true}
+      Object.assign(state,draft)
+      qtyIn.value=draft.qty
+      paperIn.value=draft.paper
+      notesTa.value=draft.notes
+      cleanIn.checked=draft.cleanMask
+      finRadios.forEach(r=>r.checked=r.value===draft.finish)
+    }
     kicker.textContent = brand + ' · Produção gráfica';
     titleEl.textContent = model ? (model + (code ? ' (' + code + ')' : '')) : (code || brand);
     subEl.textContent = [d.kind, d.size].filter(Boolean).join(' · ');

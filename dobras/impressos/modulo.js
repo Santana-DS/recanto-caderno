@@ -17,9 +17,9 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
 
   /* Estado persistente entre trocas de modelos e atualizações globais */
   var state = {
-    piece: 'cartao',       // 'cartao' | 'etiqueta'
+    piece: location.hash==='#tags'?'etiqueta':'cartao',       // 'cartao' | 'etiqueta'
     cardModel: 'plissado', // 'plissado' | 'atelier' | 'selo'
-    tagModel: 'gota',      // 'gota' | 'arco' | 'fitadupla'
+    tagModel: location.hash==='#tags'?'vinco':'gota',      // 'gota' | 'arco' | 'fitadupla'
     viewMode: 'par',       // 'par' | 'frente' | 'verso'
     cardTone: 'claro',     // 'claro' | 'tinto'
     card: {
@@ -45,6 +45,9 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
   };
 
   var CARD_MODELS = [
+    {id:'portico',nome:'Pórtico',desc:'Facetas e filetes de ouro'},
+    {id:'vies',nome:'Viés',desc:'Dois planos e uma dobra diagonal'},
+    {id:'mare',nome:'Maré',desc:'Curvas de seda e verso em duas áreas'},
     {
       id: 'plissado',
       nome: 'Plissado de Seda',
@@ -62,7 +65,81 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
     }
   ];
 
+  const couture={
+    vinco:{nome:'Vinco de Seda',desc:'Corte reto · dobra ilustrada',path:'M0 0H500V900H0Z'},
+    barra:{nome:'Barra em Viés',desc:'Recorte diagonal · assinatura lateral',path:'M0 0H500V755L0 900Z'},
+    lapela:{nome:'Lapela',desc:'Gola de alfaiataria · ponta central',path:'M0 0H500V764L250 900L0 764Z'},
+    parfum:{nome:'Parfum',desc:'Ombros curvos · rótulo de perfumaria',path:'M155 0H345V99C345 168 500 132 500 263V848Q500 900 448 900H52Q0 900 0 848V263C0 132 155 168 155 99Z'}
+  }
+  function coutureTag(ctx,id,back){
+    const p=getPalette(ctx),t=state.tag,uid=nextUid('couture')
+    const {ink,bg,gold}=p,v=id==='vinco',a=id==='barra',l=id==='lapela',f=id==='parfum'
+    const shape=back&&a?'M0 0H500V900L0 755Z':couture[id].path
+    const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`
+    const path=(d,c)=>`<path d="${d}" fill="${c}"/>`
+    const line=(d,c=gold,t=4)=>`<path d="${d}" stroke="${c}" stroke-width="${t}" fill="none"/>`
+    const jewel=(x,y,r=12)=>path('M'+x+' '+(y-r)+'l'+r*.65+' '+r+' -'+r*.65+' '+r+' -'+r*.65+' -'+r+'Z',gold)
+    const logo=(type,x,y,w,h,color=ink)=>embedLogo(ctx,type,x,y,w,h,color,gold)
+    const qr=state.qr.onTag&&state.qr.dataUrl
+    const ref=String(t.referencia||'').trim(),price=String(t.preco||'').trim(),size=String(t.tamanho||'').trim()
+    const light=luminance(bg)>.62?bg:'#fffaf0',dark=luminance(ink)<.32?ink:'#4b1525'
+    const label=(txt,x,y,font,limit,c=dark,family='Arial',sp=0)=>{
+      const g=document.createElement('canvas').getContext('2d')
+      g.font=font+'px '+family
+      const attr=g.measureText(txt).width+sp*txt.length>limit?' textLength="'+limit+'" lengthAdjust="spacingAndGlyphs"':''
+      return `<text x="${x}" y="${y}" font-family="${family}" font-size="${font}" letter-spacing="${sp}" fill="${c}" text-anchor="middle"${attr}>${escSvg(txt)}</text>`
+    }
+    let body=''
+    if(!back){
+      body+=rect(0,0,500,900,a||f?ink:bg)
+      if(v){
+        body+=path('M0 749L500 594V900H0Z',p.softTint)+path('M0 749L500 594L500 680Z',p.silkMid)
+        body+=line('M250 102V214 M45 761L455 634')+jewel(250,222)
+        body+=logo('vertical',88,257,324,329)
+        body+=line('M197 819H232 M268 819H303')+jewel(250,819,15)
+      }else if(a){
+        body+=path('M0 0H127L0 690Z',p.inkDeep)+path('M0 735L500 587V755L0 900Z',p.inkLight)
+        body+=line('M45 784L455 665 M45 805L455 686 M427 55V563')+jewel(427,577)
+        body+=logo('simbolo',48,206,273,274,bg)
+        body+='<g transform="translate(323 608) rotate(-90)">'+logo('nome',0,0,462,83,bg)+'</g>'
+      }else if(l){
+        body+=path('M0 0H500V171L250 276L0 171Z',ink)+path('M0 0H125L250 276L0 99Z M500 0H375L250 276L500 99Z',p.inkLight)
+        body+=path('M0 151L104 107L250 276L0 192Z M500 151L396 107L250 276L500 192Z',p.inkDeep)
+        body+=line('M44 178L250 275L456 178 M46 735L250 846L454 735')+jewel(250,769,19)
+        body+=logo('vertical',84,322,332,358)
+      }else{
+        body+=line('M180 117H320 M180 131H320 M38 337V825Q38 860 73 860H427Q462 860 462 825V337')
+        body+=path('M40 337Q250 109 460 337V697Q250 858 40 697Z',bg)
+        body+=line('M57 345Q250 140 443 345V689Q250 833 57 689Z')
+        body+=jewel(250,284,13)+logo('vertical',92,322,316,365)+jewel(250,710)
+      }
+    }else{
+      const top=f?229:158
+      body+=rect(0,0,500,900,v||l?ink:light)
+      if(v||l)body+=rect(31,top-26,438,l?590:686,light,l?15:0)
+      if(a)body+=path('M0 715L500 860V910H0Z',ink)+line('M40 706L460 828')
+      if(l)body+=line('M83 746L250 835L417 746')+jewel(250,779)
+      if(f)body+=line('M180 117H320 M180 131H320 M54 823H446')
+      body+=logo('nome',116,top,268,86,dark)
+      const split=top+138
+      body+=line('M62 '+(split-25)+'H438 M62 '+(split+105)+'H438 M303 '+(split-25)+'v130',gold,2)
+      body+=label('PREÇO',182,split+10,21,212,dark,'Arial',3)+label('TAMANHO',373,split+10,21,122,dark,'Arial',.6)
+      if(price)body+=label(price,182,split+76,43,213,dark,'Georgia')
+      else body+=line('M80 '+(split+79)+'h206',dark,1.5)
+      if(size)body+=label(size,373,split+76,40,115,dark,'Georgia')
+      else body+=line('M321 '+(split+79)+'h103',dark,1.5)
+      if(ref)body+=label('REF.  '+ref,250,split+149,23,365,dark,'Arial',1)
+      const yy=split+(ref?175:133),cx=qr?(a?352:150):250
+      if(qr)body+=renderQrFrame(a?60:240,yy,200,p,qr,dark)
+      const notes=wrapLines(t.nota,qr?14:30,qr?4:3)
+      if(notes.length)notes.forEach((str,k)=>body+=label(str,cx,yy+102+(k-(notes.length-1)/2)*29,22,qr?156:370,dark,'Georgia'))
+      else body+=logo('simbolo',cx-60,yy+36,120,120,dark)
+      if(v)body+=line('M80 777H224 M276 777H420')+jewel(250,777)
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="50mm" height="90mm" viewBox="0 0 500 900"><defs><clipPath id="${uid}"><path d="${shape}"/></clipPath></defs><g clip-path="url(#${uid})">${body}${renderEyelet(250,70,p)}</g></svg>`
+  }
   var TAG_MODELS = [
+    ...Object.entries(couture).map(([id,{nome,desc}])=>({id,nome,desc})),
     {
       id: 'gota',
       nome: 'Gota de Seda',
@@ -245,7 +322,87 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
    * Respeita ctx.layout ('horizontal' 900x500 | 'vertical' 500x900)
    * ------------------------------------------------------------------------- */
 
+  const extraCards=['portico','vies','mare']
+  function makeCard(ctx,id,tone,back){
+    const p=getPalette(ctx),v=ctx.layout==='vertical',W=v?500:900,H=v?900:500
+    const b=Number(ctx.code[0]),deep=tone==='tinto'&&!back
+    const bg=deep?p.ink:p.bg,ink=deep?p.bg:p.ink,g=p.gold
+    const qr=state.qr.dataUrl&&state.qr.onCard
+    const c=state.card
+    const panel=(x,y,w,h,color)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}"/>`
+    const path=(d,f='none',stroke='none',sw=3.6)=>`<path d="${d}" fill="${f}" stroke="${stroke}" stroke-width="${sw}"/>`
+    const thread=d=>path(d,'none',g)
+    const badge=(x,y,color)=>`<g transform="translate(${x} ${y})">`+[
+      path('M0 -14L8 0L0 14L-8 0Z',color),
+      path('M-15 8Q-4 -13 15 -8Q6 10 -15 8Z',color),
+      path('M0 0C-24 -25 -27 17 0 0C24 -25 27 17 0 0Z',color)
+    ][b-1]+'</g>'
+    const frame=(n,t)=>`M${n+t} ${n}H${W-n-t}l${t} ${t}V${H-n-t}l-${t} ${t}H${n+t}l-${t} -${t}V${n+t}Z`
+    const logo=(x,y,w,h,type=v?'vertical':'horizontal',a=ink,accent=g)=>embedLogo(ctx,type,x,y,w,h,a,accent)
+    let s=panel(0,0,W,H,bg)
+    if(!back){
+      if(id==='portico'){
+        s+=path(frame(24,48),mixHex(bg,ink,.07))+path(frame(45,42),bg,g,4)
+        if(b===1)s+=thread(frame(58,35))
+        if(b===2)s+=path(frame(60,36),'none',ink,2)
+        if(b===3)s+=thread('M60 98Q'+W/2+' 28 '+(W-60)+' 98M60 '+(H-98)+'Q'+W/2+' '+(H-28)+' '+(W-60)+' '+(H-98))
+        for(const y of [46,H-46])s+=panel(W/2-30,y-16,60,32,bg)+badge(W/2,y,g)
+        s+=v?logo(87,162,326,576):logo(136,108,628,284)
+      }else if(id==='vies'){
+        const start=[445,365,408][b-1],end=start-181
+        const d='M0 0H'+start+'L'+end+' 500H0Z'
+        s+='<g'+(v?' transform="translate(500 0) rotate(90)"':'')+'>'+path(d,ink)
+        s+=path('M0 500L'+start+' 0L'+end+' 500Z',mixHex(ink,g,.19))
+        for(const k of b===1?[0,14]:[0])s+=thread('M'+(start-46-k)+' 48l-146 404')
+        s+=badge(106,98,g)+'</g>'
+        s+=v?logo(100,445,300,374):logo(start+12,69,900-start-54,360,'vertical')
+      }else{
+        const sweep=['M0 312C245 620 533 253 900 380','M0 449C319 209 590 634 900 305','M0 344C235 511 535 322 900 406'][b-1]
+        s+='<g transform="scale('+W/900+' '+H/500+')">'+path(sweep+'V500H0Z',ink)
+        s+='<g transform="translate(0 -22)">'+path(sweep+'V530H0Z',mixHex(ink,bg,.76))+'</g>'+path(sweep+'V500H0Z',ink)
+        s+='<g transform="translate(0 -10)">'+thread(sweep)+'</g></g>'
+        s+=v?logo(78,95,344,408):logo(126,60,648,225)
+        s+=badge(W/2,H-45,g)
+      }
+    }else{
+      const title=String(c.titulo||'').trim()
+      const lines=[c.linha1,c.linha2,c.linha3].map(v=>String(v||'').trim()).filter(Boolean)
+      const measure=document.createElement('canvas').getContext('2d')
+      function text(t,x,y,sz,max,center=false,color=ink,serif=false){
+        if(!t)return ''
+        const family=serif?'Georgia':'Arial'
+        measure.font=sz+'px '+family
+        let fit=measure.measureText(t).width>max?' textLength="'+max+'" lengthAdjust="spacingAndGlyphs"':''
+        return `<text x="${x}" y="${y}" font-family="${family}" font-size="${sz}" text-anchor="${center?'middle':'start'}" fill="${color}"${fit}>${escSvg(t)}</text>`
+      }
+      const left=id==='mare'&&!v
+      const x=v?250:left?360:65,max=v?390:465
+      const tx=v?250:left?165:735,ty=v?678:250
+      if(id==='portico')s+=thread(frame(27,29))+badge(W/2,28,g)
+      if(id==='vies')s+=path('M0 0H'+W+'V95H0Z',ink)+thread('M42 108H'+(W-42))
+      if(id==='mare'){
+        s+=path(v?'M0 525Q250 596 500 525V900H0Z':'M0 0H295Q359 237 295 500H0Z',p.softTint)
+        s+=thread(v?'M38 520Q250 575 462 520':'M285 42Q335 237 285 458')
+      }
+      if(!left&&!v)s+=path('M566 '+(id==='vies'?150:62)+'V441','none',p.hairline,2)
+      const head=title||ctx.brand
+      s+=text(head,x,id==='vies'?61:v?114:104,36,max,v,id==='vies'?bg:ink,true)
+      if(id!=='vies')s+=thread('M'+(v?180:x)+' '+(v?146:134)+'h140')
+      const first=v?215:198
+      for(let k=0;k<(lines.length||(+c.pautas*3));k++){
+        const pos=first+k*(v?66:56)
+        s+=lines.length?text(lines[k],x,pos,26,max,v):path('M'+(v?56:x)+' '+pos+'h'+max,'none',p.muted,1.5)
+      }
+      wrapLines(c.nota,v?34:40,3).forEach((t,j)=>s+=text(t,x,(v?414:382)+j*28,21,max,v,ink,true))
+      const mid=id==='vies'&&!v?287:ty
+      if(qr)s+=renderQrFrame(tx-110,mid-110,220,p,state.qr.dataUrl,ink)
+      else s+=logo(tx-91,mid-96,182,182,'simbolo')
+      s+=badge(tx,mid+139,g)
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W/10}mm" height="${H/10}mm" viewBox="0 0 ${W} ${H}">${s}</svg>`
+  }
   function buildCardFrontSvg(ctx, modelId, tone) {
+    if(extraCards.includes(modelId))return makeCard(ctx,modelId,tone,false)
     var pal = getPalette(ctx);
     var isVert = ctx.layout === 'vertical';
     var W = isVert ? 500 : 900;
@@ -363,6 +520,7 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
   }
 
   function buildCardBackSvg(ctx, modelId) {
+    if(extraCards.includes(modelId))return makeCard(ctx,modelId,'claro',true)
     var pal = getPalette(ctx);
     var isVert = ctx.layout === 'vertical';
     var W = isVert ? 500 : 900;
@@ -551,6 +709,7 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
    * ------------------------------------------------------------------------- */
 
   function tagShapeData(modelId) {
+    if(couture[modelId])return {W:500,H:900,path:couture[modelId].path,holeX:250,holeY:70}
     if (modelId === 'arco') {
       return {
         W: 540,
@@ -592,6 +751,7 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
   }
 
   function buildTagFrontSvg(ctx, modelId) {
+    if(couture[modelId])return coutureTag(ctx,modelId,false)
     var pal = getPalette(ctx);
     var sh = tagShapeData(modelId);
     var uid = nextUid('tf');
@@ -652,6 +812,7 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
   }
 
   function buildTagBackSvg(ctx, modelId) {
+    if(couture[modelId])return coutureTag(ctx,modelId,true)
     var pal = getPalette(ctx);
     var sh = tagShapeData(modelId);
     var uid = nextUid('tb');
@@ -688,8 +849,8 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
     /* Bloco Preço */
     fields +=
       '<g>' +
-        '<rect x="' + boxX + '" y="270" width="' + boxW + '" height="118" rx="14" fill="' + pal.softTint + '" stroke="' + pal.gold + '" stroke-opacity="0.55" stroke-width="1.1"/>' +
-        '<text x="' + cx + '" y="302" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="13" letter-spacing="2.6" fill="' + pal.muted + '">PREÇO</text>';
+        '<rect x="' + boxX + '" y="270" width="' + boxW + '" height="118" rx="14" fill="' + (!preco && pal.bgIsDark?'#fffaf0':pal.softTint) + '" stroke="' + pal.gold + '" stroke-opacity="0.55" stroke-width="1.1"/>' +
+        '<text x="' + cx + '" y="302" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="13" letter-spacing="2.6" fill="' + (!preco && pal.bgIsDark?'#50142a':pal.muted) + '">PREÇO</text>';
     if (preco) {
       fields += '<text x="' + cx + '" y="356" text-anchor="middle" font-family="' + FONT_SERIF + '" font-size="38" font-weight="600" fill="' + pal.ink + '">' + escSvg(preco) + '</text>';
     } else {
@@ -705,8 +866,8 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
     /* Tamanho */
     fields +=
       '<g>' +
-        '<rect x="' + boxX + '" y="' + rowY + '" width="' + halfW + '" height="106" rx="12" fill="' + pal.bg + '" stroke="' + pal.gold + '" stroke-opacity="0.5" stroke-width="1"/>' +
-        '<text x="' + (boxX + halfW / 2) + '" y="' + (rowY + 30) + '" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="12" letter-spacing="2.2" fill="' + pal.muted + '">TAMANHO</text>';
+        '<rect x="' + boxX + '" y="' + rowY + '" width="' + halfW + '" height="106" rx="12" fill="' + (!tamanho && pal.bgIsDark?'#fffaf0':pal.bg) + '" stroke="' + pal.gold + '" stroke-opacity="0.5" stroke-width="1"/>' +
+        '<text x="' + (boxX + halfW / 2) + '" y="' + (rowY + 30) + '" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="12" letter-spacing="2.2" fill="' + (!tamanho && pal.bgIsDark?'#50142a':pal.muted) + '">TAMANHO</text>';
     if (tamanho) {
       fields += '<text x="' + (boxX + halfW / 2) + '" y="' + (rowY + 78) + '" text-anchor="middle" font-family="' + FONT_SERIF + '" font-size="30" font-weight="600" fill="' + pal.ink + '">' + escSvg(tamanho) + '</text>';
     } else {
@@ -718,8 +879,8 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
     var refX = boxX + halfW + halfGap;
     fields +=
       '<g>' +
-        '<rect x="' + refX + '" y="' + rowY + '" width="' + halfW + '" height="106" rx="12" fill="' + pal.bg + '" stroke="' + pal.gold + '" stroke-opacity="0.5" stroke-width="1"/>' +
-        '<text x="' + (refX + halfW / 2) + '" y="' + (rowY + 30) + '" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="12" letter-spacing="2.2" fill="' + pal.muted + '">REFERÊNCIA</text>';
+        '<rect x="' + refX + '" y="' + rowY + '" width="' + halfW + '" height="106" rx="12" fill="' + (!referencia && pal.bgIsDark?'#fffaf0':pal.bg) + '" stroke="' + pal.gold + '" stroke-opacity="0.5" stroke-width="1"/>' +
+        '<text x="' + (refX + halfW / 2) + '" y="' + (rowY + 30) + '" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="12" letter-spacing="2.2" fill="' + (!referencia && pal.bgIsDark?'#50142a':pal.muted) + '">REFERÊNCIA</text>';
     if (referencia) {
       fields += '<text x="' + (refX + halfW / 2) + '" y="' + (rowY + 76) + '" text-anchor="middle" font-family="' + FONT_SANS + '" font-size="21" font-weight="500" letter-spacing="0.8" fill="' + pal.ink + '">' + escSvg(referencia) + '</text>';
     } else {
@@ -765,6 +926,8 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
    * ------------------------------------------------------------------------- */
 
   function buildPairSvg(frontSvg, backSvg, itemW, itemH, label) {
+    frontSvg=frontSvg.replace(/ width="[0-9.]+mm" height="[0-9.]+mm"/,'')
+    backSvg=backSvg.replace(/ width="[0-9.]+mm" height="[0-9.]+mm"/,'')
     var pad = 48;
     var gap = 56;
     var totalW = pad * 2 + itemW * 2 + gap;
@@ -1639,13 +1802,14 @@ window.impressos = (host,ctx)=>{ if(!impSeda.has(ctx.brand)){let mod;
 
     atualizarProducao=window.producaoSeda(host,ctx,()=>{
       const s=getCurrentSvgs(),tag=state.piece==='etiqueta'&&isBoutique
-      const mm=svg=>svg.replace('<svg ', '<svg width="'+s.w/10+'mm" height="'+s.h/10+'mm" ')
+      const mm=svg=>/^<svg [^>]*width=/.test(svg)?svg:svg.replace('<svg ', '<svg width="'+s.w/10+'mm" height="'+s.h/10+'mm" ')
       const files={'Verso':mm(s.back)}
       if(tag){
         const sh=tagShapeData(s.modelId)
         files.Corte=mm('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+s.w+' '+s.h+'"><g fill="none" stroke="#b71046" stroke-width="1"><path d="'+sh.path+'"/><circle cx="'+sh.holeX+'" cy="'+sh.holeY+'" r="14"/></g></svg>')
       }
-      return {modeloId:s.modelId,kind:tag?'Etiqueta':'Cartão',model:({plissado:'Plissado de Seda',atelier:'Atelier Editorial',selo:'Selo e Fita',arco:'Arco',gota:'Gota',fitadupla:'Fita dupla'})[s.modelId]||s.modelId,size:s.w/10+' × '+s.h/10+' mm'+(tag?' (prancha com corte interno)':''),stock:'A definir',front:mm(s.front),files}
+      if(tag&&s.modelId==='barra')files.CorteVerso=files.Corte.replace(tagShapeData('barra').path,'M0 0H500V900L0 755Z')
+      return {modeloId:s.modelId,kind:tag?'Etiqueta':'Cartão',model:couture[s.modelId]?.nome||({portico:'Pórtico',vies:'Viés',mare:'Maré',plissado:'Plissado de Seda',atelier:'Atelier Editorial',selo:'Selo e Fita',arco:'Arco',gota:'Gota',fitadupla:'Fita dupla'})[s.modelId]||s.modelId,size:s.w/10+' × '+s.h/10+' mm'+(tag&&!couture[s.modelId]?' (prancha com corte interno)':''),stock:'A definir',front:mm(s.front),files}
     })
     /* Renderização inicial */
     syncControls();
