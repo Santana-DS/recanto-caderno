@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id),pick=el('pick'),layout=el('layout'),pal
 const brands=['Le’Rose Boutique','Estúdio Ísis','Linda & Leve']
 const names=['Pétala de Seda','Fita de Cetim','Mecha de Cetim','Lume de Ameixa','Prega Violeta','Laço de Jade']
 const pages={logos:'Assinaturas',favoritos:'♡ Favoritos',filmes:'Vinhetas',impressos:'Cartões e etiquetas',adesivos:'Adesivos',sacolas:'Sacolas',fachadas:'Fachada e painel',social:'Redes sociais',orcamento:'Orçamento'}
-let tab='logos',custom=['#fff9ee','#631425','#d3af76'],lastRose=6
+let tab=location.hash==='#adesivos'?'adesivos':'logos',custom=['#fff9ee','#631425','#d3af76'],lastRose=6
 const colors=['bg','ink','gold']
 const paletteSet=[
  ['Le’Rose','#fff9ee','#67122b','#d4ad74'],
@@ -123,6 +123,7 @@ brands.forEach((label,b)=>{
   group.append(new Option(number(i)+' · '+displayName(i),i))
  pick.append(group)
 })
+let logoFilter=0
 pick.value='6'
 function render(){
  const prev=el('stage'),stage=document.createElement('div')
@@ -142,13 +143,24 @@ function render(){
  el('choices').style.display=tab==='favoritos'?'none':'flex'
  if(tab==='favoritos'){showFavorites(stage);return}
  if(tab!=='logos'){window[tab](stage,ctx);stage.prepend(star(index));return}
- const groups=groupsFor(ctx.code[0])
+ if(logoFilter&&logoFilter!==Number(ctx.code[0]))logoFilter=Number(ctx.code[0])
+ const filters=document.createElement('div');filters.className='flex logoFilters'
+ ;['Todas · 18',...brands].forEach((name,b)=>{
+  const btn=button(name,()=>{
+   logoFilter=b
+   if(b&&ctx.code[0]!==String(b))pick.value=String(groupsFor(String(b))[0][1][0])
+   render()
+  })
+  btn.setAttribute('aria-pressed',String(logoFilter===b));filters.append(btn)
+ })
+ stage.append(filters)
+ const groups=brands.flatMap((name,b)=>logoFilter&&logoFilter!==b+1?[]:[[name,groupsFor(String(b+1))[0][1]]])
  for(const [title,indices] of groups){
  if(title){
   const h=document.createElement('h2');h.textContent=title;stage.append(h)
  }
  const list=document.createElement('div');list.className='unit';stage.append(list)
- list.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,'+(indices.length===4?'320':'290')+'px),1fr))'
+ list.classList.add('logoGrid')
  for(const i of indices){
   const item=context(collection[i]),box=document.createElement('div')
   box.className='swatch';box.style.background=item.bg;box.style.color=item.ink
@@ -601,43 +613,142 @@ window.social=function(host,ctx){
  }
  draw()
 }
-const stickers={shape:'circle',size:50,mode:'mono',logo:'assinatura',base:'pardo',bag:250}
+const stickers={model:'livre',place:'center',shape:'circle',size:50,mode:'mono',logo:'assinatura',base:'pardo',bag:250}
+let savedOriginal={...stickers}
 window.adesivos=(host,c)=>{
  const st=stickers
- const shapes={circle:['Redondo',1],oval:['Oval',.68],square:['Quadrado',1],rect:['Retangular',.57]}
+ const shapes={circle:['Redondo',1],oval:['Oval',.68],square:['Quadrado',1],rect:['Retangular',.57],strip:['Faixa',.36],petal:['Roseta',1],arch:['Arco',1.25]}
  const controls=(key,label,values)=>'<label>'+label+'<select data-st="'+key+'">'+Object.entries(values).map(([v,t])=>'<option value="'+v+'" '+(String(st[key])===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
  host.insertAdjacentHTML('beforeend','<h2>Adesivos · '+c.brand+'</h2><div class="stick"><div class="stickEdit">'+
- controls('shape','Formato',Object.fromEntries(Object.entries(shapes).map(([k,v])=>[k,v[0]])))+
+ controls('shape','Formato',Object.fromEntries(Object.entries(shapes).slice(0,4).map(([k,v])=>[k,v[0]])))+
  controls('size','Largura',{30:'30 mm',40:'40 mm',50:'50 mm',60:'60 mm',70:'70 mm',80:'80 mm',100:'100 mm'})+
  controls('logo','Arte',{assinatura:'Marca completa',simbolo:'Símbolo',nome:'Nome'})+
- controls('mode','Impressão',{mono:'Uma tinta · papel branco',duo:'Duas cores · papel branco',full:'Paleta com fundo'})+
+ controls('mode','Impressão',{mono:'Uma tinta · papel branco',duo:'Duas cores · papel branco',full:'Paleta com fundo',reverse:'Inverso · uma tinta no branco'})+
+ controls('place','Posição no kraft',{center:'Centro',high:'Alto',low:'Base',corner:'Canto inferior direito'})+
  controls('base','Simular sobre',{pardo:'Kraft pardo',branco:'Kraft branco'})+
  controls('bag','Tamanho de referência',{180:'P · 18 × 22 cm',250:'M · 25 × 30 cm',320:'G · 32 × 40 cm'})+
- '<p id="stkInfo"></p><div class="flex" id="stkActions"></div></div><div class="stkArt"></div><div class="stkBag"></div></div><p class="fach-note">O kraft é apenas uma simulação. Na impressão sobre branco, o fundo do SVG é transparente. A arte e o contorno de corte são arquivos separados na mesma escala. Confirme a sangria e o gabarito com a gráfica. A folha A4 é uma prova para imprimir a 100%, sem ajustar à página.</p>')
- function draw(){
-  const w=+st.size,h=Math.round(w*shapes[st.shape][1]),W=w*10,H=h*10,round=st.shape==='circle'||st.shape==='oval'
-  const shape=(attrs)=>round?'<ellipse cx="'+W/2+'" cy="'+H/2+'" rx="'+W/2+'" ry="'+H/2+'" '+attrs+'/>':'<rect width="'+W+'" height="'+H+'" '+attrs+'/>'
-  const type=st.logo==='assinatura'?c.layout:st.logo,mono=st.mode==='mono',full=st.mode==='full'
-  const contrast=hex=>{let [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255);return .21*r+.72*g+.07*b}
-  const tone=full||contrast(c.ink)<.72?c.ink:c.bg
-  const ratio=round?(type==='vertical'?.70:.78):.83
-  const raw=c.logo(type,tone,mono?tone:c.gold)
-  const art=raw.replace('<svg ','<svg x="'+W*(1-ratio)/2+'" y="'+H*(1-ratio)/2+'" width="'+W*ratio+'" height="'+H*ratio+'" ')
+ '<p id="stkInfo"></p><div class="flex" id="stkActions"></div></div><div class="stkArt"></div><div class="stkBag"></div></div><p class="fach-note">O kraft é apenas uma simulação. Em uma ou duas tintas sobre papel branco, o fundo é transparente. No modo inverso, o branco representa o papel sem tinta. A arte e o contorno de corte são arquivos separados na mesma escala. Confirme a sangria e o gabarito com a gráfica. A folha A4 é uma prova para imprimir a 100%, sem ajustar à página.</p>')
+ const models={
+  livre:['Essencial','circle',50,'assinatura','mono','center','O modelo original, com formato livre.'],
+  medalha:['Medalhão','circle',60,'assinatura','duo','center','Dois aros finos e um detalhe próprio de cada marca.'],
+  faixa:['Faixa de seda','strip',100,'nome','mono','low','Uma faixa horizontal para destacar o nome com uma só tinta.'],
+  jardim:['Roseta','petal',70,'simbolo','reverse','high','Recorte ondulado e monograma em reserva. Consulte a disponibilidade da faca.'],
+  portal:['Arcada','arch',60,'assinatura','full','center','Uma moldura em arco para acompanhar a altura da sacola. Corte especial.'],
+  cameo:['Camafeu','oval',80,'nome','reverse','center','Selo oval de alto contraste com ornamentos espelhados.'],
+  postal:['Bilhete','rect',100,'assinatura','duo','corner','Símbolo e nome separados por uma linha de pontos, como um bilhete de ateliê.']
+ }
+ function design(st){
+  const model=st.model,w=+st.size,h=Math.round(w*shapes[st.shape][1]),W=w*10,H=h*10
+  const round=['circle','oval'].includes(st.shape)
+  const outline=()=>{
+   if(st.shape==='arch')return 'M0 '+H+'V'+W/2+'A'+W/2+' '+W/2+' 0 0 1 '+W+' '+W/2+'V'+H+'Z'
+   const pt=(i,r)=>[W/2+W*r*Math.cos(i*Math.PI/16),H/2+H*r*Math.sin(i*Math.PI/16)].map(x=>x.toFixed(3)).join(' ')
+   return 'M'+pt(-1,.456)+Array.from({length:16},(_,i)=>'Q'+pt(i*2,.553)+' '+pt(i*2+1,.456)).join('')+'Z'
+  }
+  const shape=attrs=>round?'<ellipse cx="'+W/2+'" cy="'+H/2+'" rx="'+W/2+'" ry="'+H/2+'" '+attrs+'/>':(['arch','petal'].includes(st.shape)?'<path d="'+outline()+'" '+attrs+'/>':'<rect width="'+W+'" height="'+H+'" '+attrs+'/>')
+  const type=st.logo==='assinatura'?c.layout:st.logo,mono=st.mode==='mono',reverse=st.mode==='reverse',full=st.mode==='full'||reverse
+  const light=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).reduce((s,v,i)=>s+v*[.21,.72,.07][i],0)
+  const dark=light(c.ink)<.72?c.ink:light(c.bg)<.6?c.bg:'#251619'
+  const tone=reverse?'#ffffff':full?c.ink:dark,gold=mono?tone:reverse?'#ffffff':c.gold
+  const back=reverse?dark:full?c.bg:'#ffffff'
+  const path=(d,color=gold,sw=3)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>'
+  const motif={
+   1:'M-25 10Q-4 16 8-7M-10 10C-37 6-35-19-10 10M-4 5C-3-26 24-18-4 5M0 5Q12-1 27 9Q13 18 0 5',
+   2:'M-28 6C-6 16 6-25 28-11M-24 13C-4 20 10-14 26-5M-9 15Q12 0 19 5',
+   3:'M0 5C-14-26-39-12-13 1C-33 6-12 22 0 5C12 22 33 6 13 1C39-12 14-26 0 5M0 5L0-6'
+  }[c.code[0]]
+  const mark=(x,y,k=1)=>'<g transform="translate('+x+' '+y+') scale('+k+')">'+path(motif,gold,3.6)+'</g>'
+  const line=(x,y,r,col,sw=3)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+r+'" stroke="'+col+'" stroke-width="'+sw+'" fill="none"/>'
+  const badge=(which,x,y,w,h)=>c.logo(which,tone,gold).replace('<svg ','<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" ')
+  const standard=round?(type==='vertical'?.70:.78):.83
+  let ratio=standard,dec='',cy=500
+  if(model==='medalha'){
+   dec=line(500,500,452,tone,6)+line(500,500,428,gold,3)+mark(500,145,2.55)+[105,895].map(x=>'<path fill="'+gold+'" d="M'+x+' 480l13 20-13 20-13-20Z"/>').join('')
+   ratio=.604;cy=528
+  }else if(model==='faixa'){
+   dec=path('M26 25H974M26 335H974',tone,5)+path('M26 40H974M26 320H974',gold,2.6)+mark(75,180,1.4)+mark(925,180,1.4)
+   ratio=.735
+  }else if(model==='jardim'){
+   dec=line(500,500,407,gold,4)+line(500,500,384,tone,3)+Array.from({length:16},(_,i)=>'<circle transform="rotate('+i*22.5+' 500 500)" cx="500" cy="66" r="7" fill="'+gold+'"/>').join('')
+   ratio=.55
+  }else if(model==='portal'){
+   dec=path('M53 1197V500A447 447 0 0 1 947 500V1197Z',tone,6)+path('M83 1167V500A417 417 0 0 1 917 500V1167Z',gold,3)+mark(500,188,3.5)+path('M300 1062Q495 985 700 1062Q524 1026 300 1062Z',gold,5)
+   ratio=.648;cy=516
+  }else if(model==='cameo'){
+   dec='<ellipse cx="500" cy="340" rx="456" ry="300" fill="none" stroke="'+gold+'" stroke-width="4"/>'+mark(500,123,2.2)+mark(500,557,2.2)+path('M300 121H390M610 121H700M300 557H390M610 557H700')
+   ratio=type==='nome'?.735:.50
+  }else if(model==='postal'){
+   dec=path('M38 38H962V532H38ZM55 55H945V515H55Z',gold,4)
+   if(st.logo==='assinatura')dec+='<path d="M367 77V493" stroke="'+tone+'" stroke-dasharray="6 10" stroke-width="3"/>'+mark(656,135,1.95)+path('M550 424H762')
+   ratio=.76
+  }
+  const special=model==='postal'&&st.logo==='assinatura'
+  const content=special?badge('simbolo',84,112,249,346)+badge('nome',420,192,465,187):badge(type,500-500*ratio,cy*H/W-500*ratio*H/W,1000*ratio,1000*ratio*H/W)
+  const art='<g transform="scale('+W/1000+')">'+dec+content+'</g>'
   const svg=(body,width=W,height=H)=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+width/10+'mm" height="'+height/10+'mm" viewBox="0 0 '+width+' '+height+'">'+body+'</svg>'
-  const blank=shape('fill="'+(full?c.bg:'#ffffff')+'"')
-  const cut=shape('fill="none" stroke="#ff00ff" stroke-width="1"')
-  const preview=svg(blank+art)
-  const bw=+st.bag,bh=({180:220,250:300,320:400})[bw]
-  const bag='<svg viewBox="0 0 '+(bw+40)+' '+(bh+90)+'"><path d="M'+(12+bw*.29)+' 78c0-78 '+bw*.42+'-78 '+bw*.42+' 0" fill="none" stroke="#927155" stroke-width="5"/><rect x="12" y="68" width="'+bw+'" height="'+bh+'" fill="'+(st.base==='pardo'?'#c99e6e':'#fffefa')+'"/><path d="M12 80h'+bw+'" stroke="#633812" opacity=".22"/><g transform="translate('+(12+(bw-w)/2)+' '+(68+(bh-h)/2)+') scale(.1)">'+blank+art+'</g></svg>'
+  const blank=shape('fill="'+back+'"'),cut=shape('fill="none" stroke="#ff00ff" stroke-width="1"')
+  return {art,blank,cut,svg,w,h,W,H,shape,mono,full,reverse,tone,special,type,preview:svg(blank+art)}
+ }
+ function kraft(st,piece){
+  const {w,h,blank,art}=piece
+  const bw=+st.bag,bh=({180:220,250:300,320:400})[bw],brown=st.base==='pardo',x=24,y=83
+  const left=x+(st.place==='corner'?bw-w-14:(bw-w)/2)
+  const top=y+({center:(bh-h)/2,high:24,low:bh-h-20,corner:bh-h-14})[st.place]
+  const edge=brown?'#91613b':'#bbb4a8',handle=brown?'#b98956':'#ddd6c8',id='kraft'+st.model
+  const loop='M'+(x+bw*.27)+' '+(y+5)+'c0-92 '+bw*.46+'-92 '+bw*.46+' 0'
+  const paper=shape=>'<path d="'+shape+'" fill="none" stroke="'+edge+'" opacity=".43" stroke-width=".75"/>'
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(bw+55)+' '+(bh+113)+'"><defs><linearGradient id="'+id+'" x2="100%" y2="15%">'+
+   (brown?'<stop stop-color="#bf8e5b"/><stop offset=".09" stop-color="#d4a976"/><stop offset=".76" stop-color="#c99b65"/><stop offset="1" stop-color="#b98953"/>':'<stop stop-color="#ebe7de"/><stop offset=".1" stop-color="#fffefa"/><stop offset=".82" stop-color="#f7f5ee"/><stop offset="1" stop-color="#e7e1d6"/>')+
+   '</linearGradient><pattern id="'+id+'fiber" width="11" height="17" patternUnits="userSpaceOnUse"><path d="M1 3l1 1M9 12l-.6 1M6 7l.5-.5M2 15h1" stroke="#704927" stroke-width=".32" opacity=".31"/></pattern></defs>'+
+   '<path d="'+loop+'" transform="translate(6 -5)" fill="none" stroke="'+edge+'" stroke-width="4"/><path d="'+loop+'" fill="none" stroke="'+handle+'" stroke-width="5"/><path d="'+loop+'" fill="none" stroke="'+edge+'" stroke-dasharray=".8 1.6" opacity=".5" stroke-width="4"/>'+
+   '<path d="M24 83l9-7h'+bw+'v'+bh+'l-9 7Z" fill="'+edge+'"/><path d="M24 83l9-7h'+bw+'l-9 7Z" fill="'+handle+'"/>'+
+   '<rect x="24" y="83" width="'+bw+'" height="'+bh+'" fill="url(#'+id+')"/><rect x="24" y="83" width="'+bw+'" height="'+bh+'" fill="url(#'+id+'fiber)"/>'+
+   paper('M24 96h'+bw+'M24 '+(y+bh-11)+'h'+bw)+
+   '<g transform="translate('+left+' '+top+') scale(.1)">'+piece.shape('fill="#42240f" opacity=".16" transform="translate(0 5)"')+blank+art+'</g></svg>'
+ }
+ function choose(key){
+  if(st.model==='livre')savedOriginal={...st}
+  const [name,shape,size,logo,mode,place]=models[key]
+  Object.assign(st,key==='livre'?savedOriginal:{shape,size,logo,mode,place},{model:key,bag:st.bag,base:st.base})
+  host.querySelectorAll('[data-st]').forEach(e=>e.value=st[e.dataset.st])
+  draw()
+ }
+
+ const cards=document.createElement('div')
+ cards.className='stampModels'
+ const keys=Object.keys(models)
+ for(const key of keys){
+  const [title,shape,size,logo,mode,place]=models[key]
+  const example=key==='livre'?savedOriginal:{...st,shape,size,logo,mode,place,model:key}
+  const tile=button('',()=>choose(key));tile.dataset.stamp=key
+  tile.innerHTML=design(example).preview+'<span>'+title+'</span>'
+  cards.append(tile)
+ }
+ const switcher=document.createElement('div')
+ switcher.className='stampSwitch'
+ const cycle=d=>choose(keys[(keys.indexOf(st.model)+d+keys.length)%keys.length])
+ const prev=button('←',()=>cycle(-1)),next=button('→',()=>cycle(1))
+ prev.setAttribute('aria-label','Modelo anterior');next.setAttribute('aria-label','Próximo modelo')
+ const desc=document.createElement('div');switcher.append(prev,desc,next)
+ host.querySelector('.stick').before(cards,switcher)
+ function draw(){
+  const piece=design(st)
+  const {art,blank,cut,svg,w,h,W,H,shape,mono,full,reverse,tone,special,type,preview}=piece
+  const bag=kraft(st,piece)
+  const info=models[st.model]
+  host.querySelector('[data-st=shape]').closest('label').hidden=st.model!=='livre'
+  for(const card of cards.children)card.setAttribute('aria-pressed',card.dataset.stamp===st.model)
+  const current=cards.querySelector('[aria-pressed=true]');cards.scrollLeft+=current.getBoundingClientRect().left-cards.getBoundingClientRect().left-(cards.clientWidth-current.offsetWidth)/2
+  desc.innerHTML='<strong>'+info[0]+'</strong> · '+info[6]
   host.querySelector('.stkArt').innerHTML=preview+'<span>Arte ampliada · '+w+' × '+h+' mm</span>'
   host.querySelector('.stkBag').innerHTML=bag+'<span>Aplicação proporcional</span>'
   const nx=Math.floor(1940/(W+40)),ny=Math.floor(2720/(H+40)),num=nx*ny
-  const label=shapes[st.shape][0]+' · '+w+' × '+h+' mm · '+(mono?'1 tinta':full?'fundo impresso':'2 cores')
-  stickerSpec=label+' · '+c.brand+' '+c.code
+  const label=info[0]+' · '+shapes[st.shape][0]+' · '+w+' × '+h+' mm · '+(mono?'1 tinta':reverse?'1 tinta inversa':full?'fundo impresso':'2 cores')
+  stickerSpec=info[0]+' '+w+'×'+h+'mm · '+(special?'dupla':type)+' · '+(reverse?'inversa':mono?'1 cor':full?'fundo':'2 cores')+' · '+c.code
   let warning=(st.logo==='assinatura'&&(w<50||h<35))?' Confira as letras pequenas na prova. Para este tamanho, experimente o símbolo isolado.':''
   if(!full&&tone!==c.ink)warning+=' A tinta clara foi substituída pela cor do fundo da paleta para leitura no branco.'
   host.querySelector('#stkInfo').textContent=label+'. '+num+' por folha de prova.'+warning
-  const prefix='Adesivo-'+c.code+'-'+st.shape+'-'+w+'x'+h+'mm-'
+  const prefix='Adesivo-'+st.model+'-'+st.mode+'-'+c.code+'-'+st.shape+'-'+w+'x'+h+'mm-'
   function sheet(){
    let s='<defs><g id="sticker">'+blank+art+shape('fill="none" stroke="#999" stroke-width="1"')+'</g></defs>'
    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)s+='<use href="#sticker" x="'+((2100-nx*(W+40))/2+20+x*(W+40))+'" y="'+(100+y*(H+40))+'"/>'
