@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fita · Dobras de Seda</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 4%;max-width:1260px;background:#f6f1e9;color:#581529;font:15px/1.5 system-ui}h1,h2{font:normal clamp(32px,4vw,54px) Georgia;margin:12px 0}h2{font-size:30px}header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}small{font-size:11px;text-transform:uppercase;letter-spacing:2px}a{color:inherit;text-underline-offset:4px}button,select{font:inherit;color:inherit;border:1px solid #d6bfac;padding:8px 12px;background:transparent;border-radius:6px;cursor:pointer}button:hover,button[aria-pressed=true]{background:#67122b;color:#fff9ee}section{margin:22px 0 36px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}article{background:#fff9ee;text-align:center;padding:16px;border-radius:8px}article svg{width:100%;height:clamp(155px,20vw,245px);display:block;margin:12px auto 22px}article a{font-size:13px}aside{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:10px 0 25px}aside svg{display:block;width:100%;height:105px;background:#fff9ee;padding:10px;border-radius:4px;margin-bottom:6px}aside button{padding:6px;font-size:13px}hr{border:0;border-top:1px solid #d6bfac;margin:36px 0}#bag{display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:24px}#bag svg{width:100%}p{max-width:72ch} @media(max-width:720px){section,#bag{grid-template-columns:1fr}aside{grid-template-columns:repeat(3,1fr)}article svg{height:190px}aside svg{height:80px}nav{justify-content:flex-start}}
+</style>
+<header><small>Dobras de Seda　 /　 02</small><a href="#selo">Selo de fechamento ↓</a><a href="../index.html">Voltar ao caderno</a></header>
+<h1>Uma fita, três gestos</h1>
+<nav><select id="layout" aria-label="Composição"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option><option value="simbolo">Só símbolo</option></select><label><input type="checkbox" id="mono"> Uma tinta</label><button id="reset">Voltar à seleção C</button></nav>
+<section id="trio"></section>
+<h2>Compare as dobras</h2><p>A traz o desenho antigo e B, o primeiro refinamento artístico. C recupera a dobra original. D abre as iniciais e E explora a direção sugerida pelo Gemini. A 3.02 permanece aprovada.</p>
+<div id="choices"></div><a href="../index.html#hibrida">Ver seleção híbrida anterior ↗</a>
+<hr><small id="selo">Le’Rose Boutique　 /　 Embalagem</small><h2>O último toque</h2>
+<div id="bag"><div id="preview"></div><div><p>Uma faixa de <b>40 × 90 mm</b> entre as alças. Cole 45 mm na frente, junte as bordas da sacola e dobre o restante sobre o verso. A marca aparece em pé dos dois lados.</p>
+<select id="paper" aria-label="Cor do adesivo"><option>Marfim</option><option>Vinho</option><option>Branco · uma tinta</option></select><p><a download="Selo-LeRose.svg" id="dl">Baixar prova SVG em tamanho real ↓</a></p>
+<p>Medida inicial para teste. Confira o vão entre alças e a aderência no kraft com a sacola cheia. Arte sem sangria. Fechamento decorativo, sem garantia de inviolabilidade.</p></div></div>
+<script src="fitas.js"></script><script>
+const $=id=>document.getElementById(id),defaults=['1.02C','2.02C','3.02'],names=['Le’Rose Boutique','Estúdio Ísis','Linda & Leve'],url=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)
+let keys=[...defaults]
+function render(){
+$('trio').innerHTML=keys.map((k,i)=>{
+let s=assets[k][$('layout').value];if($('mono').checked)s=s.replace(/#[a-f0-9]{6}/gi,'#67122b')
+return '<article><small>'+k+' · '+(i===2?'Aprovada':names[i])+'</small>'+s+'<a download="'+k+'-'+$('layout').value+'.svg" href="'+url(s)+'">SVG ↓</a></article>'}).join('')
+$('choices').innerHTML=[0,1].map(i=>'<b>'+names[i]+'</b><aside>'+Object.keys(assets).filter(k=>k.startsWith(String(i+1))).map(k=>'<button data-key="'+k+'" aria-pressed="'+(keys[i]===k)+'">'+assets[k].simbolo+k+'</button>').join('')+'</aside>').join('')
+seal()}
+function seal(){
+let n=$('paper').selectedIndex,bg=['#fff9ee','#67122b','#fff'][n],ink=n===1?'#fff9ee':'#67122b'
+let mark=assets[keys[0]].vertical.replace('<svg ','<svg x="4" y="6.5" width="32" height="32" ').replace(/#67122b/gi,ink)
+if(n===2)mark=mark.replace(/#[a-f0-9]{6}/gi,ink)
+let half='<rect width="40" height="45" fill="'+bg+'"/>'+mark
+let flat=half+'<g transform="rotate(180 20 45)">'+half+'</g>'
+$('dl').href=url('<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="90mm" viewBox="0 0 40 90">'+flat+'</svg>')
+$('preview').innerHTML='<svg viewBox="0 0 580 345"><defs><linearGradient id="kraft"><stop stop-color="#b68856"/><stop offset=".45" stop-color="#e4bf8b"/><stop offset="1" stop-color="#c49a65"/></linearGradient></defs><rect width="580" height="345" rx="8" fill="#ebe1d2"/><path d="M119 139C119 -8 257 -8 257 139" fill="none" stroke="#836345" stroke-width="8"/><path fill="#a87a4c" d="M32 119L48 110H364L348 119V345H32Z"/><path fill="#916844" d="M348 119L364 110V345H348Z"/><path fill="url(#kraft)" d="M32 119H348V345H32Z"/><g transform="translate(148 119) scale(2)">'+half+'</g><path d="M148 119L163 110H243L228 119Z" fill="'+bg+'"/><g transform="translate(424 38) scale(2.8)">'+flat+'</g><path stroke="#956e50" stroke-dasharray="3 3" d="M402 164H424M536 164H558"/><text x="480" y="316" text-anchor="middle" font-size="13" fill="#581529">Faixa aberta</text></svg>'}
+$('choices').onclick=e=>{let k=e.target.closest('button')?.dataset.key;if(k){keys[k[0]-1]=k;render();$('trio').scrollIntoView({block:'nearest'})}}
+$('reset').onclick=()=>{keys=[...defaults];render()}
+$('layout').onchange=$('mono').onchange=render;$('paper').onchange=seal;render()
+</script></html>
