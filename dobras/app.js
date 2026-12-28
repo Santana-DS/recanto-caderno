@@ -2,10 +2,18 @@
 const el=id=>document.getElementById(id),pick=el('pick'),layout=el('layout'),palette=el('palette')
 const brands=['Le’Rose Boutique','Estúdio Ísis','Linda & Leve']
 const names=['Pétala de Seda','Fita de Cetim','Mecha de Cetim','Lume de Ameixa','Prega Violeta','Laço de Jade']
-const pages={logos:'Assinaturas',favoritos:'♡ Favoritos',filmes:'Vinhetas',impressos:'Cartões e etiquetas',sacolas:'Sacolas',fachadas:'Fachada e painel',social:'Redes sociais',orcamento:'Orçamento'}
+const pages={logos:'Assinaturas',favoritos:'♡ Favoritos',filmes:'Vinhetas',impressos:'Cartões e etiquetas',adesivos:'Adesivos',sacolas:'Sacolas',fachadas:'Fachada e painel',social:'Redes sociais',orcamento:'Orçamento'}
 let tab='logos',custom=['#fff9ee','#631425','#d3af76'],lastRose=6
 const colors=['bg','ink','gold']
-const paint=m=>[['#fff9ee',m.ink,'#d4ad74'],[m.dark,'#fff9ee','#eac389'],['#f1f4e7','#124535','#b78244'],['#f8e6d6','#562524','#b46240'],['#ffffff','#161616','#161616'],custom][palette.selectedIndex]
+const paletteSet=[
+ ['Le’Rose','#fff9ee','#67122b','#d4ad74'],
+ ['Cor da assinatura'],['Noite'],['Jardim','#f1f4e7','#124535','#b78244'],['Café','#f8e6d6','#562524','#b46240'],['Uma tinta','#ffffff','#161616','#161616'],
+ ['Rosa antigo','#f9e5e5','#702943','#ad5265'],['Azul porcelana','#f0f5fa','#14335a','#517aa2'],
+ ['Pistache','#f5f4df','#354c37','#8c793a'],['Lavanda','#f6f1fb','#462459','#9368b1'],
+ ['Cobre e petróleo','#093d40','#fff1d9','#f1ae77'],['Champanhe','#2d1e23','#fff6e3','#d8ba83'],
+ ['Personalizada']]
+palette.replaceChildren(...paletteSet.map(([n])=>new Option(n,n)))
+const paint=m=>palette.value==='Personalizada'?custom:palette.value==='Cor da assinatura'?['#fff9ee',m.ink,'#d4ad74']:palette.value==='Noite'?[m.dark,'#fff9ee','#eac389']:paletteSet[palette.selectedIndex].slice(1)
 function save(name,svg){
  const link=document.createElement('a')
  link.download=name;link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}))
@@ -31,7 +39,7 @@ function context(m){
  }
  return {ref:m.code,code:number(collection.indexOf(m)),brand:brands[+m.code[0]-1],bg,ink,gold,layout:layout.value,logo,save}
 }
-const familiesLink='../estudos-1a-1f/familias.html'
+
 const collection=fontes.slice()
 const studies=[["1A.2", "Arco de seda", "M22 26H88V29C67 30 62 34 62 50V190H110Q135 190 143 166H146L140 194H22V191Q48 191 48 173V50Q48 29 22 29Z M80 53H137C214 53 212 131 146 134C178 144 172 216 223 201C180 230 162 181 154 159Q147 135 130 135H114V173H101V72Q101 56 80 56ZM114 57V131H132C194 131 192 57 136 57Z", "M28 178C65 139 105 137 153 154C104 145 61 159 28 178Z"], ["1F.2", "Fita fina", "M252 205H362V211C329 213 323 222 323 248V536Q305 543 298 559C348 529 454 578 485 501C483 561 447 592 403 592H252V586Q287 584 287 551V248Q287 213 252 211Z M476 205H605C690 205 734 260 727 337C703 243 592 312 566 228Q561 213 551 215Q535 216 535 238V370L500 366V247Q500 213 476 211Z M500 434L535 428V551Q535 585 579 586V592H476V586Q500 583 500 551Z M601 420Q654 397 669 359Q661 397 632 416C700 423 702 578 772 583V589C672 621 674 442 601 420Z", "M442 405C423 450 521 469 446 525C448 494 383 479 442 405Z M461 432C421 340 559 417 629 377C577 430 496 404 461 432Z M646 411C671 388 688 336 670 293C741 317 728 389 646 411Z"], ["1C1", "Entrelace", "M21 33H95V36Q66 36 66 57V162Q66 186 93 186H127Q160 186 178 142H181L168 191H21V188Q51 188 51 162V57Q51 36 21 36Z", "M48 76C80 37 179 20 193 73C202 109 165 129 126 129C168 144 162 217 226 199C164 236 159 153 126 135Q119 130 111 130V181H98V70H111V126C213 122 197 0 48 76Z M98 195H111V201Q111 212 132 212V215H78V212Q98 212 98 201Z"], ["1C2", "Linha contínua", "M30 175C79 142 71 10 135 22C181 31 93 130 42 167C86 138 132 223 209 176C154 239 79 146 30 183ZM62 147C124 100 164 24 135 26C105 27 100 96 62 147Z", "M86 109C135 43 225 37 206 89C198 112 158 126 139 127C174 127 165 186 216 149C175 200 165 141 146 133Q140 130 134 130L114 165L103 161L148 87L163 81L136 124C208 111 225 12 86 109Z"], ["1C3", "Eixo", "M46 41H57V178H160V183H46Z M91 47H102V167H91Z M157 144L207 209H194L144 144Z", "M78 33H146C220 33 220 136 146 136H78V131H143C201 131 201 38 143 38H78Z"], ["1G1", "Fio Sobreposto", "M 24 18 L 76 18 L 76 23 Q 54 23 54 38 L 54 218 L 150 218 Q 162 218 162 188 L 166 188 L 166 224 L 24 224 L 24 219 Q 46 219 46 204 L 46 38 Q 46 23 24 23 Z", "M 82 18 L 154 18 C 188 18 204 40 204 71 C 204 98 189 117 162 122 C 175 130 183 158 195 194 C 201 212 208 219 224 219 L 224 224 L 198 224 C 191 218 188 206 184 194 C 173 158 165 131 150 125 L 110 125 L 110 206 Q 110 219 128 219 L 128 224 L 82 224 L 82 219 Q 102 219 102 206 L 102 36 Q 102 23 82 23 Z M 110 24 L 150 24 C 179 24 194 43 194 71 C 194 99 179 119 150 119 L 110 119 Z"], ["1G2", "Selo Oval", "M 60 62 L 66 62 L 66 172 L 106 172 L 106 178 L 60 178 Z M 118 62 L 148 62 C 166 62 180 76 180 94 C 180 110 169 123 153 125 L 181 178 L 174 178 L 146 126 L 124 126 L 124 178 L 118 178 Z M 124 68 L 148 68 C 162 68 174 80 174 94 C 174 108 162 120 148 120 L 124 120 Z", "M 120 12 C 174 12 218 60 218 120 C 218 180 174 228 120 228 C 66 228 22 180 22 120 C 22 60 66 12 120 12 Z M 120 16 C 172 16 214 63 214 120 C 214 177 172 224 120 224 C 68 224 26 177 26 120 C 26 63 68 16 120 16 Z M 120 28 L 123 32 L 120 36 L 117 32 Z M 120 204 L 123 208 L 120 212 L 117 208 Z"], ["1G3", "Fita Contínua", "M 26 24 L 68 24 L 68 28 Q 51 28 51 42 L 51 192 C 51 208 62 212 84 212 C 122 212 154 202 198 206 L 208 209 C 156 210 124 220 82 220 C 54 220 44 211 44 192 L 44 42 Q 44 28 26 28 Z", "M 88 24 L 152 24 C 182 24 198 44 198 71 C 198 96 184 114 158 118 C 176 126 186 154 198 176 C 206 188 214 190 222 186 L 224 190 C 214 197 200 196 190 181 C 178 162 169 130 146 121 L 113 121 L 113 182 Q 113 192 128 192 L 128 196 L 88 196 L 88 192 Q 106 192 106 182 L 106 38 Q 106 28 88 28 Z M 113 30 L 150 30 C 175 30 190 47 190 71 C 190 95 175 115 150 115 L 113 115 Z"], ["2A.2", "Arco de seda", "M29 55H103V58Q74 58 74 80V171Q74 193 88 193V196H29V193Q58 193 58 171V80Q58 58 29 58Z M188 47L192 95H189C176 34 110 47 110 82C110 114 202 109 202 158C202 207 147 219 108 192L99 203H96L92 153H95C108 210 185 217 185 169C185 130 94 137 94 90C94 54 132 34 178 56L185 47Z", "M55 43Q74 7 94 13Q97 26 55 43Z M20 169Q83 107 164 145Q85 125 20 169Z"], ["2F.2", "Fita fina", "M31 52H122V56Q91 56 91 79V117Q78 112 65 114V79Q65 56 31 56Z M65 155L91 150V185Q91 206 96 206V210H31V206Q65 206 65 185Z M72 42Q81 28 90 9L111 15L74 44Z M190 52L194 96C175 60 143 49 119 76C132 47 165 44 182 59Z M158 120C244 145 206 242 106 201L102 163C124 219 189 218 189 175C189 150 155 146 131 135Z", "M31 144C43 92 119 161 175 103C147 157 53 133 31 164Q24 157 31 144Z M118 85Q128 64 152 67Q113 83 148 114L124 123Q103 106 118 85Z"], ["2C1", "Entrelace", "M34 54H126V57Q90 58 90 83V183Q90 206 126 207V210H34V207Q71 206 71 183V83Q71 57 34 57Z M72 43Q87 5 105 11Q112 23 72 43Z", "M190 44L194 96H191C175 30 65 61 103 94C131 119 206 112 206 166C206 216 123 218 55 174Q148 217 177 181C207 136 94 140 83 100C71 55 133 39 178 56Z"], ["2C2", "Linha contínua", "M21 145Q50 127 82 84Q99 76 112 78C71 149 68 206 156 93L162 95C97 192 22 203 75 103Q51 136 21 148Z M89 64Q113 25 126 29Q141 37 89 64Z", "M46 182C123 213 186 166 168 118C137 41 212 18 186 73C165 113 96 166 134 164Q153 162 162 142C160 171 99 185 122 148C138 122 214 47 180 55C162 60 177 92 191 124C218 184 104 215 46 182Z"], ["3A.2", "Arco de seda", "M19 27H97V30Q66 31 66 53V175H99Q141 175 147 144H150L144 180H19V177Q51 177 51 155V53Q51 30 19 30Z M94 58H168V61Q139 61 139 83V150L124 161V83Q124 61 94 61Z M124 185H139V205H178Q206 205 219 169H222L216 210H94V207Q124 206 124 185Z", "M26 164C69 118 164 137 199 99C172 150 77 128 26 164Z"], ["3F.2", "Fita fina", "M16 37H98V41Q68 41 68 63V144Q52 149 43 164V63Q43 41 16 41Z M16 182C51 145 111 202 154 148C142 210 51 175 16 187Z M103 60H182V64Q153 64 153 88V136L129 148V88Q129 64 103 64Z M129 192L153 184V204Q208 218 218 160H221V211H104V207Q129 206 129 192Z", "M55 158C71 112 120 169 172 113C145 169 84 133 55 158Z M175 112Q197 110 196 84Q212 109 167 128Z"], ["3C1", "Entrelace", "M17 30H106V33Q71 33 71 60V165H104C147 165 168 134 181 94H184L168 170H17V167Q53 167 53 138V60Q53 33 17 33Z", "M78 74H163V77Q128 77 128 103V147L111 156V103Q111 77 78 77Z M111 176H128V204H163C198 204 213 172 222 142H225L212 209H78V206Q111 206 111 176Z"], ["3C2", "Linha contínua", "M18 169C73 120 51 27 111 27C154 27 86 120 45 152C82 131 138 225 210 170C152 237 68 143 18 176Z M53 141C119 74 134 30 111 32C82 36 85 103 53 141Z", "M92 156C129 137 136 55 190 53C237 52 160 132 125 147C157 137 192 178 225 127C208 187 155 135 92 160Z M137 135C191 92 217 49 190 58C168 66 160 111 137 135Z"]]
 const measure=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -57,10 +65,10 @@ for(const [code,title,ink,fold] of studies){
 measure.remove()
 const isBoutique=i=>collection[i].code.startsWith('1')
 const labels=['Rosa inaugural','Fita de cetim','Mecha azul','Lume','Véu violeta','Laço de jade','Arco','Fita','Enlace','Gesto']
-const ids=[0,6,7,8,9,14,15,16,17,2,3,18,19,20,21,4,5]
+const ids=[0,6,7,8,9,12,14,15,16,17,2,3,18,19,20,21,4,5]
 const byBrand=b=>ids.filter(i=>collection[i].code[0]===b)
-const displayName=i=>i<6?labels[i]:labels[6+['A.2','F.2','C1','C2'].indexOf(collection[i].code.slice(1))]
-const number=i=>{const b=collection[i].code[0];return b+'.'+String((i===0?5:byBrand(b).filter(n=>n!==0).indexOf(i)+1)).padStart(2,'0')}
+const displayName=i=>i===12?'Selo oval':i<6?labels[i]:labels[6+['A.2','F.2','C1','C2'].indexOf(collection[i].code.slice(1))]
+const number=i=>{const b=collection[i].code[0];return b+'.'+String((i===0?5:i===12?6:byBrand(b).filter(n=>n!==0).indexOf(i)+1)).padStart(2,'0')}
 const groupsFor=b=>[['Assinaturas',byBrand(b).sort((a,b)=>number(a).localeCompare(number(b)))]]
 const key='recanto-seda-favoritos-v1'
 let favorites=[]
@@ -104,7 +112,7 @@ function showFavorites(stage){
   box.innerHTML='<b>'+brands[+m.code[0]-1]+' · '+number(f.i)+' '+displayName(f.i)+'</b>'+c.logo(f.layout,f.colors[1],f.colors[2])
   const note=document.createElement('textarea');note.placeholder='O que você gostou?';note.setAttribute('aria-label','Opinião sobre '+displayName(f.i));note.maxLength=350;note.value=f.note;note.style.cssText='width:100%;font:inherit;border:1px solid #bda893;padding:8px;border-radius:8px'
   note.oninput=()=>{f.note=note.value;out.hidden=true;act.textContent='Compartilhar seleção';persist()}
-  box.append(note,button('Usar esta',()=>{pick.value=f.i;palette.selectedIndex=5;custom=f.colors.slice();layout.value=f.layout;tab='logos';render()}),button('Remover',()=>{if(f.note&&!confirm('Remover esta favorita e sua nota?'))return;favorites.splice(favorites.indexOf(f),1);persist();render()}))
+  box.append(note,button('Usar esta',()=>{pick.value=f.i;palette.value='Personalizada';custom=f.colors.slice();layout.value=f.layout;tab='logos';render()}),button('Remover',()=>{if(f.note&&!confirm('Remover esta favorita e sua nota?'))return;favorites.splice(favorites.indexOf(f),1);persist();render()}))
   grid.append(box)
  }
 }
@@ -159,11 +167,8 @@ function render(){
  for(const [key,label] of [[ctx.layout,'Assinatura'],['simbolo','Símbolo'],['nome','Nome']]){
   const b=document.createElement('button');b.textContent=label+' ↓';b.onclick=()=>save(ctx.code+'-'+key+'.svg',ctx.logo(key));row.append(b)
  }
- const families=document.createElement('a')
- families.href=familiesLink.href
- families.textContent='Comparar as quatro famílias nas três marcas ↗'
- families.style.cssText='display:inline-block;color:inherit;margin:12px 0'
- stage.prepend(families,row)
+ stage.prepend(row)
+
 }
 const fachState={tipo:'letreiro',comp:'moldura',view:'dia',mat:'fosco',w:300,h:80,scale:78,dens:55,sub:''}
 const fachPresets={
@@ -596,7 +601,63 @@ window.social=function(host,ctx){
  }
  draw()
 }
+const stickers={shape:'circle',size:50,mode:'mono',logo:'assinatura',base:'pardo',bag:250}
+window.adesivos=(host,c)=>{
+ const st=stickers
+ const shapes={circle:['Redondo',1],oval:['Oval',.68],square:['Quadrado',1],rect:['Retangular',.57]}
+ const controls=(key,label,values)=>'<label>'+label+'<select data-st="'+key+'">'+Object.entries(values).map(([v,t])=>'<option value="'+v+'" '+(String(st[key])===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+ host.insertAdjacentHTML('beforeend','<h2>Adesivos · '+c.brand+'</h2><div class="stick"><div class="stickEdit">'+
+ controls('shape','Formato',Object.fromEntries(Object.entries(shapes).map(([k,v])=>[k,v[0]])))+
+ controls('size','Largura',{30:'30 mm',40:'40 mm',50:'50 mm',60:'60 mm',70:'70 mm',80:'80 mm',100:'100 mm'})+
+ controls('logo','Arte',{assinatura:'Marca completa',simbolo:'Símbolo',nome:'Nome'})+
+ controls('mode','Impressão',{mono:'Uma tinta · papel branco',duo:'Duas cores · papel branco',full:'Paleta com fundo'})+
+ controls('base','Simular sobre',{pardo:'Kraft pardo',branco:'Kraft branco'})+
+ controls('bag','Tamanho de referência',{180:'P · 18 × 22 cm',250:'M · 25 × 30 cm',320:'G · 32 × 40 cm'})+
+ '<p id="stkInfo"></p><div class="flex" id="stkActions"></div></div><div class="stkArt"></div><div class="stkBag"></div></div><p class="fach-note">O kraft é apenas uma simulação. Na impressão sobre branco, o fundo do SVG é transparente. A arte e o contorno de corte são arquivos separados na mesma escala. Confirme a sangria e o gabarito com a gráfica. A folha A4 é uma prova para imprimir a 100%, sem ajustar à página.</p>')
+ function draw(){
+  const w=+st.size,h=Math.round(w*shapes[st.shape][1]),W=w*10,H=h*10,round=st.shape==='circle'||st.shape==='oval'
+  const shape=(attrs)=>round?'<ellipse cx="'+W/2+'" cy="'+H/2+'" rx="'+W/2+'" ry="'+H/2+'" '+attrs+'/>':'<rect width="'+W+'" height="'+H+'" '+attrs+'/>'
+  const type=st.logo==='assinatura'?c.layout:st.logo,mono=st.mode==='mono',full=st.mode==='full'
+  const contrast=hex=>{let [r,g,b]=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255);return .21*r+.72*g+.07*b}
+  const tone=full||contrast(c.ink)<.72?c.ink:c.bg
+  const ratio=round?(type==='vertical'?.70:.78):.83
+  const raw=c.logo(type,tone,mono?tone:c.gold)
+  const art=raw.replace('<svg ','<svg x="'+W*(1-ratio)/2+'" y="'+H*(1-ratio)/2+'" width="'+W*ratio+'" height="'+H*ratio+'" ')
+  const svg=(body,width=W,height=H)=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+width/10+'mm" height="'+height/10+'mm" viewBox="0 0 '+width+' '+height+'">'+body+'</svg>'
+  const blank=shape('fill="'+(full?c.bg:'#ffffff')+'"')
+  const cut=shape('fill="none" stroke="#ff00ff" stroke-width="1"')
+  const preview=svg(blank+art)
+  const bw=+st.bag,bh=({180:220,250:300,320:400})[bw]
+  const bag='<svg viewBox="0 0 '+(bw+40)+' '+(bh+90)+'"><path d="M'+(12+bw*.29)+' 78c0-78 '+bw*.42+'-78 '+bw*.42+' 0" fill="none" stroke="#927155" stroke-width="5"/><rect x="12" y="68" width="'+bw+'" height="'+bh+'" fill="'+(st.base==='pardo'?'#c99e6e':'#fffefa')+'"/><path d="M12 80h'+bw+'" stroke="#633812" opacity=".22"/><g transform="translate('+(12+(bw-w)/2)+' '+(68+(bh-h)/2)+') scale(.1)">'+blank+art+'</g></svg>'
+  host.querySelector('.stkArt').innerHTML=preview+'<span>Arte ampliada · '+w+' × '+h+' mm</span>'
+  host.querySelector('.stkBag').innerHTML=bag+'<span>Aplicação proporcional</span>'
+  const nx=Math.floor(1940/(W+40)),ny=Math.floor(2720/(H+40)),num=nx*ny
+  const label=shapes[st.shape][0]+' · '+w+' × '+h+' mm · '+(mono?'1 tinta':full?'fundo impresso':'2 cores')
+  stickerSpec=label+' · '+c.brand+' '+c.code
+  let warning=(st.logo==='assinatura'&&(w<50||h<35))?' Confira as letras pequenas na prova. Para este tamanho, experimente o símbolo isolado.':''
+  if(!full&&tone!==c.ink)warning+=' A tinta clara foi substituída pela cor do fundo da paleta para leitura no branco.'
+  host.querySelector('#stkInfo').textContent=label+'. '+num+' por folha de prova.'+warning
+  const prefix='Adesivo-'+c.code+'-'+st.shape+'-'+w+'x'+h+'mm-'
+  function sheet(){
+   let s='<defs><g id="sticker">'+blank+art+shape('fill="none" stroke="#999" stroke-width="1"')+'</g></defs>'
+   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)s+='<use href="#sticker" x="'+((2100-nx*(W+40))/2+20+x*(W+40))+'" y="'+(100+y*(H+40))+'"/>'
+   return svg(s+'<path stroke="#222" stroke-width="2" d="M100 2850h500m-500 -12v24m500 -24v24"/><text x="640" y="2863" font-family="sans-serif" font-size="34">50 mm · imprimir a 100% · '+c.code+'</text>',2100,2970)
+  }
+  const actions=host.querySelector('#stkActions')
+  actions.replaceChildren(button('Baixar arte SVG',()=>save(prefix+'arte.svg',svg((full?blank:'')+art))),button('Corte SVG',()=>save(prefix+'corte.svg',svg(cut))),button('Prova A4',()=>save(prefix+'A4.svg',sheet())))
+  actions.append(button('Imprimir A4',()=>{
+   const proof=document.createElement('div');proof.id='stickPrint';proof.innerHTML=sheet()
+   document.body.append(proof)
+   try{window.print()}finally{proof.remove()}
+  }))
+  actions.append(button('Adicionar ao orçamento',()=>{tab='orcamento';render();el('stage').querySelector('[data-add=adesivo]').click()}))
+ }
+ host.querySelectorAll('[data-st]').forEach(e=>e.onchange=()=>{st[e.dataset.st]=e.value;draw()})
+ draw()
+}
+let stickerSpec=''
 const orcCatalog=[
+ {id:'adesivo',label:'Adesivo',spec:'Definir tamanho e papel',qtd:100,roseOnly:false},
  {id:'cartao',label:'Cartão de visita',spec:'9 × 5 cm · papel estruturado',qtd:250,roseOnly:false},
  {id:'agradecimento',label:'Cartão de agradecimento',spec:'10 × 15 cm · papel estruturado',qtd:100,roseOnly:false},
  {id:'etiqueta',label:'Etiqueta de preço',spec:'5 × 9 cm · furo superior',qtd:250,roseOnly:true},
@@ -808,7 +869,7 @@ window.orcamento=function(host,ctx){
   lastMsg=''
   host.querySelectorAll('button[data-add]').forEach(b=>b.onclick=()=>{
    const key=b.dataset.add,found=allowed.find(c=>c.id===key)
-   st.items.push(found?{id:st.nextId++,label:found.label,spec:found.spec,qtd:found.qtd,unit:''}:{id:st.nextId++,label:'',spec:'',qtd:1,unit:''})
+   st.items.push(found?{id:st.nextId++,label:found.label,spec:key==='adesivo'&&stickerSpec.endsWith(ctx.code)?stickerSpec:found.spec,qtd:found.qtd,unit:''}:{id:st.nextId++,label:'',spec:'',qtd:1,unit:''})
    lastMsg='Peça adicionada à ficha.';orcSave();draw()
   })
   host.querySelector('#orcFromFach').onclick=()=>{
@@ -883,6 +944,6 @@ window.orcamento=function(host,ctx){
  draw()
 }
 for(const control of [pick,layout,palette])control.onchange=render
-colors.forEach(id=>el(id).onchange=()=>{custom=colors.map(k=>el(k).value);palette.selectedIndex=5;render()})
+colors.forEach(id=>el(id).onchange=()=>{custom=colors.map(k=>el(k).value);palette.value='Personalizada';render()})
 render()
 })()

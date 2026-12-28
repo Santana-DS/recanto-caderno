@@ -18,7 +18,7 @@ function show(){
   row.innerHTML='<h2>'+title+'</h2>'
   for(const j of [i,i+4,i+8]){
    const {code,m,tr,a,b,view}=ready[j]
-   const [bg,ink,gold]=[['#fff9ee',m.ink,'#cfa568'],[m.dark,'#fff9ee','#eac389'],['#fff',m.ink,m.ink]][document.querySelector('select').selectedIndex]
+   const [bg,ink,gold]=[['#fff9ee','#67122b','#d4ad74'],['#fff9ee',m.ink,'#cfa568'],[m.dark,'#fff9ee','#eac389'],['#fff',m.ink,m.ink]][document.querySelector('select').selectedIndex]
    const path=(d,c)=>'<path fill="'+c+'" d="'+d+'"/>'
    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" fill-rule="evenodd"><g transform="'+tr+'">'+path(a,ink)+path(b,gold)+'</g>'+m.parts.slice(2).map(([d],n)=>path(d,n?gold:ink)).join('')+'</svg>'
    const card=document.createElement('article')
