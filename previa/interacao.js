@@ -57,12 +57,16 @@ function canal(tipo,contato,texto=''){
   action.append($('instagram').content.cloneNode(true),'Instagram · '+perfil.nome+' ↗')
   $('channels').append(action)
  }
- if(!whatsappBeleza){
-  const pending=document.createElement('small')
-  pending.className='pending'
-  pending.append($('whatsapp').content.cloneNode(true),'WhatsApp · em breve')
-  $('channels').append(pending)
- }
+ const contatos=profissionais.filter(p=>canal('whatsapp',p.whatsapp)).map(p=>{
+  const link=document.createElement('a')
+  link.className='primary'
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  link.setAttribute('aria-label','Abrir WhatsApp de '+p.nome)
+  link.append($('whatsapp').content.cloneNode(true),p.nome)
+  $('team').append(link)
+  return {...p,link}
+ })
  const choices=[]
  const cache='recanto7-escolhas'
  let saved={}
@@ -73,8 +77,9 @@ function canal(tipo,contato,texto=''){
  const selected=()=>choices.filter(s=>s.box.checked)
  function update(){
   const items=selected()
+  for(const p of contatos)p.link.href=canal('whatsapp',p.whatsapp,mensagem(p.nome))
   try{sessionStorage.setItem(cache,JSON.stringify({period:$('period').value,ids:items.map(i=>i.box.id)}))}catch{}
-  $('clear').hidden=!items.length
+  $('clear').hidden=!items.length&&!$('period').value
   $('total').textContent=items.length?items.length+(items.length===1?' serviço':' serviços'):''
  }
  servicos.forEach(s=>{
@@ -90,19 +95,17 @@ function canal(tipo,contato,texto=''){
    $('list').append(row)
    choices.push({...s,box})
   })
- $('clear').onclick=()=>{choices.forEach(c=>c.box.checked=false);update()}
+ function mensagem(nome){
+  const itens=selected().map(s=>s.nome)
+  const periodo=$('period').value
+  const saudacao=nome?'Olá, '+nome+'!':'Olá!'
+  const lista=itens.length?' para '+itens.join(', '):''
+  return saudacao+' Quais são os horários disponíveis'+lista+'?'+(periodo?'\nTenho preferência pelo período da '+periodo.toLowerCase()+'.':'')
+ }
+ $('clear').onclick=()=>{choices.forEach(c=>c.box.checked=false);$('period').value='';update()}
  update()
- if(whatsappBeleza)$('contact').firstChild.textContent='Abrir WhatsApp '
  $('contact').onclick=()=>{
-  const items=selected().map(s=>s.nome)
-  const period=$('period').value
-  const lines=['Olá! Quais são os horários disponíveis?']
-  if(items.length)lines.push(items.join(', '))
-  if(period)lines.push('Preferência de horário — '+period)
-  const texto=lines.join('\n')
-  const destino=canal('whatsapp',whatsappBeleza,texto)
-  if(destino){window.location.assign(destino);return}
-  $('message').value=texto
+  $('message').value=mensagem()
   $('status').textContent=''
   $('draft').showModal()
  }

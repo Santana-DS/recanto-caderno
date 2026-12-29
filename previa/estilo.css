@@ -234,3 +234,13 @@ nav a:first-child small{font:inherit;color:inherit}
 nav a:first-child{flex-direction:column;gap:2px}
 nav a:first-child small{font:600 10px/1.1 Arial;letter-spacing:.16em;text-transform:uppercase}
 }
+
+#team{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}
+#team .primary{margin:0;display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 6px;font:20px Georgia;border-radius:5px}
+#team svg{width:21px;height:21px}
+.review .sum{min-height:36px;gap:5px}
+.sum .eyebrow{letter-spacing:.09em}
+#contact{display:block;margin:0 auto;padding:10px 8px;min-height:44px;font-size:14px;scroll-margin-bottom:184px}
+#period{scroll-margin-bottom:190px}
+.review{padding-top:0}
+@media(max-width:710px){#team .primary{font-size:18px}.review .sum{font-size:13px}}
