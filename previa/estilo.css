@@ -182,3 +182,20 @@ nav a:last-child{flex:2.3}
 nav a:last-child{gap:clamp(16px,2vw,29px)}
 .social svg{flex:none}
 @media(max-width:390px){.social{gap:6px;font-size:18px}.social small{font-size:12px}#rate{padding:20px}nav a:last-child{gap:14px}}
+
+#rate .channel{align-items:center;gap:8px}
+#rate .channel span span{display:block;line-height:1.28}
+#list h2{display:flex;align-items:center;gap:10px;border:none;padding:0;margin:20px 0 5px}
+#list h2 svg{height:32px;width:40px}
+.contacts,.contacts>a,.contacts>span,.send{display:flex;align-items:center;gap:6px}
+.contacts{flex-wrap:wrap;gap:0 14px;padding-bottom:5px;font-size:14px}
+.contacts svg,.send svg{height:18px;width:18px}
+.contacts a,.contacts>span{min-height:42px}
+.contacts>span{color:#71544f}
+.contacts small{font-size:12px;font-style:italic}
+#list article .compact{display:flex;grid-column:1/-1;gap:12px;min-height:48px;padding-left:10px}
+.compact input{margin:0}
+.send{min-height:46px;border-top:1px solid var(--line);text-decoration:none}
+.home-arrow{display:none}
+@media(max-width:710px){.place .home-arrow{display:inline-block;font-size:26px;margin-right:5px}}
+@media(max-width:360px){.contacts{gap:0 9px;font-size:13px}.contacts svg{width:15px}}
