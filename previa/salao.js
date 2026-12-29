@@ -59,15 +59,21 @@ groups.forEach(g=>g.addEventListener('toggle',()=>{
  if(!search.value.trim()&&spread.classList.contains('catalog-full')&&!groups.some(e=>e.open))setMode(false)
 }))
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+total.setAttribute('aria-live','polite')
+bar.tabIndex=-1
+const catalog=groups.map(g=>{
+ const name=g.querySelector('summary b').textContent
+ return [...g.querySelectorAll('article')].map(row=>({row,text:normalize(name+' '+row.textContent)}))
+})
 let previous
 search.oninput=()=>{
  const term=normalize(search.value.trim())
  expand.hidden=!!term
  if(term&&!previous)previous=groups.map(g=>g.open)
  groups.forEach((g,i)=>{
- const rows=[...g.querySelectorAll('article')]
- rows.forEach(row=>row.hidden=!normalize(g.querySelector('summary b').textContent+' '+row.textContent).includes(term))
- g.hidden=rows.every(row=>row.hidden)
+ const rows=catalog[i]
+ rows.forEach(({row,text})=>{const hide=!text.includes(term);if(row.hidden!==hide)row.hidden=hide})
+ g.hidden=rows.every(({row})=>row.hidden)
  if(term)g.open=!g.hidden
  else if(previous)g.open=previous[i]
  })
@@ -76,11 +82,14 @@ search.oninput=()=>{
 }
 function renderSelections(chosen){
  groups.forEach(g=>g.querySelector('summary small').textContent=g.querySelectorAll('input:checked').length||'')
- toolbox.querySelector('.chosen').replaceChildren(...chosen.map(b=>{
+ toolbox.querySelector('.chosen').replaceChildren(...chosen.map((b,i)=>{
   const el=document.createElement('button')
   el.textContent=b.nextElementSibling.textContent+' ×'
   el.setAttribute('aria-label','Remover '+b.nextElementSibling.textContent)
-  el.onclick=()=>{b.checked=false;update();search.focus({preventScroll:true})}
+  el.onclick=()=>{b.checked=false;update()
+   const rest=toolbox.querySelector('.chosen').children
+   const next=rest[i]||rest[i-1]||bar
+   next.focus({preventScroll:true})}
   return el
  }))
 }
@@ -92,7 +101,7 @@ function update(){
  total.textContent=chosen.length?chosen.length+(chosen.length===1?' serviço':' serviços'):''
  clear.hidden=!p&&!chosen.length
  open.textContent=(p||'Horário')+'  ↑';open.setAttribute('aria-label','Preferência de horário: '+(p||'sem preferência'))
- const services=chosen.map(b=>{
+ const services=chosen.map((b,i)=>{
   const label=b.nextElementSibling.textContent.trim().toLocaleLowerCase('pt-BR')
   const category=b.closest('details').querySelector('summary b').textContent
   return category==='Depilação'&&!label.startsWith('depilação')?'depilação ('+label+')':label
@@ -107,7 +116,7 @@ function update(){
 }
 try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved){boxes.forEach(b=>b.checked=saved.ids.includes(b.id));period.value=saved.p}}catch{}
 boxes.forEach(b=>b.onchange=update)
-clear.onclick=()=>{period.value='';boxes.forEach(b=>b.checked=false);update();search.focus({preventScroll:true})}
+clear.onclick=()=>{period.value='';boxes.forEach(b=>b.checked=false);update();bar.focus({preventScroll:true})}
 document.body.classList.add('ready','enhanced')
 update()
 })()

@@ -67,11 +67,12 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  
  // Avance apenas enquanto a vitrine estiver visível e sem interação manual.
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- let timer,animation,manual=false,inView=false,dirAuto=1
+ let timer,animation,resume,manual=false,inView=false,dirAuto=1
  function allowed(){
   return inView&&!manual&&!document.hidden&&!motion.matches&&!gallery.classList.contains('all')&&!document.querySelector('dialog[open]')
  }
  function halt(){
+  resume=null
   clearTimeout(timer)
   cancelAnimationFrame(animation)
   rack.style.scrollSnapType=''
@@ -88,24 +89,50 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   if(start>=max-1)dirAuto=-1
   if(start<1)dirAuto=1
   const target=Math.max(0,Math.min(max,(Math.round(start/distance)+dirAuto)*distance))
-  const begin=performance.now()
+  let begin=performance.now()
   rack.style.scrollSnapType='none'
   function step(now){
    if(!allowed()){halt();return}
    const t=Math.min(1,Math.max(0,(now-begin)/3400))
    rack.scrollLeft=start+(target-start)*(1-Math.cos(t*Math.PI))/2
-   if(t<1)animation=requestAnimationFrame(step)
+   if(t<1){
+    resume=()=>{begin=performance.now()-t*3400;animation=requestAnimationFrame(step)}
+    animation=requestAnimationFrame(step)
+   }
    else plan(4000)
   }
   animation=requestAnimationFrame(step)
  }
  function interact(){manual=true;halt()}
- gallery.addEventListener('pointerdown',interact,{passive:true})
+ // O toque pode ser apenas o início da rolagem vertical da página.
+ let finger=null
+ gallery.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch')interact()
+ },{passive:true})
+ gallery.addEventListener('touchstart',e=>{
+  if(!horizontal())return
+  clearTimeout(timer)
+  cancelAnimationFrame(animation)
+  finger=e.touches[0]
+ },{passive:true})
+ gallery.addEventListener('touchmove',e=>{
+  if(!finger||e.touches.length!==1||!rack.contains(e.target))return
+  const dx=Math.abs(e.touches[0].clientX-finger.clientX)
+  const dy=Math.abs(e.touches[0].clientY-finger.clientY)
+  if(Math.max(dx,dy)<10)return
+  finger=null
+  if(dx>dy)interact()
+ },{passive:true})
+ for(const ev of ['touchend','touchcancel'])gallery.addEventListener(ev,e=>{
+  if(!e.touches.length){finger=null;if(!manual){if(resume&&allowed())resume();else plan()}}
+ },{passive:true})
+ gallery.addEventListener('click',interact,true)
  gallery.addEventListener('focusin',interact)
  gallery.addEventListener('wheel',e=>{if(e.deltaX||e.shiftKey)interact()},{passive:true})
  document.addEventListener('visibilitychange',()=>plan())
  window.addEventListener('pageshow',()=>plan())
- window.addEventListener('resize',()=>plan())
+ let width=innerWidth
+ window.addEventListener('resize',()=>{if(width!==innerWidth){width=innerWidth;stopBurst();release();endDrag();plan()}})
  motion.addEventListener('change',()=>plan())
  new MutationObserver(()=>plan()).observe(document.querySelector('dialog'),{attributes:true,attributeFilter:['open']})
  if('IntersectionObserver' in window){
@@ -121,7 +148,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  if(!gallery.classList.contains('all'))lastX=rack.scrollLeft
  const on=gallery.classList.toggle('all')
  main.classList.toggle('expanded',on)
- manual=false;plan(4500)
+ interact()
  more.textContent=on?'Galeria':'Ver todas'
  more.setAttribute('aria-label',on?'Voltar à galeria':'Ver todas as peças')
  more.setAttribute('aria-expanded',String(on))
@@ -132,10 +159,11 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  function position(){
  const max=rack.scrollWidth-rack.clientWidth
  let i=Math.round(rack.scrollLeft/(rack.firstElementChild.offsetWidth+10))+1
- meter.textContent=gallery.classList.contains('all')?items.length+' peças':(max>0&&rack.scrollLeft>=max-1?items.length:i)+' / '+items.length
- const arrows=controls.querySelectorAll('button')
- arrows[1].disabled=rack.scrollLeft<1
- arrows[2].disabled=rack.scrollLeft>=max-1
+ const label=gallery.classList.contains('all')?items.length+' peças':(max>0&&rack.scrollLeft>=max-1?items.length:i)+' / '+items.length
+ const start=rack.scrollLeft<1,end=rack.scrollLeft>=max-1
+ if(label!==meter.textContent)meter.textContent=label
+ if(prevButton.disabled!==start)prevButton.disabled=start
+ if(nextButton.disabled!==end)nextButton.disabled=end
  }
  rack.addEventListener('scroll',position,{passive:true})
  window.addEventListener('resize',position)
@@ -149,18 +177,70 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  function slide(x){
   rack.scrollTo({left:clamp(x),behavior:motion.matches?'instant':'smooth'})
  }
+ let burst=null,coast=0,delay=0,stopTap=false
+ function stopCoast(){
+  clearTimeout(delay)
+  if(coast){
+   cancelAnimationFrame(coast)
+   coast=0
+   rack.style.scrollSnapType=''
+  }
+ }
+ function tapArrow(dir){
+  interact()
+  const now=performance.now()
+  const repeat=burst?.dir===dir&&now-burst.time<380
+  const x=repeat?burst.target:rack.scrollLeft
+  const target=clamp((dir>0?Math.floor((x+2)/stride())+1:Math.ceil((x-2)/stride())-1)*stride())
+  const count=repeat?burst.count+1:1
+  burst={dir,time:now,count,target}
+  slide(target)
+  if(count<3||motion.matches)return
+  delay=setTimeout(()=>{
+   burst=null
+   if(!horizontal()||document.hidden||motion.matches||hold||drag)return
+   const start=rack.scrollLeft,end=clamp(target+dir*2*stride())
+   if(Math.abs(end-start)<2)return
+   rack.style.scrollSnapType='none'
+   rack.scrollTo({left:start,behavior:'instant'})
+   const began=performance.now()
+   function glide(t){
+    const k=Math.max(0,Math.min(1,(t-began)/1800))
+    rack.scrollLeft=start+(end-start)*(1-Math.cos(Math.PI*k))/2
+    if(k<1)coast=requestAnimationFrame(glide)
+    else stopCoast()
+   }
+   coast=requestAnimationFrame(glide)
+  },420)
+ }
+ document.addEventListener('pointerdown',e=>{
+  stopTap=!!coast&&rack.contains(e.target)
+  stopCoast()
+  if(![prevButton,nextButton].includes(e.target.closest('button')))burst=null
+ },true)
+ rack.addEventListener('click',e=>{
+  if(stopTap&&e.detail){stopTap=false;e.preventDefault();e.stopImmediatePropagation()}
+ },true)
+ function stopBurst(){burst=null;stopCoast()}
+ for(const ev of ['wheel','keydown','blur','pagehide','pointercancel'])window.addEventListener(ev,stopBurst,{passive:true,capture:true})
+ document.addEventListener('visibilitychange',stopBurst)
+ motion.addEventListener('change',stopBurst)
  function moveOne(dir){
   interact()
   const x=rack.scrollLeft
   slide((dir>0?Math.floor((x+2)/stride())+1:Math.ceil((x-2)/stride())-1)*stride())
  }
- function release(){
+ function release(event){
   if(!hold)return
   clearTimeout(hold.delay)
   cancelAnimationFrame(hold.frame)
-  const wasMoving=hold.moving
+  const {moving:wasMoving,start,dir,key}=hold
   hold=null
-  if(wasMoving)rack.style.scrollSnapType=''
+  if(wasMoving){
+   const short=key===null&&Math.abs(rack.scrollLeft-start)<stride()/2
+   rack.style.scrollSnapType=''
+   if(short&&event?.type==='pointerup')moveOne(dir)
+  }
  }
  function begin(dir,key){
   release()
@@ -168,12 +248,15 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   const state=hold={dir,key,moving:false}
   state.delay=setTimeout(()=>{
    if(hold!==state||!horizontal())return release()
+   state.onHold?.()
+   if(motion.matches){moveOne(dir);return release()}
    state.moving=true
+   state.start=rack.scrollLeft
    rack.style.scrollSnapType='none'
    let prev=performance.now()
    function tick(now){
     if(state!==hold)return
-    const step=Math.min(48,Math.max(0,now-prev))*stride()/760
+    const step=Math.min(48,Math.max(0,now-prev))*stride()/600
     prev=now
     rack.scrollLeft=clamp(rack.scrollLeft+dir*step)
     if(dir>0?rack.scrollLeft>=limit()-1:rack.scrollLeft<=1)return release()
@@ -185,19 +268,25 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  for(const dir of [-1,1]){
   let skip=false
   const arrowButton=button(controls,dir<0?'Foto anterior':'Próxima foto',arrow,e=>{
-   if(!skip||!e.detail)moveOne(dir)
+   if(!e.detail)moveOne(dir)
+   else if(!skip)tapArrow(dir)
    skip=false
   })
   arrowButton.addEventListener('pointerdown',e=>{
    if(e.button!==0||!e.isPrimary)return
-   skip=true
+   skip=false
    if(e.isTrusted)arrowButton.setPointerCapture(e.pointerId)
    begin(dir,null)
-   moveOne(dir)
+   Object.assign(hold,{id:e.pointerId,x:e.clientX,y:e.clientY,onHold:()=>{skip=true}})
+  })
+  arrowButton.addEventListener('pointermove',e=>{
+   if(hold?.id!==e.pointerId)return
+   if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>12){skip=true;release()}
   })
   for(const ev of ['lostpointercapture','pointerup','pointercancel'])arrowButton.addEventListener(ev,release)
   arrowButton.oncontextmenu=e=>e.preventDefault()
  }
+ const [,prevButton,nextButton]=controls.querySelectorAll('button')
  document.addEventListener('keydown',e=>{
   if(!horizontal()||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,select,textarea,[contenteditable]'))return
   const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0

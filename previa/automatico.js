@@ -23,14 +23,17 @@ document.querySelectorAll('.reel').forEach((scene,n)=>{
   im.alt='';im.draggable=false;im.src='fotos/'+photos[next][0]
   timer=setTimeout(async()=>{
    if(!im.complete)await new Promise(done=>{im.onload=im.onerror=done})
+   if(im.naturalWidth&&im.decode)await im.decode().catch(()=>{})
    if(token!==cycle||idle())return
    first=false;pos=next
    if(im.naturalWidth){
     const old=scene.querySelector('.active'),frame=document.createElement('div')
     frame.className='frame';prepare(frame,photos[pos]);frame.append(im)
-    scene.append(frame);void frame.offsetWidth
-    old.classList.replace('active','out');frame.classList.add('active')
-    setTimeout(()=>old.remove(),1300)
+    scene.append(frame)
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     old.classList.replace('active','out');frame.classList.add('active')
+     setTimeout(()=>old.remove(),1300)
+    }))
    }
    plan()
   },7000+(first&&n?3500:0))

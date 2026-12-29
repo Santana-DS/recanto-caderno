@@ -170,3 +170,22 @@ body.ready .review{margin-top:14px;isolation:isolate;padding:8px 14px max(14px,e
  .ready .catalog-full .review :is(.sum,#team){max-width:570px;margin-inline:auto}
  .ready .catalog-full .review .sum{margin-bottom:0}
 }
+
+@media(pointer:coarse){
+ .actions .tema,.showroom .ruler button,.print button,.ready .review #contact,.find .chosen button,#clear,.talk h2 button{min-width:44px;min-height:44px}
+ .vc .boutique .talk h2 button{min-height:44px}
+ .showroom:not(.all) .rack{overscroll-behavior-x:contain}
+
+}
+
+/* Vitrine: controles ao alcance do polegar. Na grade, o retorno continua no topo. */
+.vc .boutique .showroom:not(.all){display:flex;flex-direction:column}
+.vc .showroom:not(.all) .rack{order:-1;min-width:0}
+.vc .showroom:not(.all) .ruler{margin:7px 0 0}
+
+@media(max-width:710px) and (max-height:650px) and (orientation:portrait){
+ body.vc[data-page=lerose] .boutique:not(.expanded){row-gap:3px;padding-top:6px}
+ .vc .boutique:not(.expanded) .talk h2{margin-block:2px}
+ body.vc[data-page=lerose] .boutique:not(.expanded) .social{padding-block:4px;min-height:44px}
+ .vc .showroom:not(.all) .ruler{margin-top:3px}
+}
