@@ -227,3 +227,10 @@ nav a:last-child{gap:clamp(16px,2vw,29px)}
 .looks a{flex:0 0 44%;scroll-snap-align:start;aspect-ratio:3/4}
 .stories{margin-bottom:14px}
 }
+
+nav a:first-child{gap:4px;white-space:nowrap}
+nav a:first-child small{font:inherit;color:inherit}
+@media(max-width:710px){
+nav a:first-child{flex-direction:column;gap:2px}
+nav a:first-child small{font:600 10px/1.1 Arial;letter-spacing:.16em;text-transform:uppercase}
+}
