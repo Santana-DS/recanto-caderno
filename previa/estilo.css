@@ -41,7 +41,7 @@ summary{cursor:pointer;padding:15px 0;font-weight:bold;font-size:15px}
 
 button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
 .actions,.tools,.legend,.filters{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.actions button{min-height:42px}.actions button:last-child,.filters [aria-pressed=true]{background:var(--wine);color:white}
+.actions button{min-height:42px}.actions [data-open],.filters [aria-pressed=true]{background:var(--wine);color:white}
 .line{text-decoration:underline}
 .entry .pair{display:grid;width:54%;gap:10px}.pair img{width:100%;height:55px}
 .spread{display:grid;grid-template-columns:46% 1fr;gap:7%;align-items:start;padding:35px 0}
@@ -101,7 +101,7 @@ article summary:after{grid-column:2;grid-row:1/3}
 
 .shot{cursor:default}
 .actions .go{display:flex;gap:7px;align-items:center;min-height:44px;justify-content:center;font:600 14px Arial;text-transform:none;letter-spacing:0}
-.actions button:hover,.wa a:hover{background:#471123}
+.actions [data-open]:hover,.wa a:hover{background:#471123}
 .wa,.social,.sum{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .social{margin:28px 0;border-block:1px solid var(--line)}
 .social small{margin:0 auto 0 0}
@@ -146,7 +146,7 @@ article{scroll-margin-bottom:205px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .place{font:clamp(26px,3.1vw,43px)/1 Georgia;letter-spacing:-.055em;gap:9px}
 .place em{white-space:nowrap}
-.actions button:last-child,.actions button:last-child:hover{background:white;color:var(--wine)}
+.actions [data-open],.actions [data-open]:hover{background:white;color:var(--wine)}
 .actions .google{width:20px;height:20px;display:block}
 .entry .pair{gap:18px;width:51%}
 .entry .pair img{height:68px;object-fit:contain;object-position:left}
@@ -244,3 +244,17 @@ nav a:first-child small{font:600 10px/1.1 Arial;letter-spacing:.16em;text-transf
 #period{scroll-margin-bottom:190px}
 .review{padding-top:0}
 @media(max-width:710px){#team .primary{font-size:18px}.review .sum{font-size:13px}}
+
+/* Progressive enhancement and keyboard navigation */
+body:not(.enhanced) :is(#contact,.period,#list input,#clear){display:none}
+body:not(.enhanced) #list label{cursor:default}
+#avaliar{padding:22px 0 90px}
+#avaliar .channel span span{display:block}
+:focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+.looks a:focus-visible{outline-offset:-4px;outline:3px solid white}
+.wa a:focus-visible,#team a:focus-visible{outline:3px solid #b28241;outline-offset:1px}
+@media(max-width:710px){html{scroll-padding-bottom:calc(70px + env(safe-area-inset-bottom))}}
+@media(max-height:480px){.review{position:static}}
+
+dialog:not([open]),[hidden]{display:none!important}
+@supports not selector(dialog:modal){dialog[open]{position:fixed;inset:0;margin:auto;max-height:90vh;overflow:auto;z-index:10}}
