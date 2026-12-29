@@ -1,0 +1,34 @@
+.reel{position:relative;border-radius:inherit;overflow:hidden;height:clamp(285px,52svh,600px)}
+[data-base=b18] .reel{height:clamp(360px,60svh,680px)}
+.reel .frame{position:absolute;inset:0;opacity:0}
+.reel .frame.active{opacity:1;transition:opacity 1.2s ease-in-out}
+.reel .frame.out{opacity:1}
+body[data-base] .dupla .portal .reel img{position:absolute;inset:0;height:100%;border-radius:0;object-position:var(--x) var(--y);animation:approach 12s ease-out both;transform-origin:var(--x) var(--y);pointer-events:none}
+body[data-base] .dupla .portal .reel .frame[data-crop=left] img,body[data-base] .dupla .portal .reel .frame[data-crop=right] img{width:201%;max-width:none}
+body[data-base] .dupla .portal .reel .frame[data-crop=right] img{left:auto}
+@keyframes approach{to{transform:scale(1.03)}}
+
+/* Recorte estável, com limites para telas largas ou baixas. */
+[data-base=b18] .reel{height:auto;aspect-ratio:1/1;min-height:clamp(310px,54svh,480px);max-height:min(75svh,670px)}
+[data-base=b18] .dupla .port{min-width:0;container-type:inline-size}
+[data-base=b18] .dupla .reel{width:100%;height:clamp(92cqw,60svh,128cqw);min-height:0;max-height:none}
+[data-base=b18] .dupla .caption span{position:relative;border-bottom:0;white-space:nowrap}
+.dupla .caption span::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--gold);transform-origin:left;transform:scaleX(.4);transition:transform .35s ease}
+.portal:is(:hover,:focus-visible,:active) .caption span::after{transform:scaleX(1)}
+.portal:focus-visible .caption span svg,.portal:active .caption span svg{transform:translateX(4px)}
+.dupla .portal .reel.quiet .frame img{animation-play-state:paused!important}
+@media(max-width:710px){
+ [data-base=b18] .reel{aspect-ratio:3/5;min-height:0;max-height:none}
+ [data-base=b18] .dupla .reel{height:clamp(130cqw,calc(50svh - 94px),180cqw)}
+ [data-base=b18] .dupla{gap:20px}
+}
+@media(min-width:711px) and (max-width:1100px){
+ [data-base=b18] .dupla .caption{flex-direction:column;align-items:flex-start}
+ [data-base=b18] .dupla .caption .pair{width:100%}
+ [data-base=b18] .dupla .caption>img{width:70%}
+ [data-base=b18] .dupla .caption img{height:62px}
+}
+@media(prefers-reduced-motion:reduce){
+ .reel .frame.active,.dupla .caption span::after{transition:none}
+ body[data-base] .dupla .portal .reel img{animation:none}
+}

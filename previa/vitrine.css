@@ -1,0 +1,108 @@
+body[data-page=lerose] .boutique{display:grid;grid-template-columns:52% 1fr;grid-template-areas:"show id" "show talk" "show ig";align-content:center;gap:18px 6%;padding:30px 0;min-height:74svh}
+.boutique>*{min-width:0}
+.identity{grid-area:id;align-self:end}
+.identity img{display:block;height:auto;width:min(275px,80%);margin:0}
+.identity h1{font:500 11px Arial;letter-spacing:.24em;text-transform:uppercase;margin:16px 0 0}
+.talk{grid-area:talk;align-self:center}
+.talk h2{display:flex;align-items:center;gap:7px;min-height:23px}
+.note{font:italic 16px Georgia;text-transform:none;letter-spacing:0;margin-left:auto;color:var(--wine)}
+.boutique .wa{margin:8px 0 0}
+.insta{grid-area:ig}
+.insta .social{margin:0;padding:14px 0}
+.insta .stories{margin:10px 0 0}
+.showroom{grid-area:show;min-width:0;align-self:center}
+.rack{position:relative}
+.print{position:relative;min-width:0}
+.publication,.publication img{display:block;width:100%;height:auto}
+.publication:focus-visible{outline-offset:-4px;outline:3px solid white;box-shadow:0 0 0 3px #401429}
+.publication span,.showroom button{display:grid;place-items:center;border-radius:50%;background:var(--paper);color:var(--wine)}
+.publication span{position:absolute;right:8px;top:8px;width:25px;height:25px;line-height:1;font:16px Arial}
+.showroom button{width:44px;height:44px;flex:none;cursor:pointer;border:1px solid var(--line);padding:0}
+.showroom button:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+.showroom button:first-of-type svg{transform:scaleX(-1)}
+.showroom .print button{position:absolute;left:6px;bottom:6px;border:none;box-shadow:0 1px 5px #30041c33}
+.print.picked button{background:#68152b;color:#fff4db;box-shadow:0 0 0 2px #fff4db}
+.picked button svg{fill:currentColor}
+.instruction{font-size:14px;line-height:1.35}
+.va .rack{touch-action:pan-y pinch-zoom;aspect-ratio:1.3;isolation:isolate;user-select:none;overflow:hidden}
+.va .print{width:66%;left:17%;top:4%;position:absolute;padding:5px;border:1px solid var(--gold);background:var(--paper);box-shadow:0 12px 19px #25051726;transition:transform .48s ease,opacity .36s}
+.va .print[data-slot="0"]{z-index:3}
+.va .print[data-slot="3"]{transform:translate(-32%,4%) rotate(-10deg) scale(.81)}
+.va .print[data-slot="1"]{transform:translate(32%,4%) rotate(10deg) scale(.81)}
+.va .print[data-slot="2"]{transform:scale(.62);opacity:0;pointer-events:none}
+.va .print:not([data-slot="0"]) span{display:none}
+.steps,.ruler{display:flex;gap:14px;align-items:center;justify-content:center}
+.counter{font:italic 19px Georgia;letter-spacing:.08em;white-space:pre}
+.vb .rack{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;border:1px solid var(--gold)}
+.vb .instruction{text-align:center;margin-top:10px}
+.vb .rack{max-width: min(100%,66svh);margin:auto}
+.vc .boutique .identity,.vc .talk,.vc .insta{text-align:center}
+.vc .identity img{margin:auto}
+.vc .stories{justify-content:center}
+.vc .rack{display:flex;gap:10px;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.vc .print{flex:none;width:68%;scroll-snap-align:start}
+.vc .publication img{border-radius:48% 48% 0 0}
+.vc .publication span{top:auto;bottom:9px}
+.ruler{margin-top:9px;gap:6px}
+.ruler .instruction{margin-right:auto}
+@media(min-width:1000px){
+body.vc[data-page=lerose] .boutique{grid-template-columns:1fr 39% 1fr;grid-template-areas:". id ." ". talk ." ". ig .";position:relative;gap:28px 4%}
+.vc .showroom,.vc .rack{display:contents}
+.vc .print{width:100%;grid-row:1/4;align-self:center}
+.vc .print:nth-child(odd){grid-column:1}
+.vc .print:nth-child(even){grid-column:3}
+.vc .print:nth-child(-n+2){transform:translateY(-41%) scale(.79)}
+.vc .print:nth-child(n+3){transform:translateY(44%) scale(.79)}
+.vc .print:nth-child(n+3) img{border-radius:0 0 48% 48%}
+.vc .print:nth-child(n+3) span{bottom:auto;top:8px}
+.vc .print:nth-child(n+3) button{bottom:auto;top:7px}
+.vc .ruler{grid-column:2;grid-row:4;margin:0}
+.vc .ruler button{display:none}
+.vc .ruler .instruction{margin:auto}
+}
+@media(max-width:900px){
+body[data-page=lerose] .boutique{grid-template-columns:48% 1fr;gap:14px 4%}
+}
+@media(max-width:710px){
+body[data-page=lerose] .boutique{grid-template-columns:100%;min-height:0;grid-template-areas:"id" "show" "talk" "ig";gap:13px;padding:17px 0 26px}
+body.vc[data-page=lerose] .boutique{grid-template-areas:"id" "talk" "show" "ig"}
+.identity{display:flex;justify-content:space-between;align-items:center}
+.identity img,.vc .identity img{width:48%;max-width:204px;margin:0}
+.identity h1{margin:0;font-size:10px;letter-spacing:.16em}
+.va .rack{max-width:452px;margin:auto}
+.vb .rack{max-width:min(100%,44svh);min-width:min(290px,100%)}
+.vc .print{width:65%;max-width:320px}
+.vc .rack{padding:4px 0}
+.insta .social{padding:10px 0}
+.boutique .wa a{font-size:21px}
+.note{font-size:15px}
+}
+@media(max-width:360px){.boutique .wa a{padding:10px}.instruction{font-size:13px}.identity h1{font-size:9px}.insta .social small{font-size:11px}}
+
+.note label{cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px}
+.note input{width:17px;height:17px;accent-color:var(--wine);margin:0}
+.va .wa{margin-top:0}
+.va .print a{cursor:pointer}
+@media(min-width:1000px){.vc .publication img{border-radius:20px!important}.vc .print:nth-child(n+3) button{top:auto;bottom:6px}.vc .print:nth-child(n+3) span{top:auto;bottom:8px}}
+@media(max-width:350px){.note{font-size:13px}.talk h2{letter-spacing:.12em}}
+
+body[data-page=lerose] .boutique{grid-template-areas:"show id" "show social" "show talk" "show ig";gap:12px 5%}
+body[data-page=lerose] .boutique>.social{grid-area:social;margin:0;min-height:48px;padding:10px 0}
+.vc .publication img{aspect-ratio:1;object-fit:contain}
+.vc .print{scroll-snap-align:start}
+@media(min-width:1000px){
+body.vc[data-page=lerose] .boutique{grid-template-columns:54% 1fr;grid-template-areas:"show id" "show social" "show talk" "show ig";gap:12px 5%}
+.vc .showroom{display:block}
+.vc .rack,.vc .ruler{display:flex}
+.vc .rack{padding:6px 0}
+.vc .print:nth-child(n){width:65%;transform:none}
+.vc .ruler{margin-top:14px}
+.vc .ruler button{display:grid}
+}
+@media(max-width:710px){
+body[data-page=lerose] .boutique{grid-template-areas:"id" "social" "show" "talk" "ig"}
+body.vc[data-page=lerose] .boutique{grid-template-areas:"id" "social" "talk" "show" "ig"}
+.boutique>.social small{font-size:12px}
+.boutique>.social{font-size:18px}
+}
+.vc .print .publication img{border-radius:16px}

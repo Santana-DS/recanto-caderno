@@ -1,0 +1,78 @@
+.ready .spread{padding-block:22px;align-items:start}
+.ready .spread section{align-self:start}
+.ready .topline,.state,.helpers,.slots,.fold summary{display:flex;align-items:center;gap:10px}
+.ready .topline{justify-content:space-between;min-height:52px}
+.ready .topline h1{margin:0;font:clamp(29px,3vw,44px)/1 Georgia;letter-spacing:-.04em}
+.state{font-size:13px;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ready #clear{min-height:42px;padding:3px;font-size:14px}
+.ready .heading,.ready #dt{font:23px Georgia;margin:21px 0 11px}
+.ready #list{display:grid;gap:7px;grid-template-columns:repeat(2,1fr);margin:12px 0 0}
+.ready article{border:1px solid var(--line);border-radius:8px;scroll-margin:100px}
+.ready article:has(:checked){border-color:var(--gold);background:var(--tint);box-shadow:inset 0 0 0 1px var(--gold)}
+.ready article b{font:18px Georgia}
+.ready #list article .compact{padding:6px 10px;gap:10px;min-height:48px}
+.ready article input{flex:none}
+.ready .action{background:none;border:1px solid var(--line);color:inherit;padding:9px 12px;min-height:45px;cursor:pointer;font:15px Arial;border-radius:25px}
+.ready .action:hover{border-color:var(--wine)}
+.ready .action[aria-pressed=true]{color:var(--paper);background:var(--wine)}
+.slots{gap:5px;flex-wrap:wrap}
+.slots .action{flex:1 0 auto}
+.ready .review{margin-top:18px;bottom:0;padding:8px 0 10px;box-shadow:none;background:var(--paper);border-radius:0}
+.ready .review .sum{justify-content:center;min-height:25px;margin-bottom:4px}
+.ready .review .eyebrow{font-size:11px;color:var(--wine)}
+.ready #message{width:100%;min-height:105px;height:7em;background:var(--paper);color:var(--wine);border:1px solid var(--line);border-radius:10px;resize:vertical;padding:12px}
+.ready #channels{display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px;margin:6px 0}
+.ready #channels a{font-size:13px;padding:9px 0}
+.ready #status{margin:5px 0}
+.ready .helpers{flex-wrap:wrap;gap:6px}
+.ready .helpers .action{font-size:14px}
+.ready.vb .review{position:static;margin:8px 0 12px}
+.fold{border-block-start:1px solid var(--line);padding:0 0 4px}
+.fold:last-child{border-block-end:1px solid var(--line)}
+.fold summary{cursor:pointer;list-style:none;font:23px Georgia;min-height:60px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary i{color:var(--gold);font:italic 19px Georgia}
+.fold summary:after{content:'+';font-size:24px}
+.fold[open] summary:after{content:'−'}
+.fold .choice{margin-left:auto;font:14px Arial}
+.ready.vb #list{margin-top:0}
+.fold>.action{display:block;margin:12px 0 12px auto}
+.ready.vc #list{display:block}
+.ready.vc article{border:0;border-top:1px solid var(--line);border-radius:0}
+.ready.vc .compact{flex-direction:row-reverse}
+.ready.vc .review{border-bottom:none}
+.ready #contact{min-height:44px;text-decoration:none;font:20px Georgia;margin:0;flex:1;padding:4px}
+.ready #draft{padding:22px;width:min(490px,100%);border-radius:18px;max-height:88dvh;overflow:auto}
+.ready #dt{margin:6px 0 17px}
+.ready #draft .slots{margin-bottom:14px}
+#inside{display:flex;gap:8px}
+#inside a{flex:1;justify-content:center;margin:0;padding:14px 4px;gap:6px}
+#inside svg{width:20px;height:20px}
+#draft>.action{display:block;margin:14px auto 0}
+@media(max-width:710px){
+.ready header{flex-wrap:wrap;gap:4px;padding-bottom:0}
+.ready header nav{position:static!important;order:3;width:100%;box-shadow:none;padding:0;margin-top:4px;background:transparent}
+.ready .spread{padding:12px 0 18px}
+.ready .album{margin:0 0 9px}
+.ready #profiles a{min-height:44px}
+.ready[data-page=beleza] .mosaic{height:clamp(92px,27vw,144px)}
+.ready .review{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.ready .slots .action{font-size:14px;padding:7px}
+.ready .topline{min-height:44px}
+.ready article b{font-size:17px}
+.ready #draft{margin:auto auto 0;border-radius:22px 22px 0 0;padding:18px 14px max(18px,env(safe-area-inset-bottom))}
+.ready #draft[open]{animation:rise .32s ease-out}
+@keyframes rise{from{transform:translateY(22%);opacity:.1}}
+.ready #list article .compact{gap:7px;padding:5px 7px}
+.ready #profiles{margin-top:4px}
+}
+@media(max-width:360px){.ready article b{font-size:16px}.ready .slots{display:grid;grid-template-columns:1fr 1fr}.ready #profiles svg:first-child{display:none}.ready .topline h1{font-size:26px}.state{gap:2px}.ready .fold summary{font-size:21px}}
+
+.ready #draft .slots{display:grid;grid-template-columns:1fr 1fr;clear:both}
+.ready #draft .heading{margin:12px 0 7px;font-size:20px}
+.ready #draft #message{height:6.3em;min-height:88px}
+.ready #draft #channels{margin-top:12px}
+.ready #draft .action{min-height:44px}
+.ready #draft #dt{margin-bottom:12px}
+.ready #draft #dt+.slots{margin-bottom:10px}
+@media(max-width:710px){.ready #draft{max-height:95dvh;width:100%}}

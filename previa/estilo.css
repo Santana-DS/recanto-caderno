@@ -258,3 +258,119 @@ body:not(.enhanced) #list label{cursor:default}
 
 dialog:not([open]),[hidden]{display:none!important}
 @supports not selector(dialog:modal){dialog[open]{position:fixed;inset:0;margin:auto;max-height:90vh;overflow:auto;z-index:10}}
+
+.tema{background:none;border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;border-radius:50%;width:42px;height:42px;color:inherit}
+.actions .tema svg{display:block;width:19px;height:19px}
+.noite,.tema .sol,[data-seda] .tema .lua{display:none}
+[data-seda] .tema .sol{display:block}
+[data-seda]{color-scheme:dark;background:#300617}
+[data-seda] body{--wine:#fff3db;--paper:#360819;--line:#99604e;background:transparent}
+[data-seda] .noite{display:block;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 23% 120%,#9c3646,transparent 55%),linear-gradient(118deg,#300617,#6b1029 52%,#380717)}
+.noite svg{width:110%;height:100%;opacity:.52;animation:sway 16s ease-in-out infinite alternate}
+@keyframes sway{to{transform:translateX(-9%) scaleY(1.05)}}
+[data-seda] body :where(.eyebrow,.contacts>span,.spread p,small,#status,.channel:hover){color:#ffdaa6}
+[data-seda] #status,[data-seda] .contacts>span,[data-seda] .channel:hover{color:#ffdaa6}
+[data-seda] :is(.primary,.wa a,.actions [data-open],.skip:focus){background:#fff3db;color:#43091d}
+[data-seda] :is(.primary,.wa a,.actions [data-open]):hover{background:#ffdaa6;color:#300617}
+[data-seda] :is(.entry:hover,article:has(:checked),nav [aria-current],#profiles a:hover,.stories a:hover,.tema:hover){background:#721933}
+[data-seda] :is(select,textarea,dialog,.review,header nav[aria-label] a[aria-current]){background-color:#400c21;color:var(--wine)}
+[data-seda] dialog{border:1px solid var(--line)}
+[data-seda] .review{box-shadow:0 0 0 1px var(--line);padding-inline:9px}
+[data-seda] .place path:first-child{fill:#fff3db}
+[data-seda] .place path+path{fill:#efbb78}
+[data-seda] :focus-visible{outline-color:#ffd994}
+@media(max-width:450px){header{gap:3px}.actions .tema{width:38px;height:40px;padding:0}.place{font-size:18px}.actions .go{padding-inline:6px}}
+@media(max-width:390px){.place em{display:block}.place{line-height:.96}.actions .go{gap:3px;padding-inline:5px}}
+@media(max-width:350px){.actions .go{font-size:11px}.actions [data-map] svg{display:none}.place{font-size:16px}.place .home-arrow{margin-right:2px}}
+@media(prefers-reduced-motion:reduce){.noite svg{animation:none}}
+[data-seda] body .wa a small{color:#43091d}
+[data-seda] #profiles [fill="#67122b"]{fill:#fff3db}
+[data-seda] #profiles [fill="#d4ad74"]{fill:#efbb78}
+[data-seda] header nav[aria-label] a[aria-current]{background-color:#721933}
+[data-seda] article input{appearance:none;border:1px solid #efbb78;border-radius:4px;display:grid;place-items:center;flex:none}
+[data-seda] article input:checked{background:#efbb78}
+[data-seda] article input:checked:before{content:"";width:5px;height:10px;border:solid #380717;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+@media(forced-colors:active){[data-seda] article input{appearance:auto}}
+
+.tema[hidden]{display:none}::view-transition-old(root),::view-transition-new(root){animation-duration:.48s;animation-timing-function:cubic-bezier(.42,0,.25,1)}
+.alternando,.alternando body,.alternando body *{transition:background-color .42s,color .42s,border-color .42s,opacity .42s}
+:root{--gold:#ae7541;--tint:#f6eade}
+[data-seda]{--gold:#efbb78;--tint:#641631}
+header{gap:12px}
+@media(max-width:710px){header{gap:3px}.actions{gap:4px}}
+@media(min-width:711px) and (max-width:1150px){header{flex-wrap:wrap}header nav{order:3;width:100%;justify-content:center}}
+@media(min-width:711px){header nav a[aria-current]{background:transparent!important}}
+@media(max-width:710px){header nav a[aria-current]{background:var(--tint)!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.va .cover{gap:4%;grid-template-columns:1fr 1fr}
+.va .cover figure{order:-1;border-radius:50% 50% 1px 1px / 22% 22% 1px 1px}
+.va .cover figure:after,.port:after{content:"";position:absolute;inset:9px;pointer-events:none;border:1px solid #ffda9f99;border-radius:inherit}
+.va .cover section{padding:0 3%}
+.va .entry span,.portal span,.vc .entry span{font:italic 19px Georgia;white-space:nowrap}
+.va .entry:hover{background:transparent}
+.va .entry:hover span{color:var(--gold)}
+.va .cover figure img{height:clamp(440px,72svh,710px);object-position:center 35%}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:clamp(15px,4vw,60px);padding:4vh 0}
+.portal{display:flex;flex-direction:column;text-decoration:none;gap:24px}
+.port{position:relative;overflow:hidden}
+.port img{display:block;width:100%;height:clamp(285px,52svh,600px);object-fit:cover;object-position:center 33%;transition:transform .75s}
+.portal:hover .port img{transform:scale(1.04)}
+.caption,.caption span,.caption .pair{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.caption img{display:block;width:45%;height:78px;object-fit:contain;object-position:left}
+.caption .pair{width:65%}
+.caption .pair img{width:49%}
+.caption span{padding:10px 0;border-bottom:1px solid var(--gold)}
+.caption span svg{width:20px}
+.vb .looks a,.vb .shot{border-radius:5px}
+.vb nav a[aria-current]{border-bottom-color:var(--gold)}
+.vc .cover{position:relative;display:grid;grid-template-columns:1fr;min-height:clamp(520px,78svh,780px);margin:24px 0;padding:4%;isolation:isolate}
+.vc .cover figure{position:absolute;inset:0;z-index:-1}
+.vc .cover figure img{height:100%;object-position:48% 34%}
+.vc .cover section{width:min(48%,470px);padding:22px 32px;justify-self:end;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(16px);box-shadow:0 10px 36px #20000c26;border-top:2px solid var(--gold)}
+.vc .entries,.vc .entry:last-child{border:none}
+.vc .entry:hover{background:transparent}
+.vc .cover .entry{padding:18px 0}
+.vc .cover figure:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 30%,#39091699)}
+.vc .album{border-radius:24px;overflow:hidden}
+.vc .wa a,.vc #team a{border-radius:22px}
+.vc .review{border-radius:15px 15px 0 0}
+@media(min-width:711px) and (max-width:1000px){
+.caption,.caption .pair{flex-wrap:wrap}
+.caption{flex-direction:column;align-items:flex-start}
+.caption .pair{width:100%}
+.vc .cover section{width:52%;padding:10px 18px}
+}
+@media(max-width:710px){
+.va .cover{gap:15px;padding:15px 0}
+.va .cover figure img{height:clamp(162px,calc(100svh - 385px),46svh);object-position:center 33%}
+.va .cover section{padding:0}
+.va .cover .entry{padding:14px 0}
+.va .entry span,.vc .entry span,.portal span{font-size:16px;gap:4px}
+.dupla{display:flex;flex-direction:column;gap:14px;padding:16px 0}
+.portal{flex-direction:row;align-items:center;gap:6%;border-bottom:1px solid var(--line);padding-bottom:14px}
+.port{width:43%;border-radius:48% 48% 0 0 / 29% 29% 0 0}
+.port img{height:clamp(185px,calc(50svh - 78px),330px);object-position:center 36%}
+.port:after{inset:5px}
+.caption,.caption .pair{flex-direction:column;align-items:start}
+.caption{width:51%;gap:22px}
+.caption img,.caption .pair,.caption .pair img{width:100%;height:auto}
+.caption img,.caption .pair img{height:clamp(40px,13vw,66px)}
+.caption span{padding:5px 0}
+.vc .cover{margin:14px 0;min-height:clamp(485px,calc(100svh - 100px),850px);align-items:end;padding:12px}
+.vc .cover figure img{object-position:50% 20%;height:87%}
+.vc .cover figure:after{background:linear-gradient(transparent 45%,#390916 86%)}
+.vc .cover section{width:100%;padding:3px 15px}
+.vc .cover .entry{padding:11px 0}
+.vc .entry .pair img{height:41px}
+.vc .entry span{font-size:15px}
+.vc .cover .fabric{bottom:19%}
+.vb header nav a{border-radius:30px}
+.vc header nav a[aria-current]{box-shadow:inset 0 3px var(--gold)}
+}
+
+:root:not([data-seda]) .actions .tema .sol,[data-seda] .actions .tema .lua{display:none}
+@media(min-width:711px){.vc .cover figure img{width:76%;object-position:50% 30%}.vc .cover figure{background:#530d24}.vc .cover figure:after{background:linear-gradient(90deg,transparent 36%,#530d24 76%)}}
+@media(max-width:710px){.portal:first-child .port img{object-position:40% 40%}.portal:last-child .port img{object-position:99% center}}
+@media(max-width:355px){.vc .cover section{padding-inline:8px}.vc .entry span,.va .entry span{font-size:14px}}
+@media(max-width:710px){.portal:last-child .port img{object-position:52% center}}

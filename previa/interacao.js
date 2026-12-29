@@ -23,65 +23,6 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
  const r=d.getBoundingClientRect()
  if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()
 }))
-if($('list')){
-function canal(tipo,contato,texto=''){
- if(tipo==='whatsapp' && /^\d{10,15}$/.test(contato||''))return 'https://wa.me/'+contato+(texto?'?text='+encodeURIComponent(texto):'')
- 
- return ''
-}
-
- const contatos=[...document.querySelectorAll('#team a')].map(link=>({
-  nome:link.lastChild.textContent.trim(), whatsapp:new URL(link.href).pathname.slice(1), link
- }))
- const choices=[]
- const cache='recanto7-escolhas'
- let saved={}
- try{saved=JSON.parse(sessionStorage.getItem(cache)||'{}')}catch{}
- $('period').value=saved?.period||''
- $('period').onchange=update
- window.addEventListener('pageshow',update)
- const selected=()=>choices.filter(s=>s.box.checked)
- function update(){
-  const items=selected()
-  for(const p of contatos)p.link.href=canal('whatsapp',p.whatsapp,mensagem(p.nome))||p.link.href
-  try{sessionStorage.setItem(cache,JSON.stringify({period:$('period').value,ids:items.map(i=>i.box.id)}))}catch{}
-  $('clear').hidden=!items.length&&!$('period').value
-  $('total').textContent=items.length?items.length+(items.length===1?' serviço':' serviços'):''
- }
- for(const row of $('list').querySelectorAll('article')){
-  const box=row.querySelector('input')
-  box.checked=!!saved?.ids?.includes?.(box.id)
-  box.onchange=update
-  choices.push({nome:row.querySelector('b').textContent,box})
- }
- function mensagem(nome){
-  const itens=selected().map(s=>s.nome)
-  const periodo=$('period').value
-  const saudacao=nome?'Olá, '+nome+'!':'Olá!'
-  const lista=itens.length?' para '+itens.join(', '):''
-  return saudacao+' Quais são os horários disponíveis'+lista+'?'+(periodo?'\nTenho preferência pelo período da '+periodo.toLowerCase()+'.':'')
- }
- $('clear').onclick=()=>{choices.forEach(c=>c.box.checked=false);$('period').value='';update()}
- update()
- document.body.classList.add('enhanced')
- $('contact').onclick=()=>{
-  $('message').value=mensagem()
-  $('status').textContent=''
-  const draft=$('draft')
-  if(typeof draft.showModal==='function')draft.showModal()
-  else {
-   draft.setAttribute('open','')
-   $('message').focus()
-   draft.querySelector('form').onsubmit=e=>{e.preventDefault();draft.removeAttribute('open');$('contact').focus()}
-  }
- }
- $('message').oninput=()=>{$('status').textContent=''}
- $('copy').onclick=async()=>{
-  if(!$('message').value.trim()){$('status').textContent='Escreva uma mensagem antes de copiar.';return}
-  try{await navigator.clipboard.writeText($('message').value);$('status').textContent='Mensagem copiada.'}
-  catch{$('message').focus();$('message').select();$('status').textContent='Texto selecionado. Use a opção Copiar do dispositivo.'}
- }
-}
 // Keep keyboard focus clear of the fixed navigation and the contact bar.
 document.addEventListener('focusin', e=>{
  const el=e.target
@@ -95,3 +36,44 @@ document.addEventListener('focusin', e=>{
   if(bounds.left<frame.left||bounds.right>frame.right)rail.scrollLeft+=bounds.left-frame.left
  }
 })
+
+
+const temaBtn=document.querySelector('.tema')
+function aplicarTema(){
+ const escuro=rootTema.hasAttribute('data-seda')
+ temaBtn.hidden=false
+ temaBtn.setAttribute('aria-pressed',String(escuro))
+ temaBtn.title=escuro?'Usar tema claro':'Usar modo escuro'
+ document.querySelectorAll('img[src*="marcas/"]:not(.permanente)').forEach(im=>{im.src=im.getAttribute('src').replace(/(-seda)?\.svg$/,escuro?'-seda.svg':'.svg')})
+ document.querySelectorAll('a[href*="index.html"]').forEach(a=>{const url=new URL(a.href);url.searchParams.set('tema',escuro?'seda':'claro');a.href=url})
+}
+function trocar(){
+ const escuro=rootTema.toggleAttribute('data-seda')
+ const valor=escuro?'seda':'claro'
+ try{localStorage.setItem(chaveTema,valor)}catch{}
+ try{const url=new URL(location.href);url.searchParams.set('tema',valor);history.replaceState(null,'',url)}catch{}
+ aplicarTema()
+}
+aplicarTema()
+
+window.addEventListener('message',e=>{
+ if(window.parent===window||e.source!==window.parent||e.origin!==location.origin)return
+ const alvo=e.data?.recantoTema
+ if(['seda','claro'].includes(alvo)&&(alvo==='seda')!==rootTema.hasAttribute('data-seda'))temaBtn.click()
+})
+const reduzido=matchMedia('(prefers-reduced-motion: reduce)')
+let transicao
+temaBtn.onclick=()=>{
+ if(reduzido.matches){trocar();return}
+ if(!document.startViewTransition){
+   rootTema.classList.add('alternando')
+   trocar()
+   setTimeout(()=>rootTema.classList.remove('alternando'),550)
+   return
+ }
+ transicao?.skipTransition()
+ transicao=document.startViewTransition(async()=>{
+   trocar()
+   await Promise.allSettled([...document.querySelectorAll('img[src*="marcas/"]:not(.permanente)')].map(i=>i.decode()))
+ })
+}

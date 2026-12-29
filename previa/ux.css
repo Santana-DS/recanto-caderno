@@ -1,0 +1,89 @@
+@view-transition{navigation:auto}
+@keyframes enter{from{opacity:.2;transform:translateY(6px)}}
+@keyframes beat{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:no-preference){
+main{animation:enter .38s ease-out}
+.picked button svg{animation:beat .32s ease-out}
+.portal img,.caption span svg,button,.wa a,.primary,article{transition:transform .28s ease,background-color .25s,border-color .25s}
+.portal:hover .caption span svg{transform:translateX(4px)}
+button:active,.wa a:active,.primary:active{transform:scale(.96)}
+}
+.dupla{padding-block:clamp(22px,5vh,64px);gap:6%}
+.dupla .port{border-radius:49% 49% 0 0 / 28% 28% 0 0;overflow:visible;isolation:isolate}
+.dupla .port img{border-radius:inherit;height:clamp(360px,60svh,680px);object-position:50% 27%}
+.dupla .port:after{inset:-6px 6px 6px -6px;border-color:var(--gold);transition:transform .44s}
+.dupla .portal:last-child .port:after{inset:-6px -6px 6px 6px}
+.dupla .portal:hover .port img{transform:scale(1.015)}
+.dupla .portal:hover .port:after{transform:translateY(-3px)}
+.dupla .caption{padding:0 3%}
+.dupla .portal{gap:16px}
+.dupla .caption span{font-size:18px}
+.dupla .portal:last-child .port img{object-position:52% 35%}
+.boutique .ruler{margin:0 0 7px;gap:8px;justify-content:start}
+.showroom .ruler button:first-of-type{width:auto;border:none;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:0 7px;margin-right:auto;font-size:15px}
+.showroom .ruler button:nth-of-type(2) svg{transform:scaleX(-1)}
+.showroom .ruler button:disabled{opacity:.45;cursor:default}
+.meter{font:italic 19px Georgia;font-variant-numeric:tabular-nums;min-width:68px}
+.showroom.all .rack{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;overflow:visible}
+.showroom.all .rack .print:nth-child(n){width:100%;max-width:none}
+.showroom.all .ruler button:not(:first-of-type){display:none}
+.showroom.all .ruler{position:sticky;top:0;background:var(--paper);z-index:1}
+.showroom .instruction{margin-top:6px;text-align:center}
+.boutique .talk h2 button{background:none;color:var(--wine);border:0;text-decoration:underline;cursor:pointer;min-height:42px}
+.boutique .talk h2{min-height:42px}
+.boutique .print:nth-child(n) .publication span{bottom:8px;top:auto}
+.boutique .print:nth-child(n) .publication img{border-radius:10px!important}
+.ready #contact{font-size:18px}
+.ready .review{border-top:1px solid var(--line)}
+.ready article:has(:checked){box-shadow:inset 3px 0 var(--gold)}
+.ready .review .sum{margin:0}
+.ready #team a:after,#inside a:after{content:"↗";font:14px Arial}
+.ready .review .primary{border-radius:30px}
+.ready #draft .slots{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ready #draft .action{min-height:48px}
+.ready #draft #dt{margin:6px 0 24px}
+.ready #draft .heading{margin:20px 0 10px}
+.ready #draft>.action{width:100%;margin-top:14px}
+@media(min-width:711px){
+body.vc[data-page=lerose] .boutique{align-content:start;grid-template-rows:auto auto auto 1fr;min-height:0}
+.vc .showroom{align-self:start}
+.vc .talk{align-self:start}
+.vc .boutique:has(.all) .talk{position:sticky;top:16px;background:var(--paper);padding:8px;border-radius:12px;z-index:1}
+.vc .boutique:has(.all) .insta{align-self:end}
+}
+@media(max-width:710px){
+.dupla{gap:21px;padding:24px 3px 12px}
+.dupla .portal{gap:5%;padding-bottom:18px}
+.dupla .port{width:46%}
+.dupla .port img{height:clamp(182px,min(71vw,calc(50svh - 96px)),330px)}
+.dupla .caption{width:49%;padding:0;gap:18px}
+.dupla .caption span{font-size:16px}
+.dupla .caption .pair{gap:12px}
+.dupla .portal:last-child{flex-direction:row-reverse}
+.dupla .portal:last-child .port img{object-position:85% 35%}
+.dupla .caption img,.dupla .caption .pair img{height:clamp(39px,11.8vw,66px)}
+.showroom.all .rack{grid-template-columns:repeat(2,1fr)}
+.vc .boutique .talk{padding-bottom:5px}
+.vc .boutique .talk .wa{margin-top:0}
+.vc .boutique .talk h2{min-height:35px}
+.vc .boutique .talk h2 button{min-height:35px}
+body.vc[data-page=lerose] .boutique{gap:7px}
+.vc .boutique:has(.all) .talk{position:sticky;top:0;background:var(--paper);z-index:3}
+.showroom.all .ruler{top:118px;z-index:2}
+.vc .rack .print{width:73%}
+.boutique .identity img{width:54%}
+.ready .review{box-shadow:0 -8px 16px #38041509}
+}
+@media(max-width:355px){.note{font-size:12px}.talk h2{gap:4px}.dupla .caption span{font-size:15px}}
+
+.ready .review #contact{flex:initial;text-decoration:underline;text-underline-offset:4px;font-size:16px;padding-inline:6px}
+.ready .review .sum{justify-content:space-between;flex-direction:row-reverse}
+.ready .book{font:20px Georgia}
+@media(max-width:365px){.ready .book{font-size:17px}.ready .review #contact{font-size:15px}}
+
+@media(min-width:711px){
+.dupla .portal:first-child .port img{object-position:center top}
+.dupla .portal:last-child .port img{object-position:center 8%}
+.dupla .port{border-radius:48% 48% 0 0 / 15% 15% 0 0}
+}
+@media(max-width:710px){.dupla .portal:last-child .port img{object-position:100% center}}
