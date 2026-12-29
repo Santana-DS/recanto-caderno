@@ -199,3 +199,31 @@ nav a:last-child{gap:clamp(16px,2vw,29px)}
 .home-arrow{display:none}
 @media(max-width:710px){.place .home-arrow{display:inline-block;font-size:26px;margin-right:5px}}
 @media(max-width:360px){.contacts{gap:0 9px;font-size:13px}.contacts svg{width:15px}}
+
+#profiles{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border-block:1px solid var(--line)}
+#profiles a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:62px;font:20px Georgia}
+#profiles a+a{border-left:1px solid var(--line)}
+#profiles a:hover{background:#f4e6d7}
+#profiles svg:first-child{width:34px;height:31px}
+#profiles svg:last-child{width:17px;height:17px}
+#list{margin-top:18px}
+#channels .send,.pending{display:flex;gap:9px;align-items:center;min-height:44px;font-size:15px}
+.pending svg{width:18px}
+[data-page=beleza] .mosaic{height:min(60vh,610px)}
+@media(max-width:900px){#profiles a{font-size:16px;gap:5px}#profiles svg:first-child{width:22px}}
+@media(max-width:710px){[data-page=beleza] .mosaic{height:clamp(118px,38vw,210px)}#profiles{margin-top:6px}#profiles a{min-height:51px}#list{margin-top:12px}}
+@media(max-width:365px){#profiles a{font-size:15px}#profiles svg:last-child{width:14px}}
+
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.looks a{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;background:#efe3d6}
+.looks img{height:100%;width:100%;object-fit:cover;display:block}
+.looks span{position:absolute;bottom:8px;right:8px;border-radius:50%;background:var(--paper);color:var(--wine);width:27px;line-height:27px;text-align:center}
+.stories{display:flex;gap:10px;margin:8px 0 22px}
+.stories a{min-height:44px;display:flex;align-items:center;border:1px solid var(--line);border-radius:26px;padding:8px 16px;text-decoration:none}
+.stories a:hover{background:#f4e6d7}
+[data-page=lerose] .social{margin-bottom:8px}
+@media(max-width:710px){
+.looks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b68a65 transparent;padding-bottom:4px}
+.looks a{flex:0 0 44%;scroll-snap-align:start;aspect-ratio:3/4}
+.stories{margin-bottom:14px}
+}
