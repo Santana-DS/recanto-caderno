@@ -40,7 +40,7 @@ if(fan){
  suggest=label.firstChild
  suggest.onchange=refresh
 }
-const clear=button(waTitle,'Limpar peças marcadas','Limpar',()=>{chosen.clear();refresh()})
+const clear=button(waTitle,'Limpar peças marcadas','Limpar',()=>{chosen.clear();refresh();feedback('Seleção limpa',waTitle)})
 function refresh(){
  clear.hidden=!chosen.size
  document.body.classList.toggle('withItems',chosen.size>0)
@@ -58,7 +58,7 @@ items.forEach(({a,img,name},i)=>{
  const frame=box('print',rack)
  a.dataset.url=a.href;a.className='publication';frame.append(a)
  img.decoding='async';img.draggable=false;a.draggable=false
- if(!fan)buttons.push(button(frame,'Incluir na consulta: '+name,heart,()=>{chosen.has(i)?chosen.delete(i):chosen.add(i);refresh()}))
+ if(!fan)buttons.push(button(frame,'Incluir na consulta: '+name,heart,()=>{chosen.has(i)?chosen.delete(i):chosen.add(i);refresh();feedback(chosen.size?status.textContent:'Seleção limpa',frame.querySelector('button'))}))
 })
 const arrow='<svg viewBox="0 0 26 16" width="25" height="16" stroke="currentColor" fill="none" stroke-width="1.4"><path d="M1 8h23m-7-7 7 7-7 7"/></svg>'
 try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach((it,i)=>{if(urls.includes(it.url))chosen.add(i)})}catch{}
@@ -75,7 +75,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   resume=null
   clearTimeout(timer)
   cancelAnimationFrame(animation)
-  rack.style.scrollSnapType=''
+  if(!coast&&!hold?.moving&&!drag)rack.style.scrollSnapType=''
  }
  function plan(delay=2500){
   halt()
@@ -188,13 +188,41 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   rack.scrollTo({left:clamp(x),behavior:motion.matches?'instant':'smooth'})
  }
  let burst=null,coast=0,delay=0,stopTap=false
+ let goal=0,speed=0,previous=0,xNow=0,extra=false
  function stopCoast(){
   clearTimeout(delay)
   if(coast){
    cancelAnimationFrame(coast)
-   clearSignal()
+   if(extra)clearSignal()
+   extra=false
    coast=0
    rack.style.scrollSnapType=''
+  }
+ }
+ // Uma só trajetória. Cada toque muda o destino sem reiniciar a velocidade.
+ function follow(t){
+  const dt=Math.max(0,Math.min(50,t-previous))/1000
+  previous=t
+  const w=extra?5.6:21
+  const gap=xNow-goal,decay=Math.exp(-w*dt),b=speed+w*gap
+  xNow=goal+(gap+b*dt)*decay
+  speed=(speed-w*b*dt)*decay
+  if((xNow-goal)*gap<=0||Math.abs(xNow-goal)<.45){
+   rack.scrollLeft=goal
+   stopCoast()
+   return
+  }
+  rack.scrollLeft=xNow
+  coast=requestAnimationFrame(follow)
+ }
+ function aim(target){
+  goal=target
+  if(!coast){
+   xNow=rack.scrollLeft
+   speed=0
+   previous=performance.now()
+   rack.style.scrollSnapType='none'
+   coast=requestAnimationFrame(follow)
   }
  }
  function tapArrow(dir){
@@ -202,34 +230,32 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   const now=performance.now()
   const repeat=burst?.dir===dir&&now-burst.time<380
   const x=repeat?burst.target:rack.scrollLeft
-  const target=clamp((dir>0?Math.floor((x+2)/stride())+1:Math.ceil((x-2)/stride())-1)*stride())
+  const size=stride()
+  const target=clamp((dir>0?Math.floor((x+2)/size)+1:Math.ceil((x-2)/size)-1)*size)
   const count=repeat?burst.count+1:1
   burst={dir,time:now,count,target}
   signal(dir)
-  slide(target)
-  if(count<3||motion.matches)return
+  if(motion.matches){slide(target);return}
+  if(speed*dir<0)speed=0
+  aim(target)
+  if(count<3)return
   delay=setTimeout(()=>{
    burst=null
    if(!horizontal()||document.hidden||motion.matches||hold||drag)return
-   const start=rack.scrollLeft,end=clamp(target+dir*2*stride())
-   if(Math.abs(end-start)<2)return
-   rack.style.scrollSnapType='none'
-   rack.scrollTo({left:start,behavior:'instant'})
+   const end=clamp(target+dir*2*size)
+   if(Math.abs(end-target)<2)return
+   extra=true
    signal(dir,0)
-   const began=performance.now()
-   function glide(t){
-    const k=Math.max(0,Math.min(1,(t-began)/1800))
-    rack.scrollLeft=start+(end-start)*(1-Math.cos(Math.PI*k))/2
-    if(k<1)coast=requestAnimationFrame(glide)
-    else stopCoast()
-   }
-   coast=requestAnimationFrame(glide)
-  },420)
+   aim(end)
+  },215)
  }
  document.addEventListener('pointerdown',e=>{
   stopTap=!!coast&&rack.contains(e.target)
-  stopCoast()
-  if(![prevButton,nextButton].includes(e.target.closest('button')))burst=null
+  if([prevButton,nextButton].includes(e.target.closest('button'))&&!extra){
+   clearTimeout(delay)
+   return
+  }
+  stopBurst()
  },true)
  rack.addEventListener('click',e=>{
   if(stopTap&&e.detail){stopTap=false;e.preventDefault();e.stopImmediatePropagation()}
@@ -263,6 +289,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   const state=hold={dir,key,moving:false}
   state.delay=setTimeout(()=>{
    if(hold!==state||!horizontal())return release()
+   stopBurst()
    state.onHold?.()
    if(motion.matches){moveOne(dir);return release()}
    signal(dir,0)

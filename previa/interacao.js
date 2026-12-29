@@ -77,3 +77,31 @@ temaBtn.onclick=()=>{
    await Promise.allSettled([...document.querySelectorAll('img[src*="marcas/"]:not(.permanente)')].map(i=>i.decode()))
  })
 }
+
+// Um único aviso visível fora da área do toque. Não adia a abertura de links.
+const reaction=document.createElement('div')
+reaction.className='reaction'
+reaction.setAttribute('role','status')
+reaction.setAttribute('aria-atomic','true')
+document.body.append(reaction)
+let reactionTimer
+function feedback(text,source){
+ const host=source?.closest('dialog[open]')||document.body
+ if(reaction.parentElement!==host)host.append(reaction)
+ reaction.textContent=text
+ reaction.classList.toggle('below',!!source&&source.getBoundingClientRect().top<105&&host===document.body)
+ reaction.classList.add('on')
+ clearTimeout(reactionTimer)
+ reactionTimer=setTimeout(()=>reaction.classList.remove('on'),1450)
+}
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a')
+ if(!link||e.defaultPrevented)return
+ if(link.closest('#team,#inside,.wa')){
+  feedback('WhatsApp · '+link.textContent.trim().split(/\s/)[0],link)
+ }else if(link.matches('[data-map]'))feedback('Como chegar',link)
+ else if(link.closest('#rate'))feedback('Avaliar no Google',link)
+ else if(link.hostname.endsWith('instagram.com'))feedback('Instagram',link)
+})
+document.addEventListener('visibilitychange',()=>reaction.classList.remove('on'))
+document.addEventListener('close',e=>{if(e.target.contains(reaction))reaction.classList.remove('on')},true)

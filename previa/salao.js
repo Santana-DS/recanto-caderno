@@ -13,7 +13,10 @@ const hours=[...period.options].map(o=>{
 })
 const done=document.createElement('button');done.className='action';done.textContent='Concluir'
 const title=document.createElement('h2');title.className='heading';title.textContent='Solicitar agendamento'
-draft.append(group,title,alt,done)
+const choice=document.createElement('span')
+choice.className='choice'
+choice.setAttribute('role','status')
+draft.append(group,title,choice,alt,done)
 const top=document.createElement('div');top.className='topline'
 const state=document.createElement('div');state.className='state'
 state.append(total,clear);top.append(list.previousElementSibling,state);list.before(top)
@@ -21,7 +24,7 @@ period.parentElement.remove()
 const heading=document.createElement('span');heading.textContent='Solicitar agendamento';heading.className='book';review.querySelector('.sum').replaceChildren(open,heading)
 open.setAttribute('aria-haspopup','dialog')
 open.onclick=()=>{if(draft.showModal)draft.showModal();else draft.setAttribute('open','')}
-done.onclick=()=>{if(draft.close)draft.close();else draft.removeAttribute('open');open.focus()}
+done.onclick=()=>{if(draft.close)draft.close();else draft.removeAttribute('open');open.focus();feedback(choice.textContent,open)}
 draft.querySelector('form').onsubmit=e=>{e.preventDefault();done.click()}
 const groups=[...list.querySelectorAll('details')]
 const toolbox=document.createElement('div')
@@ -86,7 +89,7 @@ function renderSelections(chosen){
   const el=document.createElement('button')
   el.textContent=b.nextElementSibling.textContent+' ×'
   el.setAttribute('aria-label','Remover '+b.nextElementSibling.textContent)
-  el.onclick=()=>{b.checked=false;update()
+  el.onclick=()=>{b.checked=false;update();feedback("Serviço removido",bar)
    const rest=toolbox.querySelector('.chosen').children
    const next=rest[i]||rest[i-1]||bar
    next.focus({preventScroll:true})}
@@ -99,6 +102,9 @@ function update(){
  renderSelections(chosen)
  hours.forEach((b,i)=>b.setAttribute('aria-pressed',String(period.selectedIndex===i)))
  total.textContent=chosen.length?chosen.length+(chosen.length===1?' serviço':' serviços'):''
+ if(chosen.length)heading.dataset.count=chosen.length
+ else delete heading.dataset.count
+ choice.textContent=[total.textContent,p||'Sem preferência de horário'].filter(Boolean).join(' · ')
  clear.hidden=!p&&!chosen.length
  open.textContent=(p||'Horário')+'  ↑';open.setAttribute('aria-label','Preferência de horário: '+(p||'sem preferência'))
  const services=chosen.map((b,i)=>{
@@ -115,8 +121,16 @@ function update(){
  try{sessionStorage.setItem(key,JSON.stringify({ids:chosen.map(b=>b.id),p}))}catch{}
 }
 try{const saved=JSON.parse(sessionStorage.getItem(key));if(saved){boxes.forEach(b=>b.checked=saved.ids.includes(b.id));period.value=saved.p}}catch{}
-boxes.forEach(b=>b.onchange=update)
-clear.onclick=()=>{period.value='';boxes.forEach(b=>b.checked=false);update();bar.focus({preventScroll:true})}
+boxes.forEach(b=>b.onchange=()=>{
+ const row=b.closest('article')
+ const y=row.getBoundingClientRect().top
+ update()
+ // Manter o serviço sob o dedo ao surgirem ou sumirem linhas de seleção.
+ const delta=row.getBoundingClientRect().top-y
+ if(Math.abs(delta)>1&&y>=0&&y<innerHeight)window.scrollBy({top:delta,behavior:'instant'})
+ feedback((b.checked?'✓ ':'Removido · ')+b.nextElementSibling.textContent.trim(),row)
+})
+clear.onclick=()=>{period.value='';boxes.forEach(b=>b.checked=false);update();feedback("Seleção limpa",bar);bar.focus({preventScroll:true})}
 document.body.classList.add('ready','enhanced')
 update()
 })()
