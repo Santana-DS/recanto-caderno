@@ -1,8 +1,12 @@
 (()=>{
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 
-const looks=[30,6,4,14,5,16].map(n=>['ig-'+n+'.jpeg',({6:45,30:50,4:46,14:52,5:57,16:52})[n],0])
-const beauty=[['isis-800.webp',99,15],['lindaleve-800.webp',52,37],['beleza-1254.webp',0,14,'left'],['beleza-1254.webp',100,18,'right']]
+const looks=(window.pecas||[]).filter(p=>p.destaque)
+ .sort((a,b)=>a.destaque-b.destaque).map(p=>[p.photo,p.x??50,0])
+const beautyInterval=7000
+// Três trocas da boutique para duas do salão, com entradas defasadas.
+const boutiqueInterval=beautyInterval*2/3
+const beauty=[['fotos/isis-800.webp',99,15],['fotos/lindaleve-800.webp',52,37],['fotos/beleza-1254.webp',0,14,'left'],['fotos/beleza-1254.webp',100,18,'right']]
 
 document.querySelectorAll('.reel').forEach((scene,n)=>{
  const photos=n?beauty:looks
@@ -11,7 +15,10 @@ document.querySelectorAll('.reel').forEach((scene,n)=>{
   frame.dataset.crop=crop||''
   frame.style.setProperty('--x',x+'%');frame.style.setProperty('--y',y+'%')
  }
+ if(!photos.length)return
+ if(!n)scene.querySelector('img').src=photos[0][0]
  prepare(scene.firstElementChild,photos[0])
+ if(photos.length===1)return
  function idle(){return reduced.matches||!visible||document.hidden||!!document.querySelector('dialog[open]')}
  function plan(){
   clearTimeout(timer)
@@ -20,7 +27,7 @@ document.querySelectorAll('.reel').forEach((scene,n)=>{
   if(idle())return
   const next=(pos+1)%photos.length
   const im=new Image()
-  im.alt='';im.draggable=false;im.src='fotos/'+photos[next][0]
+  im.alt='';im.draggable=false;im.src=photos[next][0]
   timer=setTimeout(async()=>{
    if(!im.complete)await new Promise(done=>{im.onload=im.onerror=done})
    if(im.naturalWidth&&im.decode)await im.decode().catch(()=>{})
@@ -36,7 +43,7 @@ document.querySelectorAll('.reel').forEach((scene,n)=>{
     }))
    }
    plan()
-  },7000+(first&&n?3500:0))
+  },n?beautyInterval*(first?1.5:1):boutiqueInterval)
  }
  document.addEventListener('visibilitychange',plan)
  reduced.addEventListener('change',plan)
