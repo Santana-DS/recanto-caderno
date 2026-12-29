@@ -183,9 +183,28 @@ body.ready .review{margin-top:14px;isolation:isolate;padding:8px 14px max(14px,e
 .vc .showroom:not(.all) .rack{order:-1;min-width:0}
 .vc .showroom:not(.all) .ruler{margin:7px 0 0}
 
-@media(max-width:710px) and (max-height:650px) and (orientation:portrait){
+@media(max-width:710px) and (max-height:760px) and (orientation:portrait){
  body.vc[data-page=lerose] .boutique:not(.expanded){row-gap:3px;padding-top:6px}
  .vc .boutique:not(.expanded) .talk h2{margin-block:2px}
  body.vc[data-page=lerose] .boutique:not(.expanded) .social{padding-block:4px;min-height:44px}
  .vc .showroom:not(.all) .ruler{margin-top:3px}
+}
+
+/* Retorno visual fora da área coberta pelo dedo. */
+.ruler .meter{position:relative;text-align:center}
+.ruler .meter::before,.ruler .meter::after{content:"";position:absolute;pointer-events:none;opacity:0}
+.ruler .meter::before{inset:-6px 0;background:var(--gold);border-radius:10px}
+.ruler .meter::after{bottom:-5px;left:10%;width:80%;height:3px;background:var(--gold);border-radius:3px;transform:scaleX(0)}
+.ruler .meter[data-direction]::before{opacity:.19}
+.ruler .meter[data-direction]::after{opacity:1;transform:scaleX(1);transform-origin:left}
+.ruler .meter[data-direction=prev]::after{transform-origin:right}
+@media(prefers-reduced-motion:no-preference){
+ .ruler .meter::before{transition:opacity .16s}
+ .ruler .meter::after{transition:opacity .16s}
+ .ruler .meter[data-direction]::after{transition:transform .27s ease-out}
+}
+
+@media(max-width:710px) and (orientation:portrait){
+ .vc .showroom:not(.all) .print:nth-child(n){max-width:clamp(150px,calc(100svh - 436px - env(safe-area-inset-bottom)),73%)}
+ .vc .showroom:not(.all) .ruler{scroll-margin-bottom:calc(70px + env(safe-area-inset-bottom))}
 }

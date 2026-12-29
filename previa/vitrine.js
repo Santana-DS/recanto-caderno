@@ -143,10 +143,20 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  }else{inView=true;plan(1800)}
  const controls=box('ruler',gallery)
  const meter=box('meter',controls)
- let lastX=0
+ let lastX=0,signalTimer
+ function signal(dir,duration=570){
+  clearTimeout(signalTimer)
+  meter.dataset.direction=dir>0?'next':'prev'
+  if(duration)signalTimer=setTimeout(clearSignal,duration)
+ }
+ function clearSignal(){
+  clearTimeout(signalTimer)
+  delete meter.dataset.direction
+ }
  const more=button(controls,'Ver todas as peças','Ver todas',()=>{
  if(!gallery.classList.contains('all'))lastX=rack.scrollLeft
  const on=gallery.classList.toggle('all')
+ clearSignal()
  main.classList.toggle('expanded',on)
  interact()
  more.textContent=on?'Galeria':'Ver todas'
@@ -182,6 +192,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   clearTimeout(delay)
   if(coast){
    cancelAnimationFrame(coast)
+   clearSignal()
    coast=0
    rack.style.scrollSnapType=''
   }
@@ -194,6 +205,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   const target=clamp((dir>0?Math.floor((x+2)/stride())+1:Math.ceil((x-2)/stride())-1)*stride())
   const count=repeat?burst.count+1:1
   burst={dir,time:now,count,target}
+  signal(dir)
   slide(target)
   if(count<3||motion.matches)return
   delay=setTimeout(()=>{
@@ -203,6 +215,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
    if(Math.abs(end-start)<2)return
    rack.style.scrollSnapType='none'
    rack.scrollTo({left:start,behavior:'instant'})
+   signal(dir,0)
    const began=performance.now()
    function glide(t){
     const k=Math.max(0,Math.min(1,(t-began)/1800))
@@ -226,6 +239,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  document.addEventListener('visibilitychange',stopBurst)
  motion.addEventListener('change',stopBurst)
  function moveOne(dir){
+  signal(dir)
   interact()
   const x=rack.scrollLeft
   slide((dir>0?Math.floor((x+2)/stride())+1:Math.ceil((x-2)/stride())-1)*stride())
@@ -237,6 +251,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
   const {moving:wasMoving,start,dir,key}=hold
   hold=null
   if(wasMoving){
+   clearSignal()
    const short=key===null&&Math.abs(rack.scrollLeft-start)<stride()/2
    rack.style.scrollSnapType=''
    if(short&&event?.type==='pointerup')moveOne(dir)
@@ -250,6 +265,7 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
    if(hold!==state||!horizontal())return release()
    state.onHold?.()
    if(motion.matches){moveOne(dir);return release()}
+   signal(dir,0)
    state.moving=true
    state.start=rack.scrollLeft
    rack.style.scrollSnapType='none'
