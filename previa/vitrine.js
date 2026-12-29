@@ -140,6 +140,104 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  rack.addEventListener('scroll',position,{passive:true})
  window.addEventListener('resize',position)
  requestAnimationFrame(position)
- for(const dir of [-1,1]) button(controls,dir<0?'Foto anterior':'Próxima foto',arrow,()=>rack.scrollBy({left:dir*(rack.firstElementChild.offsetWidth+10),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}))
+ // Mouse, toque e teclado compartilham os mesmos pontos de parada.
+ const horizontal=()=>!gallery.classList.contains('all')&&!document.querySelector('dialog[open]')
+ const stride=()=>rack.firstElementChild.offsetWidth+10
+ const limit=()=>Math.max(0,rack.scrollWidth-rack.clientWidth)
+ const clamp=x=>Math.max(0,Math.min(limit(),x))
+ let hold=null,drag=null,blocked=false
+ function slide(x){
+  rack.scrollTo({left:clamp(x),behavior:motion.matches?'instant':'smooth'})
+ }
+ function moveOne(dir){
+  interact()
+  const x=rack.scrollLeft
+  slide((dir>0?Math.floor((x+2)/stride())+1:Math.ceil((x-2)/stride())-1)*stride())
+ }
+ function release(){
+  if(!hold)return
+  clearTimeout(hold.delay)
+  cancelAnimationFrame(hold.frame)
+  const wasMoving=hold.moving
+  hold=null
+  if(wasMoving)rack.style.scrollSnapType=''
+ }
+ function begin(dir,key){
+  release()
+  interact()
+  const state=hold={dir,key,moving:false}
+  state.delay=setTimeout(()=>{
+   if(hold!==state||!horizontal())return release()
+   state.moving=true
+   rack.style.scrollSnapType='none'
+   let prev=performance.now()
+   function tick(now){
+    if(state!==hold)return
+    const step=Math.min(48,Math.max(0,now-prev))*stride()/760
+    prev=now
+    rack.scrollLeft=clamp(rack.scrollLeft+dir*step)
+    if(dir>0?rack.scrollLeft>=limit()-1:rack.scrollLeft<=1)return release()
+    state.frame=requestAnimationFrame(tick)
+   }
+   state.frame=requestAnimationFrame(tick)
+  },360)
+ }
+ for(const dir of [-1,1]){
+  let skip=false
+  const arrowButton=button(controls,dir<0?'Foto anterior':'Próxima foto',arrow,e=>{
+   if(!skip||!e.detail)moveOne(dir)
+   skip=false
+  })
+  arrowButton.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary)return
+   skip=true
+   if(e.isTrusted)arrowButton.setPointerCapture(e.pointerId)
+   begin(dir,null)
+   moveOne(dir)
+  })
+  for(const ev of ['lostpointercapture','pointerup','pointercancel'])arrowButton.addEventListener(ev,release)
+  arrowButton.oncontextmenu=e=>e.preventDefault()
+ }
+ document.addEventListener('keydown',e=>{
+  if(!horizontal()||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,select,textarea,[contenteditable]'))return
+  const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
+  if(!dir)return
+  if(e.repeat){if(hold?.key===e.key)e.preventDefault();return}
+  const rect=rack.getBoundingClientRect()
+  if(rect.bottom<=0||rect.top>=innerHeight)return
+  e.preventDefault()
+  begin(dir,e.key)
+  moveOne(dir)
+ })
+ document.addEventListener('keyup',e=>{if(hold?.key===e.key)release()})
+ rack.addEventListener('pointerdown',e=>{
+  blocked=false
+  if(!horizontal()||e.pointerType!=='mouse'||e.button!==0||e.target.closest('button'))return
+  drag={id:e.pointerId,x:e.clientX,left:rack.scrollLeft}
+ })
+ rack.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return
+  const delta=drag.x-e.clientX
+  if(!blocked&&Math.abs(delta)<7)return
+  if(!blocked){
+   blocked=true
+   if(e.isTrusted)rack.setPointerCapture(e.pointerId)
+   rack.style.scrollSnapType='none'
+   rack.classList.add('dragging')
+  }
+  rack.scrollLeft=clamp(drag.left+delta)
+ })
+ function endDrag(){
+  if(!drag)return
+  drag=null
+  rack.style.scrollSnapType=''
+  rack.classList.remove('dragging')
+ }
+ rack.addEventListener('click',e=>{
+  if(blocked&&e.detail){e.preventDefault();blocked=false}
+ },true)
+ for(const e of ['pointerup','pointercancel','blur','pagehide'])window.addEventListener(e,()=>{release();endDrag()})
+ document.addEventListener('visibilitychange',()=>{release();endDrag()})
+ more.addEventListener('click',()=>{release();endDrag()})
 refresh()
 })()

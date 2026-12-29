@@ -106,3 +106,5 @@ body.vc[data-page=lerose] .boutique{grid-template-areas:"id" "social" "talk" "sh
 .boutique>.social{font-size:18px}
 }
 .vc .print .publication img{border-radius:16px}
+
+.showroom:not(.all) .rack{user-select:none;cursor:grab}.showroom:not(.all) .rack.dragging *{cursor:grabbing}.ruler button{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
