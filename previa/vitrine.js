@@ -24,6 +24,7 @@ const identity=box('identity'), gallery=box('showroom'), talk=box('talk'), ig=bo
 identity.append(logo,title)
 talk.append(waTitle,contacts)
 identity.after(social);ig.append(stories)
+const side=box('side');side.append(identity,social,talk,ig)
 const status=document.createElement('span')
 status.className='note';status.setAttribute('aria-live','polite')
 waTitle.append(status)
@@ -64,34 +65,70 @@ try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach
  const instruction=box('instruction',gallery)
  instruction.textContent='Marque as peças para consultar pelo WhatsApp.'
  
- if(items.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- let stopped=false
- function stop(){stopped=true;rack.style.scrollSnapType=''}
- for(const ev of ['pointerdown','keydown','focusin','wheel','touchstart'])document.addEventListener(ev,stop,{once:true,passive:true})
- setTimeout(()=>{
- if(stopped||rack.scrollLeft||document.hidden||rack.scrollWidth<=rack.clientWidth)return
- rack.style.scrollSnapType='none'
- const start=performance.now()
- function step(now){
- if(stopped||document.hidden){stop();return}
- const t=Math.min(1,(now-start)/3600)
- rack.scrollLeft=(rack.firstElementChild.offsetWidth+10)*(1-Math.cos(t*Math.PI))/2
- if(t<1)requestAnimationFrame(step);else stop()
+ // Avance apenas enquanto a vitrine estiver visível e sem interação manual.
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ let timer,animation,manual=false,inView=false,dirAuto=1
+ function allowed(){
+  return inView&&!manual&&!document.hidden&&!motion.matches&&!gallery.classList.contains('all')&&!document.querySelector('dialog[open]')
  }
- requestAnimationFrame(step)
- },1800)
+ function halt(){
+  clearTimeout(timer)
+  cancelAnimationFrame(animation)
+  rack.style.scrollSnapType=''
  }
+ function plan(delay=2500){
+  halt()
+  if(allowed())timer=setTimeout(advance,delay)
+ }
+ function advance(){
+  if(!allowed())return
+  const max=rack.scrollWidth-rack.clientWidth
+  if(max<=1)return
+  const start=rack.scrollLeft, distance=rack.firstElementChild.offsetWidth+10
+  if(start>=max-1)dirAuto=-1
+  if(start<1)dirAuto=1
+  const target=Math.max(0,Math.min(max,(Math.round(start/distance)+dirAuto)*distance))
+  const begin=performance.now()
+  rack.style.scrollSnapType='none'
+  function step(now){
+   if(!allowed()){halt();return}
+   const t=Math.min(1,Math.max(0,(now-begin)/3400))
+   rack.scrollLeft=start+(target-start)*(1-Math.cos(t*Math.PI))/2
+   if(t<1)animation=requestAnimationFrame(step)
+   else plan(4000)
+  }
+  animation=requestAnimationFrame(step)
+ }
+ function interact(){manual=true;halt()}
+ gallery.addEventListener('pointerdown',interact,{passive:true})
+ gallery.addEventListener('focusin',interact)
+ gallery.addEventListener('wheel',e=>{if(e.deltaX||e.shiftKey)interact()},{passive:true})
+ document.addEventListener('visibilitychange',()=>plan())
+ window.addEventListener('pageshow',()=>plan())
+ window.addEventListener('resize',()=>plan())
+ motion.addEventListener('change',()=>plan())
+ new MutationObserver(()=>plan()).observe(document.querySelector('dialog'),{attributes:true,attributeFilter:['open']})
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>{
+   inView=entry.intersectionRatio>=.3
+   plan(1800)
+  },{threshold:[0,.3]}).observe(rack)
+ }else{inView=true;plan(1800)}
  const controls=box('ruler',gallery)
  const meter=box('meter',controls)
+ let lastX=0
  const more=button(controls,'Ver todas as peças','Ver todas',()=>{
+ if(!gallery.classList.contains('all'))lastX=rack.scrollLeft
  const on=gallery.classList.toggle('all')
+ main.classList.toggle('expanded',on)
+ manual=false;plan(4500)
  more.textContent=on?'Galeria':'Ver todas'
  more.setAttribute('aria-label',on?'Voltar à galeria':'Ver todas as peças')
  more.setAttribute('aria-expanded',String(on))
- if(!on)rack.scrollLeft=0
+ if(!on){rack.scrollLeft=lastX;main.scrollIntoView({block:'start'})}
  position()
  })
- gallery.prepend(controls)
+ more.setAttribute('aria-expanded','false');gallery.prepend(controls)
  function position(){
  const max=rack.scrollWidth-rack.clientWidth
  let i=Math.round(rack.scrollLeft/(rack.firstElementChild.offsetWidth+10))+1
