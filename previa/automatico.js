@@ -1,4 +1,5 @@
-(()=>{
+(async()=>{
+if(window.catalogoPronto)await window.catalogoPronto
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 
 const looks=(window.pecas||[]).filter(p=>p.destaque)

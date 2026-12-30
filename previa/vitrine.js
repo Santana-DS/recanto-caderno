@@ -1,4 +1,5 @@
-(()=>{
+(async()=>{
+if(window.catalogoPronto)await window.catalogoPronto
 const kind=document.body.dataset.vitrine, fan=kind==='a',grid=kind==='b'
 const main=document.querySelector('#principal'), one=s=>main.querySelector(s)
 if(kind==='c'&&window.pecas?.length){
@@ -6,7 +7,7 @@ if(kind==='c'&&window.pecas?.length){
  for(const {title,photo,url} of window.pecas){
  const a=document.createElement('a'),im=document.createElement('img'),arrow=document.createElement('span')
  a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',title+' no Instagram')
- if(rack.children.length>2)im.loading='lazy';im.width=640;im.height=640;im.src=photo.startsWith('data:')?photo:'../'+photo;im.alt=title
+ if(rack.children.length>2)im.loading='lazy';im.width=640;im.height=640;im.src=photo.startsWith('data:')||photo.startsWith('https://')?photo:'../'+photo;im.alt=title
  arrow.textContent='↗';a.append(im,arrow);rack.append(a)
  }
 }
