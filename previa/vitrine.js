@@ -4,17 +4,20 @@ const kind=document.body.dataset.vitrine, fan=kind==='a',grid=kind==='b'
 const main=document.querySelector('#principal'), one=s=>main.querySelector(s)
 if(kind==='c'&&window.pecas?.length){
  const rack=one('.looks');rack.replaceChildren()
- for(const {title,photo,url} of window.pecas){
+ for(const {title,photo,url,id,offer} of window.pecas){
  const a=document.createElement('a'),im=document.createElement('img'),arrow=document.createElement('span')
- a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',title+' no Instagram')
+ a.href=url||new URL(photo.startsWith('https://')?photo:'../'+photo,location.href).href
+ a.selectionKey=id||a.href
+ a.offerText=offer?offerText(offer):''
+ a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',title+(a.offerText?' · '+a.offerText:'')+(url?' no Instagram':' · abrir foto'))
  if(rack.children.length>2)im.loading='lazy';im.width=640;im.height=640;im.src=photo.startsWith('data:')||photo.startsWith('https://')?photo:'../'+photo;im.alt=title
- arrow.textContent='↗';a.append(im,arrow);rack.append(a)
+ arrow.textContent='↗';a.append(im,arrow);if(offer)stampOffer(a,offer);rack.append(a)
  }
 }
 const cards=[...main.querySelectorAll('.looks a')]
 const links=[...main.querySelectorAll('.wa a')].map(a=>({a,name:a.firstChild.textContent.split(' ')[0],base:a.href}))
 const logo=one('.signature'),social=one('.social'),stories=one('.stories'),contacts=one('.wa'),waTitle=one('h2'),title=one('h1')
-const items=cards.map(a=>({a,url:a.href,img:a.querySelector('img'),name:a.querySelector('img').alt}))
+const items=cards.map(a=>({a,url:a.href,key:a.selectionKey||a.href,img:a.querySelector('img'),name:a.querySelector('img').alt}))
 const box=(name,parent=main)=>{const e=document.createElement('div');e.className=name;parent.append(e);return e}
 function button(parent,label,html,action){
  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.innerHTML=html;b.onclick=action;parent.append(b);return b
@@ -45,10 +48,10 @@ const clear=button(waTitle,'Limpar peças marcadas','Limpar',()=>{chosen.clear()
 function refresh(){
  clear.hidden=!chosen.size
  document.body.classList.toggle('withItems',chosen.size>0)
- try{sessionStorage.setItem('looks18',JSON.stringify([...chosen].map(i=>items[i].url)))}catch{}
+ try{sessionStorage.setItem('looks18',JSON.stringify([...chosen].map(i=>items[i].key)))}catch{}
  const ids=fan?(suggest.checked?[index]:[]):[...chosen]
  for(const {a,base,name} of links){
- const txt='Olá, '+name+'! '+(ids.length===1?'Esta peça ainda está disponível?':'Quais destas peças ainda estão disponíveis?')+'\n'+ids.map(i=>items[i].url).join('\n')
+ const txt='Olá, '+name+'! '+(ids.length===1?'Esta peça ainda está disponível?':'Quais destas peças ainda estão disponíveis?')+'\n'+ids.map(i=>{const it=items[i];return it.name+(it.a.offerText?' · '+it.a.offerText:'')+'\n'+it.url}).join('\n')
  a.href=ids.length?base+'?text='+encodeURIComponent(txt):base
  }
  if(!fan)status.textContent=ids.length?('Consultar '+ids.length+(ids.length===1?' peça':' peças')):''
@@ -62,7 +65,7 @@ items.forEach(({a,img,name},i)=>{
  if(!fan)buttons.push(button(frame,'Incluir na consulta: '+name,heart,()=>{chosen.has(i)?chosen.delete(i):chosen.add(i);refresh();feedback(chosen.size?status.textContent:'Seleção limpa',frame.querySelector('button'))}))
 })
 const arrow='<svg viewBox="0 0 26 16" width="25" height="16" stroke="currentColor" fill="none" stroke-width="1.4"><path d="M1 8h23m-7-7 7 7-7 7"/></svg>'
-try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach((it,i)=>{if(urls.includes(it.url))chosen.add(i)})}catch{}
+try{const urls=JSON.parse(sessionStorage.getItem('looks18')||'[]');items.forEach((it,i)=>{if(urls.includes(it.key))chosen.add(i)})}catch{}
  const instruction=box('instruction',gallery)
  instruction.textContent='Marque as peças para consultar pelo WhatsApp.'
  

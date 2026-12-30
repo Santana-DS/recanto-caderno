@@ -1,0 +1,5 @@
+.lr-offer{position:absolute;z-index:1;top:8px;left:8px;max-width:calc(100% - 16px);display:grid;gap:2px;background:#68152b;color:#fff8eb;padding:7px 10px;border-radius:10px 10px 10px 2px;box-shadow:0 2px 8px #350b201c;font:700 14px/1.1 Arial;letter-spacing:0;pointer-events:none;text-align:left;text-transform:none;white-space:nowrap}
+.lr-offer s{font:400 11px/1.15 Arial;color:#ffe4c5}
+.print,.reel .frame{container-type:inline-size}
+@container (max-width:190px){.lr-offer{font-size:12px;top:5px;left:5px;padding:5px 7px}.lr-offer s{font-size:10px}}
+@container (max-width:118px){.lr-offer{font-size:9px;padding:4px}.lr-offer s{font-size:8px}}

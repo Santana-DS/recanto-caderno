@@ -3,7 +3,7 @@ if(window.catalogoPronto)await window.catalogoPronto
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 
 const looks=(window.pecas||[]).filter(p=>p.destaque)
- .sort((a,b)=>a.destaque-b.destaque).map(p=>[p.photo,p.x??50,0])
+ .sort((a,b)=>a.destaque-b.destaque).map(p=>[p.photo,p.x??50,0,null,p.offer])
 const beautyInterval=7000
 // Três trocas da boutique para duas do salão, com entradas defasadas.
 const boutiqueInterval=beautyInterval*2/3
@@ -12,7 +12,8 @@ const beauty=[['fotos/isis-800.webp',99,15],['fotos/lindaleve-800.webp',52,37],[
 document.querySelectorAll('.reel').forEach((scene,n)=>{
  const photos=n?beauty:looks
  let pos=0,timer,visible=true,first=true,cycle=0
- function prepare(frame,[file,x,y,crop]){
+ function prepare(frame,[file,x,y,crop,offer]){
+  if(offer)stampOffer(frame,offer)
   frame.dataset.crop=crop||''
   frame.style.setProperty('--x',x+'%');frame.style.setProperty('--y',y+'%')
  }
