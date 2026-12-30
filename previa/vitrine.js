@@ -8,7 +8,8 @@ if(kind==='c'&&window.pecas?.length){
  const a=document.createElement('a'),im=document.createElement('img'),arrow=document.createElement('span')
  a.href=url||new URL(photo.startsWith('https://')?photo:'../'+photo,location.href).href
  a.selectionKey=id||a.href
- a.offerText=offer?offerText(offer):''
+ a.offerText=activeOffer(offer)?offerText(offer):''
+ a.originalLabel=title+(url?' no Instagram':' · abrir foto')
  a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',title+(a.offerText?' · '+a.offerText:'')+(url?' no Instagram':' · abrir foto'))
  if(rack.children.length>2)im.loading='lazy';im.width=640;im.height=640;im.src=photo.startsWith('data:')||photo.startsWith('https://')?photo:'../'+photo;im.alt=title
  arrow.textContent='↗';a.append(im,arrow);if(offer)stampOffer(a,offer);rack.append(a)
@@ -45,6 +46,15 @@ if(fan){
  suggest.onchange=refresh
 }
 const clear=button(waTitle,'Limpar peças marcadas','Limpar',()=>{chosen.clear();refresh();feedback('Seleção limpa',waTitle)})
+window.addEventListener('ofertasEncerradas',()=>{
+ items.forEach(({a},i)=>{
+  if(a.offerText&&!window.pecas[i]?.offer){
+   a.offerText=''
+   a.setAttribute('aria-label',a.originalLabel)
+  }
+ })
+ refresh()
+})
 function refresh(){
  clear.hidden=!chosen.size
  document.body.classList.toggle('withItems',chosen.size>0)
