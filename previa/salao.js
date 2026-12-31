@@ -1,5 +1,24 @@
 (async()=>{
 await window.lojasProntas
+if(!document.documentElement.dataset.site){
+ const original=$('localServices')
+ if(location.protocol==='file:'&&original){
+  original.replaceWith(original.content)
+ }else{
+  const section=$('list').closest('section'),channels=$('team')
+  const message=document.createElement('p')
+  message.textContent='Não foi possível carregar os serviços. Consulte a equipe pelo WhatsApp.'
+  const retry=document.createElement('button')
+  retry.className='line';retry.textContent='Tentar novamente'
+  retry.onclick=()=>location.reload()
+  for(const a of channels.querySelectorAll('a')){
+   a.href=a.href.split('?')[0]+'?text='+encodeURIComponent('Olá! Gostaria de saber quais serviços estão disponíveis.')
+  }
+  section.replaceChildren(section.querySelector('h1'),message,channels,retry)
+  document.body.classList.add('ready')
+  return
+ }
+}
 const list=$('list'),boxes=[...list.querySelectorAll('input')],period=$('period'),team=$('team'),review=team.parentElement
 const draft=$('draft'),open=$('contact'),clear=$('clear'),total=$('total')
 const key='recanto21-exemplos'

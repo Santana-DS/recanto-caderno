@@ -1,20 +1,18 @@
-// ADM-08 · Apenas a versão publicada é usada no site.
+// ADM-09 · Apenas a versão publicada é usada no site.
 window.lojasProntas=(async()=>{
  const origin='https://recanto-painel.recantomodaebeleza.workers.dev'
  if(location.protocol!=='https:')return
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500)
- try{
-  const key='recanto-site-publicado-v1'
-  let payload
+ async function current(){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500)
   try{
    const res=await fetch(origin+'/site.json',{credentials:'omit',cache:'no-store',signal:controller.signal})
-   if(!res.ok)throw Error()
-   payload=await res.json()
-   if(!payload?.version){try{localStorage.removeItem(key)}catch{};return}
-  }catch{
-   try{payload=JSON.parse(localStorage.getItem(key))}catch{}
-   if(!payload)return
-  }
+   if(res.ok)return await res.json()
+  }catch{}finally{clearTimeout(timer)}
+ }
+ try{
+  // Uma cópia antiga pode conter serviços retirados. Só usar uma resposta atual.
+  const payload=await current()||await current()
+  if(!payload)return
   const {site:v,version}=payload
   if(!v||!Number.isSafeInteger(version)||version<1)return
   for(const key of ['shop','salon']){
@@ -78,8 +76,8 @@ window.lojasProntas=(async()=>{
     })
    }
   }
-  try{localStorage.setItem(key,JSON.stringify(payload))}catch{}
+
   document.documentElement.dataset.site=version
   return images
- }catch{}finally{clearTimeout(timer)}
+ }catch{}
 })()
