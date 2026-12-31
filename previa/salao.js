@@ -1,4 +1,5 @@
-(()=>{
+(async()=>{
+await window.lojasProntas
 const list=$('list'),boxes=[...list.querySelectorAll('input')],period=$('period'),team=$('team'),review=team.parentElement
 const draft=$('draft'),open=$('contact'),clear=$('clear'),total=$('total')
 const key='recanto21-exemplos'
@@ -20,6 +21,7 @@ draft.append(group,title,choice,alt,done)
 const top=document.createElement('div');top.className='topline'
 const state=document.createElement('div');state.className='state'
 state.append(total,clear);top.append(list.previousElementSibling,state);list.before(top)
+if(window.horarioSalao)top.after(window.horarioSalao)
 period.parentElement.remove()
 const heading=document.createElement('span');heading.textContent='Solicitar agendamento';heading.className='book';review.querySelector('.sum').replaceChildren(open,heading)
 open.setAttribute('aria-haspopup','dialog')

@@ -236,3 +236,9 @@ body.ready .review{margin-top:14px;isolation:isolate;padding:8px 14px max(14px,e
  .ready .review .book[data-count]::after{animation:beat .28s ease-out}
  .ready #list article:has(:checked) input{animation:beat .28s ease-out}
 }
+
+.siteHours{font:normal 14px/1.45 system-ui;color:var(--wine);padding:6px 0 10px;overflow-wrap:anywhere}
+html[data-site] :is(#inside,#team,.boutique .wa){display:flex;flex-wrap:wrap;gap:8px}
+html[data-site] :is(#inside,#team,.boutique .wa) a{flex:1 1 115px;min-width:0;overflow-wrap:anywhere;text-align:center;white-space:normal}
+html[data-site] #team:has(a:nth-child(4)){max-height:155px;overflow:auto}
+html[data-site] .review:has(#team a:nth-child(5)){position:static}

@@ -1,5 +1,5 @@
 (async()=>{
-if(window.catalogoPronto)await window.catalogoPronto
+await Promise.all([window.catalogoPronto,window.lojasProntas])
 const kind=document.body.dataset.vitrine, fan=kind==='a',grid=kind==='b'
 const main=document.querySelector('#principal'), one=s=>main.querySelector(s)
 if(kind==='c'&&window.pecas?.length){
@@ -16,7 +16,7 @@ if(kind==='c'&&window.pecas?.length){
  }
 }
 const cards=[...main.querySelectorAll('.looks a')]
-const links=[...main.querySelectorAll('.wa a')].map(a=>({a,name:a.firstChild.textContent.split(' ')[0],base:a.href}))
+const links=[...main.querySelectorAll('.wa a')].map(a=>({a,name:a.dataset.professional||a.firstChild.textContent.split(' ')[0],base:a.href}))
 const logo=one('.signature'),social=one('.social'),stories=one('.stories'),contacts=one('.wa'),waTitle=one('h2'),title=one('h1')
 const items=cards.map(a=>({a,url:a.href,key:a.selectionKey||a.href,img:a.querySelector('img'),name:a.querySelector('img').alt}))
 const box=(name,parent=main)=>{const e=document.createElement('div');e.className=name;parent.append(e);return e}
@@ -27,7 +27,9 @@ main.replaceChildren()
 main.className='boutique'
 const identity=box('identity'), gallery=box('showroom'), talk=box('talk'), ig=box('insta')
 identity.append(logo,title)
+const opening=contacts.nextElementSibling
 talk.append(waTitle,contacts)
+if(opening?.classList.contains("siteHours"))talk.append(opening)
 identity.after(social);ig.append(stories)
 const side=box('side');side.append(identity,social,talk,ig)
 const status=document.createElement('span')

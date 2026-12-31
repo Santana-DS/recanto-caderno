@@ -1,5 +1,5 @@
 (async()=>{
-if(window.catalogoPronto)await window.catalogoPronto
+const [,gallery]=await Promise.all([window.catalogoPronto,window.lojasProntas])
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 
 const looks=(window.pecas||[]).filter(p=>p.destaque)
@@ -9,6 +9,7 @@ const beautyInterval=7000
 const boutiqueInterval=beautyInterval*2/3
 const beauty=[['fotos/isis-800.webp',99,15],['fotos/lindaleve-800.webp',52,37],['fotos/beleza-1254.webp',0,14,'left'],['fotos/beleza-1254.webp',100,18,'right']]
 
+for(const [i,slot] of [1,2,0,3].entries())if(gallery?.[slot])beauty[i]=[gallery[slot].src,50,0,null]
 document.querySelectorAll('.reel').forEach((scene,n)=>{
  const photos=n?beauty:looks
  let pos=0,timer,visible=true,first=true,cycle=0
@@ -18,6 +19,11 @@ document.querySelectorAll('.reel').forEach((scene,n)=>{
   frame.style.setProperty('--x',x+'%');frame.style.setProperty('--y',y+'%')
  }
  if(!photos.length)return
+ if(n&&gallery?.[1]){
+  const img=scene.querySelector('img'),old=img.src
+  img.onerror=()=>{img.onerror=null;img.src=old}
+  img.src=beauty[0][0]
+ }
  if(!n)scene.querySelector('img').src=photos[0][0]
  prepare(scene.firstElementChild,photos[0])
  if(photos.length===1)return
