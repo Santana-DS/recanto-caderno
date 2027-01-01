@@ -1,9 +1,10 @@
 (async()=>{
-await Promise.all([window.catalogoPronto,window.lojasProntas])
+await window.catalogoPronto
 const kind=document.body.dataset.vitrine, fan=kind==='a',grid=kind==='b'
 const main=document.querySelector('#principal'), one=s=>main.querySelector(s)
+const cards=[]
 if(kind==='c'&&window.pecas?.length){
- const rack=one('.looks');rack.replaceChildren()
+ const rack=document.createDocumentFragment()
  for(const {title,photo,url,id,offer} of window.pecas){
  const a=document.createElement('a'),im=document.createElement('img'),arrow=document.createElement('span')
  a.href=url||new URL(photo.startsWith('https://')?photo:'../'+photo,location.href).href
@@ -12,26 +13,22 @@ if(kind==='c'&&window.pecas?.length){
  a.originalLabel=title+(url?' no Instagram':' · abrir foto')
  a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',title+(a.offerText?' · '+a.offerText:'')+(url?' no Instagram':' · abrir foto'))
  if(rack.children.length>2)im.loading='lazy';im.width=640;im.height=640;im.src=photo.startsWith('data:')||photo.startsWith('https://')?photo:'../'+photo;im.alt=title
- arrow.textContent='↗';a.append(im,arrow);if(offer)stampOffer(a,offer);rack.append(a)
+ arrow.textContent='↗';a.append(im,arrow);if(offer)stampOffer(a,offer);rack.append(a);cards.push(a)
  }
 }
-const cards=[...main.querySelectorAll('.looks a')]
-const links=[...main.querySelectorAll('.wa a')].map(a=>({a,name:a.dataset.professional||a.firstChild.textContent.split(' ')[0],base:a.href}))
-const logo=one('.signature'),social=one('.social'),stories=one('.stories'),contacts=one('.wa'),waTitle=one('h2'),title=one('h1')
+else cards.push(...main.querySelectorAll('.looks a'))
+const waTitle=one('h2'),gallery=one('.showroom')
+let links=[]
+window.lojasProntas.then(()=>{
+ links=[...main.querySelectorAll('.wa a')].map(a=>({a,name:a.dataset.professional||a.firstChild.textContent.split(' ')[0],base:a.href}))
+ refresh()
+})
 const items=cards.map(a=>({a,url:a.href,key:a.selectionKey||a.href,img:a.querySelector('img'),name:a.querySelector('img').alt}))
 const box=(name,parent=main)=>{const e=document.createElement('div');e.className=name;parent.append(e);return e}
 function button(parent,label,html,action){
  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.innerHTML=html;b.onclick=action;parent.append(b);return b
 }
-main.replaceChildren()
-main.className='boutique'
-const identity=box('identity'), gallery=box('showroom'), talk=box('talk'), ig=box('insta')
-identity.append(logo,title)
-const opening=contacts.nextElementSibling
-talk.append(waTitle,contacts)
-if(opening?.classList.contains("siteHours"))talk.append(opening)
-identity.after(social);ig.append(stories)
-const side=box('side');side.append(identity,social,talk,ig)
+gallery.replaceChildren()
 const status=document.createElement('span')
 status.className='note';status.setAttribute('aria-live','polite')
 waTitle.append(status)

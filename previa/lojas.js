@@ -11,7 +11,7 @@ window.lojasProntas=(async()=>{
  }
  try{
   // Uma cópia antiga pode conter serviços retirados. Só usar uma resposta atual.
-  const payload=await current()||await current()
+  const payload=await (window.dadosIniciais||current())||await current()
   if(!payload)return
   const {site:v,version}=payload
   if(!v||!Number.isSafeInteger(version)||version<1)return

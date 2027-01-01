@@ -45,16 +45,25 @@ function aplicarTema(){
  temaBtn.setAttribute('aria-pressed',String(escuro))
  temaBtn.title=escuro?'Usar tema claro':'Usar modo escuro'
  document.querySelectorAll('img[src*="marcas/"]:not(.permanente)').forEach(im=>{im.src=im.getAttribute('src').replace(/(-seda)?\.svg$/,escuro?'-seda.svg':'.svg')})
- document.querySelectorAll('a[href*="index.html"]').forEach(a=>{const url=new URL(a.href);url.searchParams.set('tema',escuro?'seda':'claro');a.href=url})
 }
 function trocar(){
  const escuro=rootTema.toggleAttribute('data-seda')
  const valor=escuro?'seda':'claro'
  try{localStorage.setItem(chaveTema,valor)}catch{}
- try{const url=new URL(location.href);url.searchParams.set('tema',valor);history.replaceState(null,'',url)}catch{}
  aplicarTema()
 }
 aplicarTema()
+function sincronizarTema(){
+ try{
+  const valor=localStorage.getItem(chaveTema)
+  if(['claro','seda'].includes(valor)&&rootTema.hasAttribute('data-seda')!==(valor==='seda')){
+   rootTema.toggleAttribute('data-seda',valor==='seda')
+   aplicarTema()
+  }
+ }catch{}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)sincronizarTema()})
+window.addEventListener('storage',e=>{if(e.key===chaveTema)sincronizarTema()})
 
 window.addEventListener('message',e=>{
  if(window.parent===window||e.source!==window.parent||e.origin!==location.origin)return
@@ -105,3 +114,10 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('visibilitychange',()=>reaction.classList.remove('on'))
 document.addEventListener('close',e=>{if(e.target.contains(reaction))reaction.classList.remove('on')},true)
+
+window.addEventListener('pagereveal',e=>{
+ if(!e.viewTransition)return
+ rootTema.classList.add('entradaPagina')
+ const limpar=()=>rootTema.classList.remove('entradaPagina')
+ e.viewTransition.finished.then(limpar,limpar)
+})

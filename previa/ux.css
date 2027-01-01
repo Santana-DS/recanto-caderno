@@ -1,4 +1,4 @@
-@view-transition{navigation:auto}
+
 @keyframes enter{from{opacity:.2;transform:translateY(6px)}}
 @keyframes beat{50%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:no-preference){
@@ -242,3 +242,15 @@ html[data-site] :is(#inside,#team,.boutique .wa){display:flex;flex-wrap:wrap;gap
 html[data-site] :is(#inside,#team,.boutique .wa) a{flex:1 1 115px;min-width:0;overflow-wrap:anywhere;text-align:center;white-space:normal}
 html[data-site] #team:has(a:nth-child(4)){max-height:155px;overflow:auto}
 html[data-site] .review:has(#team a:nth-child(5)){position:static}
+
+/* Reserva o espaço da galeria enquanto a seleção carrega. */
+.boutique .showroom>.looks:empty{display:block;width:65%;max-width:320px;aspect-ratio:1;border-radius:12px;background:color-mix(in srgb,var(--wine) 5%,transparent);margin:6px 0 84px}
+.boutique .talk:not(:has(.siteHours)){padding-bottom:36px}
+@media(max-width:710px){.boutique .showroom>.looks:empty{width:73%}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ @keyframes abrirPagina{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+ html.entradaPagina::view-transition-old(root){animation:none}
+ html.entradaPagina::view-transition-new(root){animation:abrirPagina 190ms ease-out}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

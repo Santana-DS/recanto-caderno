@@ -67,9 +67,9 @@ window.catalogoPronto=(async()=>{
  const origin='https://recanto-painel.recantomodaebeleza.workers.dev'
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),2500)
  try{
-  const res=await fetch(origin+'/vitrine.json',{credentials:'omit',cache:'no-store',signal:ctrl.signal})
-  if(!res.ok)return
-  const {version,items,serverNow}=await res.json()
+  const data=await (window.pecasIniciais||fetch(origin+'/vitrine.json',{credentials:'omit',cache:'no-store',signal:ctrl.signal}).then(r=>r.ok?r.json():null))
+  if(!data)return
+  const {version,items,serverNow}=data
   if(Number.isFinite(serverNow))offerClockOffset=serverNow-Date.now()
   if(!Number.isSafeInteger(version)||version<1||!Array.isArray(items)||!items.length||items.length>300||!items.some(it=>it.destaque===1))return
   const local=new Set(window.pecas.map(it=>it.photo))
